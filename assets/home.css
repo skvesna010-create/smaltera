@@ -421,3 +421,4 @@ img{image-rendering:auto}
 @media (max-width:900px){.seo{grid-template-columns:1fr}}
 h1,h2,h3,h4,.ck,.ck *{font-family:var(--font)!important}
 .ck button{border-radius:var(--rb);font-weight:700;padding:10px 14px}
+.stages>.dur{grid-column:1/-1}
