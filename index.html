@@ -25,8 +25,8 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/home.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/home.css?v=2">
 <script src="/assets/data.js"></script>
 </head>
 <body id="top">
@@ -125,39 +125,26 @@
 <main>
 
 <!-- 1. Первый экран -->
-<section class="hero" style="background-image:url('/img/28254550.jpg')">
+<section class="hero">
   <div class="wrap">
-    <div>
-      <span class="kick">Дизайн-проект в подарок при капитальном ремонте</span>
-      <h1>Ремонт квартир <span>под ключ</span> в Екатеринбурге</h1>
-      <p class="lead">Цена фиксируется в договоре после бесплатного замера. Оплата по этапам — только после приёмки. Гарантия 3 года на все работы.</p>
-      <div class="chips">
-        <a href="/uslugi/remont-v-novostrojke.html">Новостройка <b>от 13 000 ₽/м²</b></a>
-        <a href="/uslugi/remont-pod-klyuch.html">Под ключ <b>от 19 000 ₽/м²</b></a>
-        <a href="/uslugi/remont-vannoj.html">Ванная <b>от 160 000 ₽</b></a>
-      </div>
-      <div class="cta">
-        <a class="btn btn-main" href="#calc">Рассчитать стоимость</a>
-        <a class="btn btn-line" href="#objects">Смотреть объекты</a>
-      </div>
+    <div class="hero-t">
+      <span class="kick"><i></i>Дизайн-проект в подарок при капитальном ремонте</span>
+      <h1>Ремонт квартир под ключ в Екатеринбурге</h1>
+      <p class="lead">Цена фиксируется в договоре после бесплатного замера. Платите за этап только после приёмки. Гарантия 3 года на все работы.</p>
+      <form class="f qf" data-lead="Форма на первом экране">
+        <div class="qrow"><input type="tel" name="phone" autocomplete="tel" placeholder="+7 (___) ___-__-__" required aria-label="Телефон"><button class="btn btn-main" type="submit">Вызвать замерщика</button></div>
+        <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="consent"><input type="checkbox" name="consent"><span>Даю <a href="/soglasie.html" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="/privacy.html" target="_blank">политику конфиденциальности</a></span></label>
+        <div class="res" hidden></div>
+      </form>
+      <p class="hint">Перезвоним и договоримся о времени. Замер и смета — бесплатно.</p>
       <div class="facts">
         <div><b>3 года</b><span>гарантия в договоре</span></div>
         <div><b>24 часа</b><span>смета после замера</span></div>
         <div><b>0 ₽</b><span>предоплаты за работы</span></div>
       </div>
     </div>
-    <div class="card-form">
-      <h2>Бесплатный замер</h2>
-      <p>Инженер приедет, всё измерит и за сутки пришлёт подробную смету. Это ни к чему не обязывает.</p>
-      <form class="f" data-lead="Форма на первом экране">
-        <label>Имя<input type="text" name="name" autocomplete="name" placeholder="Как к вам обращаться"></label>
-        <label>Телефон<input type="tel" name="phone" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></label>
-        <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="consent"><input type="checkbox" name="consent"><span>Даю <a href="/soglasie.html" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="/privacy.html" target="_blank">политику конфиденциальности</a></span></label>
-        <button class="btn btn-main btn-wide" type="submit">Записаться на замер</button>
-        <div class="res" hidden></div>
-      </form>
-    </div>
+    <a class="hero-pic" href="/uslugi/remont-pod-klyuch.html"><img src="/img/1571460.jpg" alt="Гостиная после ремонта под ключ" fetchpriority="high"><span class="tag"><span><small>Ремонт под ключ</small><b>Работы за м²</b></span><em>от 19 000 ₽</em></span></a>
   </div>
 </section>
 
@@ -182,19 +169,17 @@
 <section class="sec" id="services">
   <div class="wrap">
     <div class="sec-head">
-      <div><h2>Услуги и цены за работы</h2><p>Квартиры, новостройки и санузлы в Екатеринбурге. Материалы считаем отдельно — по вашему выбору.</p></div>
-      <a class="btn btn-line btn-sm" href="/uslugi/">Все услуги</a>
+      <div><h2>Что мы делаем</h2><p>Квартиры, новостройки и санузлы в Екатеринбурге. В цене — работы, материалы считаем отдельно по вашему выбору.</p></div>
+      <a class="btn btn-line" href="/uslugi/">Все услуги и цены</a>
     </div>
-    <div class="svc-grid">
-      <a class="svc" href="/uslugi/remont-pod-klyuch.html"><span class="ph"><img src="/img/28254550.jpg" alt="Гостиная после ремонта под ключ" loading="lazy"><i class="tag">Чаще всего</i></span><span class="bd"><h3>Ремонт под ключ</h3><span>Все черновые и чистовые работы, санузел, двери, свет, уборка</span><strong>от 19 000 ₽/м²</strong></span></a>
-      <a class="svc" href="/uslugi/kapitalnyj-remont.html"><span class="ph"><img src="/img/14614670.jpg" alt="Капитальный ремонт квартиры" loading="lazy"></span><span class="bd"><h3>Капитальный ремонт</h3><span>Вторичка: демонтаж, новая электрика и трубы, выравнивание</span><strong>от 22 500 ₽/м²</strong></span></a>
-      <a class="svc" href="/uslugi/remont-v-novostrojke.html"><span class="ph"><img src="/img/28853362.jpg" alt="Ремонт в новостройке" loading="lazy"></span><span class="bd"><h3>Ремонт в новостройке</h3><span>Без отделки или white box — не платите дважды за сделанное застройщиком</span><strong>от 13 000 ₽/м²</strong></span></a>
-      <a class="svc" href="/uslugi/dizajnerskij-remont.html"><span class="ph"><img src="/img/33529500.jpg" alt="Дизайнерский ремонт" loading="lazy"></span><span class="bd"><h3>Дизайнерский ремонт</h3><span>Строго по проекту: сложные потолки, скрытые двери, подсветка</span><strong>от 30 000 ₽/м²</strong></span></a>
-      <a class="svc" href="/uslugi/remont-vannoj.html"><span class="ph"><img src="/img/33529504.jpg" alt="Ремонт ванной под ключ" loading="lazy"></span><span class="bd"><h3>Ванная под ключ</h3><span>Гидроизоляция, разводка, плитка, инсталляция, душевая с трапом</span><strong>от 160 000 ₽</strong></span></a>
-      <a class="svc" href="/uslugi/kosmeticheskij-remont.html"><span class="ph"><img src="/img/15220864.jpg" alt="Косметический ремонт" loading="lazy"></span><span class="bd"><h3>Косметический ремонт</h3><span>Стены, полы, потолки, двери — без переноса коммуникаций</span><strong>от 8 000 ₽/м²</strong></span></a>
-      <a class="svc" href="/dizajn-proekt.html"><span class="ph"><img src="/img/14613456.jpg" alt="Дизайн-проект квартиры" loading="lazy"><i class="tag">Подарок</i></span><span class="bd"><h3>Дизайн-проект</h3><span>Планировка, визуализация, чертежи электрики и сантехники</span><strong>в подарок при ремонте</strong></span></a>
-      <a class="svc" href="/ceny.html"><span class="ph"><img src="/img/29515355.jpg" alt="Натяжные потолки" loading="lazy"></span><span class="bd"><h3>Натяжные потолки</h3><span>Матовые, с подсветкой, парящие — вместе с ремонтом</span><strong>от 600 ₽/м²</strong></span></a>
+    <div class="tiles">
+      <a class="tile" href="/uslugi/remont-pod-klyuch.html"><img src="/img/28254550.jpg" alt="Гостиная после ремонта под ключ" loading="lazy"><span class="badge">Выбирают чаще всего</span><h3>Ремонт под ключ</h3><p>Все черновые и чистовые работы, санузел, двери, свет, уборка</p><em>от 19 000 ₽/м²</em></a>
+      <a class="tile" href="/uslugi/remont-v-novostrojke.html"><img src="/img/14614670.jpg" alt="Ремонт в новостройке" loading="lazy"><h3>Новостройка</h3><p>Без отделки или white box</p><em>от 13 000 ₽/м²</em></a>
+      <a class="tile" href="/uslugi/remont-vannoj.html"><img src="/img/33529508.jpg" alt="Ремонт ванной под ключ" loading="lazy"><h3>Ванная под ключ</h3><p>Гидроизоляция, плитка, инсталляция</p><em>от 160 000 ₽</em></a>
+      <a class="tile" href="/uslugi/kapitalnyj-remont.html"><img src="/img/14614673.jpg" alt="Капитальный ремонт квартиры" loading="lazy"><h3>Капитальный ремонт</h3><p>Вторичка: новая электрика и трубы</p><em>от 22 500 ₽/м²</em></a>
+      <a class="tile" href="/uslugi/dizajnerskij-remont.html"><img src="/img/33529500.jpg" alt="Дизайнерский ремонт" loading="lazy"><h3>Дизайнерский ремонт</h3><p>По проекту, с авторским надзором</p><em>от 30 000 ₽/м²</em></a>
     </div>
+    <div class="more"><a href="/uslugi/kosmeticheskij-remont.html">Косметический <b>от 8 000 ₽/м²</b></a><a href="/dizajn-proekt.html">Дизайн-проект <b>в подарок</b></a><a href="/ceny.html">Натяжные потолки <b>от 600 ₽/м²</b></a></div>
   </div>
 </section>
 
@@ -206,6 +191,7 @@
       <a class="btn btn-line btn-sm" href="/obekty.html">Все объекты</a>
     </div>
     <div class="obj-grid" id="objGrid"></div>
+    <p class="obj-note" id="objNote" hidden>Сейчас здесь примеры оформления — по мере сдачи сюда встают реальные объекты с фото и сметой.</p>
   </div>
 </section>
 
@@ -282,7 +268,7 @@
 </section>
 
 <!-- 6. Этапы и сроки -->
-<section class="sec dark" id="steps">
+<section class="sec white" id="steps">
   <div class="wrap">
     <div class="sec-head"><div><h2>Как проходит ремонт</h2><p>От заявки до ключей — с понятными сроками на каждом шаге.</p></div><a class="btn btn-line btn-sm" href="/kak-my-rabotaem.html">Подробнее о работе</a></div>
     <div class="steps">
@@ -327,7 +313,7 @@
 </section>
 
 <!-- 9. Вопросы -->
-<section class="sec white" id="faq">
+<section class="sec" id="faq">
   <div class="wrap faq-wrap">
     <div>
       <h2>Частые вопросы</h2>
@@ -350,11 +336,11 @@
 </section>
 
 <!-- 10. Финальная форма -->
-<section class="sec dark" id="contacts"><span id="final" style="position:relative;top:-90px;display:block"></span>
+<section class="sec" id="contacts"><span id="final" style="position:relative;top:-90px;display:block"></span>
   <div class="wrap final">
     <div>
       <h2>Вызовите замерщика бесплатно</h2>
-      <p style="color:#AEB5B9;margin-top:12px">Инженер приедет в удобное время, всё замерит и в течение суток пришлёт подробную смету. Это ни к чему вас не обязывает.</p>
+      <p class="muted-p">Инженер приедет в удобное время, всё замерит и в течение суток пришлёт подробную смету. Это ни к чему вас не обязывает.</p>
       <ul>
         <li>Замер и смета бесплатно</li>
         <li>Дизайн-проект в подарок при капитальном ремонте</li>
@@ -426,6 +412,6 @@
 
 <div class="ck" id="ck" hidden><span>Используем cookie и Яндекс Метрику. <a href="/privacy.html">Подробнее</a></span><button class="btn btn-main btn-sm" type="button" id="ckOk">Понятно</button></div>
 
-<script src="/assets/home.js?v=1"></script>
+<script src="/assets/home.js?v=2"></script>
 </body>
 </html>

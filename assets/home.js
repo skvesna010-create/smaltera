@@ -251,15 +251,16 @@
   P.sort(function(a, b){ return (a.demo ? 1 : 0) - (b.demo ? 1 : 0); });
   var grid = $('#objGrid');
   if (!P.length) $('#objects').hidden = true;
-  else grid.innerHTML = P.slice(0, 6).map(function(p){
-    var ph = p.photos[0];
-    return '<a class="obj" href="/obekty/' + encodeURIComponent(p.id) + '/">'
-      + '<span class="ph"><img src="' + esc(psrc(ph)) + '" alt="' + esc((ph && ph.alt) || p.title) + '" loading="lazy">'
-      + (p.demo ? '<i class="badge demo">Пример</i>' : '<i class="badge">' + p.photos.length + ' фото</i>') + '</span>'
-      + '<span class="bd"><small>' + esc(p.type || '') + '</small><h3>' + esc(p.title) + '</h3>'
-      + '<span class="meta">' + (p.area ? '<span>' + esc(p.area) + ' м²</span>' : '') + (p.days ? '<span>' + esc(p.days) + ' дней</span>' : '') + (p.district ? '<span>' + esc(p.district) + '</span>' : '') + '</span>'
-      + '<span class="pr"><b>' + esc(p.price || '') + '</b><em>Смотреть →</em></span></span></a>';
-  }).join('');
+  else {
+    grid.innerHTML = P.slice(0, 6).map(function(p){
+      var ph = p.photos[0], meta = [p.type, p.district].filter(Boolean).join(' · '), sub = [p.area ? p.area + ' м²' : '', p.days ? p.days + ' дней' : ''].filter(Boolean).join(' · ');
+      return '<a class="ob" href="/obekty/' + encodeURIComponent(p.id) + '/">'
+        + '<span class="im"><img src="' + esc(psrc(ph)) + '" alt="' + esc((ph && ph.alt) || p.title) + '" loading="lazy"></span>'
+        + '<small>' + esc(meta) + '</small><h3>' + esc(p.title) + '</h3>'
+        + '<span class="row"><span>' + esc(sub) + '</span><b>' + esc(p.price || '') + '</b></span></a>';
+    }).join('');
+    if (P.slice(0, 6).some(function(p){ return p.demo; })) $('#objNote').hidden = false;
+  }
 
   /* ---------- Отзывы: только настоящие (без пометки demo) ---------- */
   var R = (SM.reviews || []).filter(function(r){ return !r.demo && r.text; });
