@@ -262,21 +262,43 @@
     if (P.slice(0, 6).some(function(p){ return p.demo; })) $('#objNote').hidden = false;
   }
 
-  /* ---------- Отзывы: только настоящие (без пометки demo) ---------- */
+  /* ---------- Рейтинг и отзывы с Яндекс Карт и 2ГИС (всё из админки) ----------
+     rating.value / rating.count — общий рейтинг; yandexMaps и gis — ссылки на карточки.
+     Если в ссылке Яндекс Карт есть номер организации, показываем официальный бейдж Яндекса с рейтингом. */
+  var RT = SM.rating || {}, YM_URL = SM.yandexMaps || '', GIS_URL = SM.gis || '';
+  var orgId = (YM_URL.match(/\/org\/(?:[^\/]+\/)?(\d{5,})/) || [])[1] || '';
+  function stars(n){ var k = Math.max(0, Math.min(5, Math.round(+n || 5))); return '★★★★★'.slice(0, k) + '<i>' + '★★★★★'.slice(0, 5 - k) + '</i>'; }
+  function plural(n, a, b, c){ n = Math.abs(+n) % 100; var l = n % 10; return n > 10 && n < 20 ? c : l === 1 ? a : l > 1 && l < 5 ? b : c; }
+  function rateBadges(){
+    var h = '';
+    if (orgId) h += '<a class="rb rb-ya-w" href="' + esc(YM_URL) + '" target="_blank" rel="noopener" aria-label="Отзывы на Яндекс Картах"><iframe src="https://yandex.ru/sprav/widget/rating-badge/' + orgId + '?type=rating" width="150" height="50" loading="lazy" title="Рейтинг на Яндекс Картах"></iframe></a>';
+    else if (YM_URL) h += '<a class="rb rb-ya" href="' + esc(YM_URL) + '" target="_blank" rel="noopener"><span class="rb-ic">Я</span><span><b>Яндекс Карты</b><small>отзывы о нас</small></span></a>';
+    if (GIS_URL) h += '<a class="rb rb-gis" href="' + esc(GIS_URL) + '" target="_blank" rel="noopener"><span class="rb-ic">2</span><span><b>2ГИС</b><small>отзывы о нас</small></span></a>';
+    return h;
+  }
+  var heroRate = $('#heroRate');
+  if (heroRate && (RT.value || YM_URL || GIS_URL)){
+    heroRate.innerHTML = (RT.value ? '<div class="hr-score"><b>' + esc(String(RT.value).replace('.', ',')) + '</b><span><em>' + stars(RT.value) + '</em><small>' + (RT.count ? esc(RT.count) + ' ' + plural(RT.count, 'отзыв', 'отзыва', 'отзывов') + ' на картах' : 'рейтинг на картах') + '</small></span></div>' : '') + '<div class="hr-badges">' + rateBadges() + '</div>';
+    heroRate.hidden = false;
+  }
+  $('#rates').innerHTML = rateBadges();
+
+  /* Отзывы: только настоящие (без пометки «пример»), с фото и источником */
+  var SRC = { yandex:'Яндекс Карты', gis:'2ГИС', '2gis':'2ГИС', avito:'Авито', google:'Google' };
   var R = (SM.reviews || []).filter(function(r){ return !r.demo && r.text; });
-  var rt = SM.rating || {}, rates = [];
-  if (SM.yandexMaps) rates.push('<a href="' + esc(SM.yandexMaps) + '" target="_blank" rel="noopener">Яндекс Карты' + (rt.value ? ' <b>★ ' + esc(rt.value) + '</b>' : '') + '</a>');
-  if (SM.gis) rates.push('<a href="' + esc(SM.gis) + '" target="_blank" rel="noopener">2ГИС</a>');
-  $('#rates').innerHTML = rates.join('');
   if (R.length){
-    $('#reviews').hidden = false; $('[data-rev-link]').hidden = false;
+    $('#reviews').hidden = false; var rl = $('[data-rev-link]'); if (rl) rl.hidden = false;
     $('#revGrid').innerHTML = R.slice(0, 6).map(function(r){
-      var s = Math.max(0, Math.min(5, +r.stars || 5));
-      return '<div class="rev"><div class="who"><div><b>' + esc(r.name) + '</b><small>' + esc(r.place || '') + '</small></div><span class="st">' + '★★★★★'.slice(0, s) + '</span></div>'
-        + '<p>' + esc(r.text) + '</p><span class="src">' + esc([r.work, r.date].filter(Boolean).join(' · ')) + '</span></div>';
+      var p = r.project && (SM.projects || []).filter(function(x){ return x.id === r.project; })[0];
+      var ph = r.photo ? psrc(typeof r.photo === 'object' ? (r.photo.sm || r.photo.src) : r.photo) : '';
+      return '<article class="rev">'
+        + '<div class="who"><span class="ava">' + esc((r.name || '?').trim().charAt(0).toUpperCase()) + '</span><div><b>' + esc(r.name) + '</b><small>' + esc(r.place || '') + '</small></div>' + (SRC[r.source] ? '<span class="src-tag">' + SRC[r.source] + '</span>' : '') + '</div>'
+        + '<span class="st">' + stars(r.stars) + '</span>'
+        + '<p>' + esc(r.text) + '</p>'
+        + (ph ? '<span class="rv-ph"><img src="' + esc(ph) + '" alt="Фото объекта из отзыва" loading="lazy"></span>' : '')
+        + '<span class="src">' + (p ? '<a href="/obekty/' + encodeURIComponent(p.id) + '/">' + esc(r.work || p.title) + '</a>' : esc(r.work || '')) + (r.date ? ' · ' + esc(r.date) : '') + '</span></article>';
     }).join('');
   }
 
-  /* ---------- cookie ---------- */
   /* уведомление о cookie показывает общий скрипт шапки (nav.js) */
 })();
