@@ -154,12 +154,12 @@
   function cv(k, d){ return C[k] != null && C[k] !== '' ? +C[k] : d; }
   var MAT = { econ:cv('matEcon', 6000), std:cv('matStd', 12000), prem:cv('matPrem', 25000) };
   var TYPES = [
-    { id:'turnkey', name:'Квартира под ключ', rate:cv('cap', 19000), min:cv('min_turnkey', 400000), d:[38, 0.7], mat:'std', gift:false, inc:'Все черновые и чистовые работы, санузел, двери, свет, уборка' },
-    { id:'newb', name:'Новостройка без отделки / white box', rate:cv('newb', 13000), min:cv('min_newb', 350000), d:[30, 0.6], mat:'std', gift:false, inc:'Стяжка, штукатурка, электрика, сантехника, чистовая отделка' },
-    { id:'capital', name:'Капитальный ремонт квартиры (вторичка)', rate:cv('capital', 22500), min:cv('min_capital', 450000), d:[45, 0.8], mat:'std', gift:true, inc:'Демонтаж, новая проводка и трубы, выравнивание, чистовая отделка' },
-    { id:'design', name:'Дизайнерский ремонт', rate:cv('design', 30000), min:cv('min_design', 600000), d:[55, 1.0], mat:'prem', gift:true, inc:'Сложные потолки, скрытые двери, подсветка, авторский надзор' },
-    { id:'cosm', name:'Косметический ремонт', rate:cv('cosm', 8000), min:cv('min_cosm', 150000), d:[16, 0.4], mat:'econ', gift:false, inc:'Покраска или обои, напольные покрытия, потолки, двери' },
-    { id:'bath', name:'Ванная или санузел под ключ', rate:cv('bathM2', 43000), min:cv('bathCap', 160000), d:[14, 1.5], mat:'', gift:false, inc:'Демонтаж, гидроизоляция, разводка, плитка, инсталляция', small:true },
+    { id:'turnkey', name:'Квартира под ключ', rate:cv('cap', 13900), min:cv('min_turnkey', 300000), d:[38, 0.7], mat:'std', gift:false, inc:'Все черновые и чистовые работы, санузел, двери, свет, уборка' },
+    { id:'newb', name:'Новостройка без отделки / white box', rate:cv('newb', 9900), min:cv('min_newb', 270000), d:[30, 0.6], mat:'std', gift:false, inc:'Стяжка, штукатурка, электрика, сантехника, чистовая отделка' },
+    { id:'capital', name:'Капитальный ремонт квартиры (вторичка)', rate:cv('capital', 14900), min:cv('min_capital', 330000), d:[45, 0.8], mat:'std', gift:true, inc:'Демонтаж, новая проводка и трубы, выравнивание, чистовая отделка' },
+    { id:'design', name:'Дизайнерский ремонт', rate:cv('design', 19900), min:cv('min_design', 450000), d:[55, 1.0], mat:'prem', gift:true, inc:'Сложные потолки, скрытые двери, подсветка, авторский надзор' },
+    { id:'cosm', name:'Косметический ремонт', rate:cv('cosm', 4900), min:cv('min_cosm', 120000), d:[16, 0.4], mat:'econ', gift:false, inc:'Покраска или обои, напольные покрытия, потолки, двери' },
+    { id:'bath', name:'Ванная или санузел под ключ', rate:cv('bathM2', 39900), min:cv('bathCap', 149000), d:[14, 1.5], mat:'', gift:false, inc:'Демонтаж, гидроизоляция, разводка, плитка, инсталляция', small:true },
     { id:'comm', name:'Коммерческое помещение', ind:true },
     { id:'cottage', name:'Коттедж или дом', ind:true }
   ];
