@@ -60,7 +60,7 @@
     dd.addEventListener('mouseleave', function(){ if (matchMedia('(hover:hover)').matches){ dd.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); } });
   });
   document.addEventListener('click', function(){ $$('.dd.open').forEach(function(x){ x.classList.remove('open'); }); });
-  var drawer = $('#drawer');
+  var drawer = $('#drawer') || document.createElement('div');
   $$('[data-burger]').forEach(function(b){ b.addEventListener('click', function(){ drawer.classList.add('open'); document.body.style.overflow = 'hidden'; }); });
   drawer.addEventListener('click', function(e){ if (e.target === drawer || e.target.closest('[data-close]') || e.target.closest('a')){ drawer.classList.remove('open'); document.body.style.overflow = ''; } });
 
@@ -278,7 +278,5 @@
   }
 
   /* ---------- cookie ---------- */
-  var ck = $('#ck');
-  try { if (!localStorage.getItem('dm_ck')) ck.hidden = false; } catch(e){ ck.hidden = false; }
-  $('#ckOk').addEventListener('click', function(){ ck.hidden = true; try { localStorage.setItem('dm_ck', '1'); } catch(e){} });
+  /* уведомление о cookie показывает общий скрипт шапки (nav.js) */
 })();

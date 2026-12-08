@@ -85,3 +85,8 @@ footer.mf h4{color:var(--ink)!important}
 footer.mf a:hover{color:var(--ink)!important}
 footer.mf .mf-tel{color:var(--ink)!important;font-weight:800}
 footer.mf .mf-cta{color:#fff!important;border-radius:3px}
+/* ровные ряды карточек */
+.pj-tx,.card .tx{flex:1;display:flex!important;flex-direction:column;gap:8px}
+.pj-tx>:last-child,.card .tx>em:last-child{margin-top:auto}
+.card .tx em{padding-top:6px}
+.why,.incl,.tm4,.pj-grid,.cards,.rv-grid{align-items:stretch}

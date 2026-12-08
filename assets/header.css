@@ -1,0 +1,83 @@
+/* Домилия — единая шапка и мега-меню для всех страниц (подключается после nav.css). */
+.mn-top,header.mn,.mn-mob,.mn-drop{font-family:Manrope,"Segoe UI",Roboto,Arial,sans-serif!important}
+.mn-top,.mn-top *,header.mn *,.mn-mob *{font-family:inherit!important}
+.mn-wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+
+/* верхняя строка */
+.mn-top{background:#fff!important;color:#5C6166!important;border-bottom:1px solid #DDE0E3;font-size:13px!important}
+.mn-top .mn-wrap{padding-block:9px;align-items:center}
+.mn-top b{color:#007A55!important;font-weight:700}
+
+/* шапка */
+header.mn{background:rgba(242,243,244,.94)!important;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid #DDE0E3!important;color:#16181A}
+.mn-bar{position:relative;min-height:78px;gap:28px}
+.mn-logo b{letter-spacing:.08em}
+.mn-logo small{font-size:11.5px!important;letter-spacing:.16em;color:#5C6166}
+.mn-nav{gap:2px}
+.mn-link,.mn-btn{height:78px!important;padding:0 13px!important;font-size:15px!important;font-weight:600!important;color:#5C6166!important}
+.mn-link:hover,.mn-btn:hover,.mn-item.open .mn-btn,.mn-link[aria-current]{color:#16181A!important}
+.mn-link::after,.mn-btn::after{left:13px;right:13px;height:2px;background:#007A55}
+.mn-phone{font-size:17px;font-weight:800;color:#16181A;text-align:right}
+.mn-phone small{font-size:12.5px!important;font-weight:500;color:#5C6166}
+.mn-cta{height:48px;padding:0 20px!important;font-size:15px!important;font-weight:700!important;border-radius:3px!important;background:#007A55!important;color:#fff!important}
+.mn-cta:hover{background:#00694A!important}
+.mn-burger{border:1px solid #DDE0E3!important;background:#fff!important;border-radius:3px!important}
+
+/* мега-меню «Услуги»: на всю ширину сетки, ровные карточки */
+.mn-item:has(.mn-mega){position:static}
+.mn-mega{left:0!important;right:0;width:auto!important;top:100%;grid-template-columns:minmax(0,1fr) 210px 290px!important;border:1px solid #DDE0E3!important;border-top:0!important;border-radius:0 0 4px 4px;box-shadow:0 30px 60px -24px rgba(20,24,28,.28)!important;overflow:hidden;background:#fff}
+.mn-mega-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:20px!important;align-content:start}
+.mn-svc{grid-template-columns:96px minmax(0,1fr)!important;grid-template-rows:none!important;align-items:stretch!important;column-gap:16px!important;padding:10px!important;border-radius:4px;border:1px solid transparent;min-height:92px}
+.mn-svc:hover{background:#F2F3F4!important;border-color:#DDE0E3}
+.mn-svc img{grid-row:auto!important;width:96px!important;height:72px!important;border-radius:3px;align-self:center}
+.mn-svc span{display:flex!important;flex-direction:column;justify-content:center;gap:3px!important;min-width:0}
+.mn-svc b{font-size:15.5px!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn-svc small{font-size:13px!important;color:#5C6166!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn-svc em{grid-column:2!important;margin:0!important;font-size:14px!important;font-weight:800!important;color:#007A55!important;align-self:end}
+.mn-svc img{grid-column:1!important;grid-row:1!important}
+.mn-svc span{grid-column:2!important;grid-row:1!important;padding-bottom:24px}
+.mn-svc em{grid-column:2!important;grid-row:1!important;justify-self:start;align-self:end;margin-bottom:4px!important}
+.mn-mega-col{padding:22px 22px!important;border-left:1px solid #DDE0E3!important;gap:0!important}
+.mn-mega-col b{font-size:12px!important;letter-spacing:.08em;text-transform:uppercase;color:#5C6166!important;margin:0 0 8px!important}
+.mn-mega-col b:not(:first-child){margin-top:20px!important}
+.mn-mega-col a{font-size:15px!important;font-weight:600!important;color:#16181A!important;padding:8px 0!important;border-bottom:1px solid #EEF0F1}
+.mn-mega-col a:hover{color:#007A55!important}
+.mn-promo{margin:20px 20px 20px 0;border-radius:4px;background:#2B2F32!important;min-height:0!important}
+.mn-promo img{opacity:1!important}
+.mn-promo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,13,0) 30%,rgba(10,12,13,.85))}
+.mn-promo span{z-index:1;padding:22px!important}
+.mn-promo b{font-size:21px!important;letter-spacing:-.02em;color:#fff}
+.mn-promo small{font-size:13.5px!important;color:rgba(255,255,255,.86)!important}
+.mn-promo u{display:inline-flex;width:max-content;margin-top:6px;background:#fff;color:#16181A!important;padding:9px 14px;border-radius:3px;font-size:14px}
+.mn-mega-foot{padding:16px 22px!important;background:#F2F3F4!important;border-top:1px solid #DDE0E3;font-size:14px!important;color:#5C6166!important}
+.mn-mega-foot a{color:#007A55!important;font-weight:700}
+.mn-mega-foot>a:first-child{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:#fff;border:1px solid #DDE0E3;padding:10px 16px;border-radius:3px;color:#16181A!important}
+.mn-mega-foot>a:first-child:hover{border-color:#16181A}
+
+/* маленькое меню «О компании» */
+.mn-small{width:340px!important;padding:8px!important;border:1px solid #DDE0E3!important;border-top:0!important;border-radius:0 0 4px 4px;box-shadow:0 30px 60px -24px rgba(20,24,28,.28)!important;display:grid;grid-template-columns:1fr}
+.mn-sm{padding:12px 14px!important;border-radius:3px}
+.mn-sm:hover{background:#F2F3F4!important}
+.mn-sm b{font-size:15px!important;font-weight:700}
+.mn-sm small{font-size:13px!important;color:#5C6166!important}
+
+/* средние экраны: меню поуже */
+@media (max-width:1240px){
+  .mn-mega{grid-template-columns:minmax(0,1fr) 200px!important}
+  .mn-promo{display:none!important}
+  .mn-link,.mn-btn{padding:0 10px!important}
+}
+@media (max-width:1120px){ .mn-phone small{display:none} }
+
+/* мобильное меню */
+.mn-mob{background:#fff!important;padding:6px 20px 28px!important}
+.mn-mob>a,.mn-mob summary{font-size:17px!important;font-weight:700!important;padding:17px 0!important;border-bottom:1px solid #EEF0F1!important}
+.mn-mob-svc a{border-left:2px solid #DDE0E3!important;font-size:15.5px!important;padding:12px 0 12px 14px!important}
+.mn-mob-svc a:hover,.mn-mob-svc a:active{border-left-color:#007A55!important}
+.mn-mob-svc em{font-weight:800!important;color:#007A55!important}
+.mn-mob-tel{font-weight:800!important;font-size:24px!important}
+.mn-mob-foot .mn-cta{height:54px;border-radius:3px!important}
+.mn-svc small{white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4;min-height:2.8em}
+.mn-svc{min-height:100px}
+.mn-svc span{justify-content:flex-start!important;padding-top:2px}
+.mn-svc img{height:76px!important}
