@@ -9,7 +9,7 @@ window.SM = {
  "vk": "",
  "company": {
   "name": "",
-  "inn": "",
+  "inn": "660207679425",
   "ogrn": "",
   "address": "",
   "email": ""
@@ -40,7 +40,7 @@ window.SM = {
   "on": true,
   "pos": "br",
   "size": 16,
-  "opacity": 0.85
+  "opacity": 0.32
  },
  "projects": [
   {
@@ -269,5 +269,6 @@ window.SM = {
    "text": "Разводка воды и канализации, инсталляции, душевые с трапом.",
    "photo": ""
   }
- ]
+ ],
+ "gisTheme": "dark"
 };
