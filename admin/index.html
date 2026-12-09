@@ -292,7 +292,7 @@ var dels = {};       // путь → true          — удалить из ре�
 var cache = {};      // путь → исходный текст из репозитория
 var view = 'home';
 /* версия админки: если на сайте уже новая — предлагаем обновиться, чтобы не работать в старой */
-var ADMIN_V = '2026-12-09-3';
+var ADMIN_V = '2026-12-09-4';
 function checkAdminVersion(){ fetch(location.pathname + '?t=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.text(); }).then(function(t){ var m = t.match(/var ADMIN_V = '([^']+)'/); if (!m || m[1] === ADMIN_V || document.getElementById('newAdm')) return;
   var b = h('div', { id:'newAdm', class:'hint blue', style:'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.18)' }, [h('span', { text:'Вышла новая версия админки.' }), h('button', { class:'btn sm', text:'Обновить', onclick:function(){ if (isDirty() && !confirm('Есть неопубликованные изменения. Сначала опубликуйте их, иначе они пропадут. Обновить всё равно?')) return; location.replace(location.pathname + '?v=' + Date.now()); } })]);
   document.body.appendChild(b); }).catch(function(){}); }
@@ -784,6 +784,28 @@ function vHome(box){
     ['Найти и заменить', 'одна и та же фраза или цена на всех страницах сразу', 'replace'],
     ['Настройки', 'телефон, почта для заявок, MAX, реквизиты, карты и рейтинг, Метрика, логотип на фото', 'settings']].map(function(x){ return h('div', { class:'hm-i' }, [h('div', {}, [h('b', { text:x[0] }), h('small', { text:x[1] })]), h('button', { class:'btn sec sm', text:'Открыть', onclick:function(){ go(x[2]); } })]); }))]));
 }
+/* Блоки сайта, которые заполняются из разделов админки (объекты, дизайн-проекты, отзывы, видео, команда):
+   в редакторе страницы на их месте — рамка с понятной кнопкой «Добавить». В сохранённую страницу рамка не попадает. */
+var SLOT = {
+  design:['Здесь показываются ваши дизайн-проекты', 'Фото и описание добавляются в разделе «Объекты и дизайн-проекты».', '+ Добавить дизайн-проект', function(){ go('projects'); edit('projects', -1, { service:'dizajn-proekt', type:'Дизайн-проект' }); }],
+  projects:['Здесь показываются ваши объекты с фото', 'Объекты, их фото по помещениям, цена и смета добавляются в разделе «Объекты и дизайн-проекты».', '+ Добавить объект', function(){ go('projects'); edit('projects', -1); }],
+  reviews:['Здесь показываются отзывы', 'Отзывы с фото добавляются в разделе «Отзывы».', '+ Добавить отзыв', function(){ go('reviews'); edit('reviews', -1); }],
+  videos:['Здесь показываются видео с объектов', 'Видео добавляются в разделе «Видео».', '+ Добавить видео', function(){ go('videos'); edit('videos', -1); }],
+  team:['Здесь показывается команда', 'Сотрудники с фото добавляются в разделе «Команда».', '+ Добавить сотрудника', function(){ go('team'); edit('team', -1); }],
+  rating:['Здесь показывается рейтинг на картах', 'Рейтинг и ссылки на Яндекс Карты и 2ГИС — в «Настройках».', 'Открыть настройки', function(){ go('settings'); }]
+};
+function dataSlots(doc){
+  var st = doc.createElement('style'); st.setAttribute('data-ed', ''); st.textContent = '.ed-slot{display:grid;gap:8px;justify-items:start;margin:12px 0;padding:22px 24px;border:2px dashed #00A06B;border-radius:6px;background:#F2FBF7;font:15px/1.5 Manrope,sans-serif;color:#16181A}.ed-slot b{font-size:17px}.ed-slot span{color:#4A5055}.ed-slot button{font:700 15px Manrope,sans-serif;background:#007A55;color:#fff;border:0;border-radius:4px;padding:11px 18px;cursor:pointer}'; doc.head.appendChild(st);
+  function slot(el, key, before){ var c = SLOT[key]; if (!c || !el) return; var d = doc.createElement('div'); d.className = 'ed-slot'; d.setAttribute('data-ed', '');
+    var b1 = doc.createElement('b'); b1.textContent = c[0]; var s1 = doc.createElement('span'); s1.textContent = c[1]; var bt = doc.createElement('button'); bt.type = 'button'; bt.textContent = c[2];
+    bt.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); if (ED.dirty) savePage(); c[3](); }, true);
+    d.appendChild(b1); d.appendChild(s1); d.appendChild(bt); if (before) el.parentNode.insertBefore(d, el); else el.appendChild(d); }
+  [].forEach.call(doc.querySelectorAll('[data-sm]'), function(el){ var k = el.getAttribute('data-sm'), only = el.getAttribute('data-only');
+    var key = k === 'projects' || k === 'portfolio' ? (only === 'design' ? 'design' : 'projects') : k; if (k === 'project') return;
+    var sec = el.closest('[hidden]'); if (sec){ sec.removeAttribute('hidden'); sec.setAttribute('data-ed-hid', ''); } slot(el, key); });
+  var og = doc.getElementById('objGrid'); if (og){ var os = doc.getElementById('objects'); if (os && os.hasAttribute('hidden')){ os.removeAttribute('hidden'); os.setAttribute('data-ed-hid', ''); } slot(og, 'projects', true); }
+  var rg = doc.getElementById('revGrid'); if (rg){ var rs = doc.getElementById('reviews'); if (rs && rs.hasAttribute('hidden')){ rs.removeAttribute('hidden'); rs.setAttribute('data-ed-hid', ''); } slot(rg, 'reviews', true); }
+}
 /* ================== Тексты и фото страниц ================== */
 var ED = { path:null, doc:null }, PUBURL = {};
 function vTexts(box){
@@ -817,7 +839,7 @@ function vTexts(box){
       var dir = p.indexOf('/') > -1 ? p.replace(/[^/]+$/, '') : '';
       var marked = html.replace(/<head([^>]*)>/i, '<head$1><base data-ed href="' + SITE + dir + '"><style data-ed>[data-ed-h]{outline:2px dashed #007A55!important;outline-offset:2px;cursor:text}[contenteditable]{outline:2px solid #007A55!important;background:#F0FAF6!important}img[data-ed-h]{cursor:pointer}*{transition:none!important;animation:none!important}.reveal,[data-reveal]{opacity:1!important;transform:none!important}</style>');
       ifr.srcdoc = marked;
-      ifr.onload = function(){ ED.doc = ifr.contentDocument; $$('img', ED.doc).forEach(function(im){ var a = (im.getAttribute('src') || '').replace(/^(\.\.\/)+/, '').replace(/^\//, ''); var u = files[a] ? files[a].url : PUBURL[a]; if (u){ im.setAttribute('data-ed-src', im.getAttribute('src')); im.setAttribute('src', u); } }); wire(ED.doc); };
+      ifr.onload = function(){ ED.doc = ifr.contentDocument; try { dataSlots(ED.doc); } catch(e){} $$('img', ED.doc).forEach(function(im){ var a = (im.getAttribute('src') || '').replace(/^(\.\.\/)+/, '').replace(/^\//, ''); var u = files[a] ? files[a].url : PUBURL[a]; if (u){ im.setAttribute('data-ed-src', im.getAttribute('src')); im.setAttribute('src', u); } }); wire(ED.doc); };
     }).catch(function(e){ toast('Не удалось открыть страницу: ' + e.message); });
   }
   function textEl(t){
@@ -866,6 +888,7 @@ function vTexts(box){
     var doc = ED.doc; if (!doc) return;
     var clone = doc.documentElement.cloneNode(true);
     $$('[data-ed]', clone).forEach(function(e){ e.remove(); });
+    $$('[data-ed-hid]', clone).forEach(function(e){ e.setAttribute('hidden', ''); e.removeAttribute('data-ed-hid'); });
     $$('[data-ed-h]', clone).forEach(function(e){ e.removeAttribute('data-ed-h'); });
     $$('[contenteditable]', clone).forEach(function(e){ e.removeAttribute('contenteditable'); });
     $$('[data-ed-src]', clone).forEach(function(e){ e.setAttribute('src', e.getAttribute('data-ed-src')); e.removeAttribute('data-ed-src'); });
