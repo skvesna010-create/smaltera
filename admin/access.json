@@ -1,0 +1,12 @@
+{
+ "users": {
+  "admin": {
+   "v": 1,
+   "kdf": "PBKDF2-SHA256",
+   "it": 600000,
+   "salt": "icgrxUF2y0VamK7Dv37G/w==",
+   "iv": "P31d544kVhC++cGO",
+   "ct": "omFOUG/UxaKQMKdfo9DB1u3Yh2YHAtt4Wuokw50kFwlRYHa+or7JaFVZv9ppmF1mSJQruZy+JPII/fSwVJtM/SRZOzAPsb9XRp+uQRW8Sjzw0pvEobHwRxlQ0GoLio1B4lFCjF84H1vKIEXI/8tUCzgxmR2441FdV8p9+DZkPWm60hwacKZuwgW7pL+uAtwujWDDajKmtxr0tnHl1A=="
+  }
+ }
+}
