@@ -267,13 +267,18 @@
      Если в ссылке Яндекс Карт есть номер организации, показываем официальный бейдж Яндекса с рейтингом. */
   var RT = SM.rating || {}, YM_URL = SM.yandexMaps || '', GIS_URL = SM.gis || '';
   var orgId = (YM_URL.match(/\/org\/(?:[^\/]+\/)?(\d{5,})/) || [])[1] || '';
+  /* 2ГИС: из кода виджета (iframe) берём номер организации и филиала */
+  var GW = String(SM.gisWidget || '') + ' ' + GIS_URL;
+  var gisOrg = (GW.match(/org_id=(\d{5,})/) || [])[1] || '', gisBr = (GW.match(/branch_id=(\d{5,})/) || [])[1] || (GIS_URL.match(/\/firm\/(\d{5,})/) || [])[1] || '';
+  if (!GIS_URL && gisBr) GIS_URL = 'https://2gis.ru/ekaterinburg/firm/' + gisBr;
   function stars(n){ var k = Math.max(0, Math.min(5, Math.round(+n || 5))); return '★★★★★'.slice(0, k) + '<i>' + '★★★★★'.slice(0, 5 - k) + '</i>'; }
   function plural(n, a, b, c){ n = Math.abs(+n) % 100; var l = n % 10; return n > 10 && n < 20 ? c : l === 1 ? a : l > 1 && l < 5 ? b : c; }
   function rateBadges(){
     var h = '';
     if (orgId) h += '<a class="rb rb-ya-w" href="' + esc(YM_URL) + '" target="_blank" rel="noopener" aria-label="Отзывы на Яндекс Картах"><iframe src="https://yandex.ru/sprav/widget/rating-badge/' + orgId + '?type=rating" width="150" height="50" loading="lazy" title="Рейтинг на Яндекс Картах"></iframe></a>';
     else if (YM_URL) h += '<a class="rb rb-ya" href="' + esc(YM_URL) + '" target="_blank" rel="noopener"><span class="rb-ic">Я</span><span><b>Яндекс Карты</b><small>отзывы о нас</small></span></a>';
-    if (GIS_URL) h += '<a class="rb rb-gis" href="' + esc(GIS_URL) + '" target="_blank" rel="noopener"><span class="rb-ic">2</span><span><b>2ГИС</b><small>отзывы о нас</small></span></a>';
+    if (gisOrg) h += '<a class="rb rb-ya-w rb-gis-w" href="' + esc(GIS_URL) + '" target="_blank" rel="noopener" aria-label="Отзывы в 2ГИС"><iframe src="https://widget.2gis.ru/api/widget?org_id=' + gisOrg + (gisBr ? '&branch_id=' + gisBr : '') + '&size=medium&theme=' + (SM.gisTheme === 'dark' ? 'dark' : 'light') + '" width="150" height="50" loading="lazy" title="Рейтинг в 2ГИС"></iframe></a>';
+    else if (GIS_URL) h += '<a class="rb rb-gis" href="' + esc(GIS_URL) + '" target="_blank" rel="noopener"><span class="rb-ic">2</span><span><b>2ГИС</b><small>отзывы о нас</small></span></a>';
     return h;
   }
   var heroRate = $('#heroRate');

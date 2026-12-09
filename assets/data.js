@@ -20,6 +20,7 @@ window.SM = {
  },
  "yandexMaps": "",
  "gis": "",
+ "gisWidget": "<iframe frameborder=\"0\" width=\"150px\" height=\"50px\" src=\"https://widget.2gis.ru/api/widget?org_id=70000001118789670&branch_id=70000001118789671&size=medium&theme=dark\"></iframe>",
  "calc": {
   "cosm": 4900,
   "cap": 13900,
