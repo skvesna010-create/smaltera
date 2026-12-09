@@ -585,7 +585,19 @@ window.SM = {
    "project": "uralmash-vannaya"
   }
  ],
- "reviews": [],
+ "reviews": [
+  {
+   "name": " Вадим Мухаматьянов",
+   "place": "",
+   "work": "",
+   "date": " 9 декабря 2026",
+   "stars": 5,
+   "source": "2gis",
+   "text": "Отличные мастера помогли с выбором и покупкой материалов проконсультировали. Работой доволен",
+   "project": "",
+   "photo": ""
+  }
+ ],
  "team": [
   {
    "demo": true,
