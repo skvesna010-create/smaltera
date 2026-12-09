@@ -173,21 +173,29 @@ table.tb code{background:var(--bg);padding:2px 6px;border-radius:4px;font-weight
 </defs>
 <g class="dm-mk"><path class="t" style="--i:7;--dx:10.0px;--dy:9.8px" fill="url(#gLow_m1)" d="M208,431 L351,328 L351,286 L438,252 L438,363 L351,431 Z"/><path class="t" style="--i:6;--dx:13.9px;--dy:-2.0px" fill="url(#gSide_m1)" d="M351,179 L438,129 L438,252 L351,286 Z"/><path class="t" style="--i:5;--dx:9.5px;--dy:-10.3px" fill="url(#gRoof_m1)" d="M290,36 L438,129 L351,179 L290,143 Z"/><path class="t" style="--i:4;--dx:2.3px;--dy:-13.8px" fill="url(#gG_m1)" d="M208,94 L290,36 L290,143 Z"/><path class="t" style="--i:3;--dx:0.2px;--dy:14.0px" fill="url(#gBand_m1)" d="M55,432 L351,286 L351,328 L208,431 Z"/><path class="t b" style="--i:1;--dx:-13.9px;--dy:-1.8px" fill="url(#gG_m1)" d="M202,94 L112,159 L112,390 L150,370 L150,182 L202,145 Z"/><path class="t b" style="--i:2;--dx:-13.1px;--dy:5.0px" fill="url(#gLeg_m1)" d="M202,145 L166,170 L166,363 L202,343 Z"/><path class="t b" style="--i:1;--dx:-11.7px;--dy:7.7px" fill="#0C3A2B" d="M150,214 L154,212 L154,368 L150,370 Z"/><path class="t b" style="--i:0;--dx:-12.3px;--dy:6.6px" fill="url(#gG_m1)" d="M95,221 L40,257 L40,427 L95,398 Z"/><path class="t b" style="--i:0;--dx:-12.3px;--dy:6.6px" fill="#0C3A2B" d="M95,221 L99,226 L99,396 L95,398 Z"/></g><defs><clipPath id="dmc_m1"><path d="M208,431 L351,328 L351,286 L438,252 L438,363 L351,431 Z"/><path d="M351,179 L438,129 L438,252 L351,286 Z"/><path d="M290,36 L438,129 L351,179 L290,143 Z"/><path d="M208,94 L290,36 L290,143 Z"/><path d="M55,432 L351,286 L351,328 L208,431 Z"/><path d="M202,94 L112,159 L112,390 L150,370 L150,182 L202,145 Z"/><path d="M202,145 L166,170 L166,363 L202,343 Z"/><path d="M150,214 L154,212 L154,368 L150,370 Z"/><path d="M95,221 L40,257 L40,427 L95,398 Z"/><path d="M95,221 L99,226 L99,396 L95,398 Z"/></clipPath><linearGradient id="dms_m1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g clip-path="url(#dmc_m1)"><rect class="sh" x="-60" y="0" width="120" height="520" fill="url(#dms_m1)" transform="skewX(-20)"/></g></svg><span><b>ДОМИЛИЯ</b><small>АДМИНКА САЙТА</small></span></div>
     <h1>Вход в админку</h1>
-    <p class="muted">Админка сохраняет изменения прямо в ваш репозиторий GitHub, и сайт обновляется сам через 1–2 минуты. Для входа нужен ключ доступа GitHub — он хранится только в этом браузере.</p>
-    <label class="f">Репозиторий<input type="text" id="lRepo" value="skvesna010-create/smaltera" autocomplete="off"><small>владелец/название</small></label>
-    <label class="f">Ключ доступа GitHub<input type="password" id="lToken" placeholder="github_pat_..." autocomplete="off"></label>
-    <div class="hint" id="lErr" hidden></div>
-    <button class="btn" id="lGo">Войти</button>
-    <details><summary>Как получить ключ (2 минуты)</summary>
-      <ol>
-        <li>Откройте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Settings → Fine-grained tokens → Generate new token</a>.</li>
+    <form id="lForm" autocomplete="on" onsubmit="return false">
+      <label class="f">Логин<input type="text" id="lUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+      <label class="f">Пароль<input type="password" id="lPass" name="password" autocomplete="current-password"></label>
+      <div class="hint" id="lErr" hidden></div>
+      <button class="btn" id="lGo" type="submit" style="margin-top:6px">Войти</button>
+    </form>
+    <details id="lSetup"><summary>Первая настройка или новый ключ GitHub</summary>
+      <p class="muted" style="margin:10px 0">Делается один раз. Ключ GitHub зашифруется вашим паролем, и дальше на любом устройстве хватит логина и пароля.</p>
+      <label class="f">Репозиторий<input type="text" id="lRepo" value="skvesna010-create/smaltera" autocomplete="off"><small>владелец/название</small></label>
+      <label class="f">Ключ доступа GitHub<input type="password" id="lToken" placeholder="github_pat_..." autocomplete="off"></label>
+      <label class="f">Придумайте логин<input type="text" id="sUser" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <label class="f">Придумайте пароль<input type="password" id="sPass" autocomplete="new-password"><small>не короче 10 символов, лучше 3–4 слова через пробел</small></label>
+      <label class="f">Пароль ещё раз<input type="password" id="sPass2" autocomplete="new-password"></label>
+      <div class="hint" id="sErr" hidden></div>
+      <button class="btn" id="sGo" type="button">Сохранить и войти</button>
+      <ol style="margin-top:14px">
+        <li>Ключ: откройте <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Settings → Fine-grained tokens → Generate new token</a>.</li>
         <li>Token name: <b>smaltera-admin</b>. Expiration: 1 год (или No expiration).</li>
         <li>Repository access: <b>Only select repositories</b> → выберите <b>smaltera</b>.</li>
         <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
-        <li>Нажмите <b>Generate token</b>, скопируйте ключ и вставьте сюда.</li>
+        <li>Нажмите <b>Generate token</b>, скопируйте ключ и вставьте выше.</li>
       </ol>
-      <p class="muted" style="margin-top:8px">Никому не передавайте ключ. Если потеряете телефон или ноутбук — удалите ключ на GitHub и создайте новый.</p>
-    </details>
+      <p class="muted" style="margin-top:8px">Пароль нигде не хранится — его не восстановить. Забыли пароль — пройдите эту настройку заново с новым ключом. Потеряли устройство — удалите ключ на GitHub и настройте заново.</p>
   </div>
 </div>
 
@@ -287,14 +295,70 @@ function tree(){ return TREE ? Promise.resolve(TREE) : gh('/git/trees/' + encode
 function htmlFiles(){ return tree().then(function(t){ return t.filter(function(p){ return /\.html$/.test(p) && !/^admin\//.test(p); }); }); }
 
 /* ================== Вход ================== */
-function showLogin(msg){ $('#app').hidden = true; $('#login').hidden = false; if (CFG.repo) $('#lRepo').value = CFG.repo; if (msg){ $('#lErr').hidden = false; $('#lErr').textContent = msg; } }
-$('#lGo').onclick = function(){
-  CFG = { repo: $('#lRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), token: $('#lToken').value.trim() };
-  if (!CFG.repo || !CFG.token){ showLogin('Заполните репозиторий и ключ.'); return; }
-  $('#lGo').disabled = true; $('#lGo').textContent = 'Проверяю…';
-  boot().catch(function(e){ showLogin(e.status === 401 ? 'Ключ не подходит. Проверьте, что скопировали его целиком.' : e.status === 404 ? 'Репозиторий не найден или ключу не дан к нему доступ.' : 'Ошибка: ' + e.message); })
-    .then(function(){ $('#lGo').disabled = false; $('#lGo').textContent = 'Войти'; });
+function showLogin(msg){ $('#app').hidden = true; $('#login').hidden = false; if (CFG.repo) $('#lRepo').value = CFG.repo; $('#lErr').hidden = !msg; if (msg) $('#lErr').textContent = msg; }
+/* вход по логину и паролю: ключ GitHub лежит в admin/access.json зашифрованным (PBKDF2 + AES-GCM) */
+var ACCESS_PATH = 'admin/access.json', KDF_ITER = 600000;
+function b64e(u8){ var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
+function b64d(s){ var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+function normUser(u){ return String(u || '').trim().toLowerCase(); }
+function deriveKey(user, pass, salt, iter){
+  var enc = new TextEncoder();
+  return crypto.subtle.importKey('raw', enc.encode(normUser(user) + '\n' + pass), 'PBKDF2', false, ['deriveKey'])
+    .then(function(k){ return crypto.subtle.deriveKey({ name:'PBKDF2', salt:salt, iterations:iter, hash:'SHA-256' }, k, { name:'AES-GCM', length:256 }, false, ['encrypt', 'decrypt']); });
+}
+function sealAccess(user, pass, cfg){
+  var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  return deriveKey(user, pass, salt, KDF_ITER).then(function(k){ return crypto.subtle.encrypt({ name:'AES-GCM', iv:iv }, k, new TextEncoder().encode(JSON.stringify({ repo:cfg.repo, token:cfg.token }))); })
+    .then(function(ct){ return { v:1, kdf:'PBKDF2-SHA256', it:KDF_ITER, salt:b64e(salt), iv:b64e(iv), ct:b64e(new Uint8Array(ct)) }; });
+}
+function openAccess(user, pass, e){
+  return deriveKey(user, pass, b64d(e.salt), e.it || KDF_ITER).then(function(k){ return crypto.subtle.decrypt({ name:'AES-GCM', iv:b64d(e.iv) }, k, b64d(e.ct)); })
+    .then(function(pt){ return JSON.parse(new TextDecoder().decode(pt)); });
+}
+function loadAccess(){ return fetch('/' + ACCESS_PATH + '?t=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.ok ? r.json() : { users:{} }; }).catch(function(){ return { users:{} }; }); }
+function lockBtn(b, on, t){ b.disabled = on; b.textContent = t; }
+$('#lForm').onsubmit = function(ev){ ev && ev.preventDefault();
+  var u = $('#lUser').value, p = $('#lPass').value, b = $('#lGo');
+  if (!normUser(u) || !p){ showLogin('Введите логин и пароль.'); return false; }
+  if (!window.crypto || !crypto.subtle){ showLogin('Этот браузер не умеет безопасный вход. Откройте админку в Chrome, Safari или Яндекс Браузере.'); return false; }
+  lockBtn(b, true, 'Проверяю…');
+  loadAccess().then(function(A){
+    var e = A.users && A.users[normUser(u)];
+    if (!e) throw { login:1 };
+    return openAccess(u, p, e).catch(function(){ throw { login:1 }; });
+  }).then(function(cfg){ CFG = cfg; return boot(); })
+    .catch(function(e){ showLogin(e && e.login ? 'Неверный логин или пароль.' : e.status === 401 ? 'Ключ GitHub больше не действует (истёк или удалён). Откройте «Первая настройка» и вставьте новый ключ.' : 'Ошибка входа: ' + (e.message || e)); })
+    .then(function(){ lockBtn(b, false, 'Войти'); });
+  return false;
 };
+function setupErr(m){ $('#sErr').hidden = false; $('#sErr').textContent = m; }
+$('#sGo').onclick = function(){
+  var repo = $('#lRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), token = $('#lToken').value.trim();
+  var u = normUser($('#sUser').value), p = $('#sPass').value, b = $('#sGo');
+  if (!repo || !token) return setupErr('Заполните репозиторий и ключ GitHub.');
+  if (!/^[a-z0-9._@-]{3,40}$/.test(u)) return setupErr('Логин: от 3 символов, латиница, цифры, точка, дефис.');
+  if (p.length < 10) return setupErr('Пароль должен быть не короче 10 символов.');
+  if (p !== $('#sPass2').value) return setupErr('Пароли не совпадают.');
+  if (!window.crypto || !crypto.subtle) return setupErr('Этот браузер не умеет шифрование. Откройте админку в Chrome, Safari или Яндекс Браузере.');
+  $('#sErr').hidden = true; lockBtn(b, true, 'Проверяю ключ…');
+  CFG = { repo:repo, token:token };
+  gh('').then(function(r){
+    if (r.permissions && !r.permissions.push) throw new Error('У ключа нет права записи (Contents: Read and write).');
+    lockBtn(b, true, 'Шифрую…');
+    return Promise.all([sealAccess(u, p, CFG), gh('/contents/' + ACCESS_PATH + '?ref=' + encodeURIComponent(r.default_branch || 'main')).catch(function(e){ if (e.status === 404) return null; throw e; }), r.default_branch || 'main']);
+  }).then(function(x){
+    var A = { users:{} };
+    if (x[1] && x[1].content){ try { A = JSON.parse(decodeURIComponent(escape(atob(x[1].content.replace(/\s/g, ''))))); } catch(e){} }
+    A.users = A.users || {}; A.users[u] = x[0];
+    var body = { message:'Админка: доступ по логину ' + u, content:btoa(unescape(encodeURIComponent(JSON.stringify(A, null, 1) + '\n'))), branch:x[2] };
+    if (x[1] && x[1].sha) body.sha = x[1].sha;
+    return gh('/contents/' + ACCESS_PATH, { method:'PUT', body:body });
+  }).then(function(){ $('#lToken').value = $('#sPass').value = $('#sPass2').value = ''; $('#lSetup').open = false; return boot(); })
+    .then(function(){ toastSafe('Готово. Дальше входите по логину и паролю на любом устройстве (через 1–2 минуты).'); })
+    .catch(function(e){ setupErr(e.status === 401 ? 'Ключ не подходит. Проверьте, что скопировали его целиком.' : e.status === 404 ? 'Репозиторий не найден или ключу не дан к нему доступ.' : e.status === 403 ? 'У ключа нет права записи (Contents: Read and write).' : 'Ошибка: ' + (e.message || e)); })
+    .then(function(){ lockBtn(b, false, 'Сохранить и войти'); });
+};
+function toastSafe(m){ toast(m); }
 function boot(){
   return gh('').then(function(repo){
     if (repo.permissions && !repo.permissions.push) throw new Error('У ключа нет права записи (Contents: Read and write).');
@@ -852,7 +916,7 @@ function publish(){
 $('#ovOk').onclick = function(){ $('#ov').hidden = true; if (view === 'texts' || view === 'replace') go(view); };
 
 /* ================== Старт ================== */
-if (CFG.token && CFG.repo){ boot().catch(function(e){ showLogin(e.status === 401 ? 'Ключ больше не действует. Войдите заново.' : 'Ошибка входа: ' + e.message); }); }
+if (CFG.token && CFG.repo){ boot().catch(function(e){ showLogin(e.status === 401 ? 'Ключ GitHub больше не действует. Откройте «Первая настройка» и вставьте новый ключ.' : 'Ошибка входа: ' + e.message); }); }
 else showLogin();
 })();
 </script>
