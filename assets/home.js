@@ -266,7 +266,8 @@
      rating.value / rating.count — общий рейтинг; yandexMaps и gis — ссылки на карточки.
      Если в ссылке Яндекс Карт есть номер организации, показываем официальный бейдж Яндекса с рейтингом. */
   var RT = SM.rating || {}, YM_URL = SM.yandexMaps || '', GIS_URL = SM.gis || '';
-  var orgId = (YM_URL.match(/\/org\/(?:[^\/]+\/)?(\d{5,})/) || [])[1] || '';
+  var orgId = (String(SM.yaWidget || '').match(/rating-badge\/(\d{5,})/) || [])[1] || (YM_URL.match(/\/org\/(?:[^\/]+\/)?(\d{5,})/) || [])[1] || '';
+  if (!YM_URL && orgId) YM_URL = 'https://yandex.ru/maps/org/' + orgId + '/';
   /* 2ГИС: из кода виджета (iframe) берём номер организации и филиала */
   var GW = String(SM.gisWidget || '') + ' ' + GIS_URL;
   var gisOrg = (GW.match(/org_id=(\d{5,})/) || [])[1] || '', gisBr = (GW.match(/branch_id=(\d{5,})/) || [])[1] || (GIS_URL.match(/\/firm\/(\d{5,})/) || [])[1] || '';
