@@ -31,35 +31,47 @@
     ph.appendChild(el('span', 'pj-cnt', (p.photos || []).length + ' фото'));
     a.appendChild(ph);
     var tx = el('span', 'pj-tx');
-    tx.appendChild(el('small', 'pj-type', p.type + (p.district ? ' · ' + p.district : '')));
+    tx.appendChild(el('small', 'pj-type', (p.type || '') + (p.district ? ' · ' + p.district : '')));
     tx.appendChild(el('b', null, p.title));
     var m = el('span', 'pj-meta'); [p.area && p.area + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней')].forEach(function(t){ if (t) m.appendChild(el('span', null, t)); }); tx.appendChild(m);
-    tx.appendChild(el('span', 'pj-price', p.price));
+    var rr = roomsOf(p).filter(function(r){ return !/^(до|в процессе)/i.test(r); }); if (rr.length > 1){ var rw = el('span', 'pj-rooms'); rr.slice(0, 4).forEach(function(r){ rw.appendChild(el('span', null, r)); }); if (rr.length > 4) rw.appendChild(el('span', null, '+' + (rr.length - 4))); tx.appendChild(rw); }
+    if (p.price) tx.appendChild(el('span', 'pj-price', p.price));
     a.appendChild(tx);
     return a;
   }
+  /* категории портфолио — по виду ремонта */
+  var CATS = [['pod-klyuch', 'Ремонт под ключ', ['remont-pod-klyuch']], ['kapitalnyj', 'Капитальный ремонт', ['kapitalnyj-remont']], ['novostrojki', 'В новостройках', ['remont-v-novostrojke']],
+    ['vannye', 'Ванные и санузлы', ['remont-vannoj']], ['dizajnerskij', 'Дизайнерский ремонт', ['dizajnerskij-remont']], ['kosmeticheskij', 'Косметический', ['kosmeticheskij-remont']]];
+  function catOf(p){ for (var i = 0; i < CATS.length; i++) if (CATS[i][2].indexOf(p.service) > -1) return CATS[i]; return null; }
+  function isDesign(p){ return p.service === 'dizajn-proekt'; }
+  function roomsOf(p){ var R = []; (p.photos || []).forEach(function(x){ var r = x && x.room; if (r && R.indexOf(r) < 0) R.push(r); }); return R; }
   function renderProjects(box){
-    var list = (SM.projects || []).slice();
+    var all = (SM.projects || []).slice(), design = box.dataset.only === 'design';
+    var list = all.filter(function(p){ return design ? isDesign(p) : !isDesign(p); });
     if (box.dataset.service) list = list.filter(function(p){ return p.service === box.dataset.service; });
     if (box.dataset.exclude) list = list.filter(function(p){ return p.id !== box.dataset.exclude; });
     if (box.dataset.limit) list = list.slice(0, +box.dataset.limit);
-    if (!list.length){ var sec = box.closest('[data-hide-empty]'); if (sec) sec.hidden = true; return; }
-    var grid = el('div', 'pj-grid');
-    list.forEach(function(p){ grid.appendChild(projCard(p)); });
-    if (box.dataset.filter){
-      var types = []; list.forEach(function(p){ if (types.indexOf(p.type) < 0) types.push(p.type); });
-      var chips = el('div', 'qnav pj-filter');
-      ['Все объекты'].concat(types).forEach(function(t, i){
-        var b = el('button', i ? '' : 'on', t); b.type = 'button';
-        b.addEventListener('click', function(){
-          chips.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on');
-          grid.querySelectorAll('.pj').forEach(function(c, k){ c.hidden = i && list[k].type !== t; });
-        });
-        chips.appendChild(b);
-      });
+    if (!list.length){ var sec = box.closest('[data-hide-empty]'); if (sec){ sec.hidden = true; return; }
+      var em = el('div', 'pj-empty'); em.appendChild(el('b', null, design ? 'Скоро здесь появятся наши дизайн-проекты' : 'Скоро здесь появятся наши объекты'));
+      em.appendChild(el('span', null, design ? 'Мы добавляем визуализации и планировки. Пока можно посмотреть готовые ремонты или заказать дизайн-проект.' : 'Мы добавляем фото готовых квартир, ванных и санузлов. Пока можно рассчитать стоимость или вызвать замерщика.'));
+      var ea = el('a', 'btn', design ? 'Заказать дизайн-проект' : 'Рассчитать стоимость'); ea.href = design ? ROOT + 'dizajn-proekt.html' : ROOT + '#quiz'; em.appendChild(ea); box.appendChild(em); return; }
+    var grid = el('div', 'pj-grid'), PAGE = 12, shown = PAGE, curCat = '';
+    var cards = list.map(function(p){ var c = projCard(p); grid.appendChild(c); return c; });
+    var more = el('button', 'btn ghost pj-more', ''); more.type = 'button';
+    function apply(){ var n = 0, tot = 0; cards.forEach(function(c, k){ var ok = !curCat || (catOf(list[k]) || [])[0] === curCat; if (ok) tot++; c.hidden = !ok || ++n > shown; });
+      var left = tot - Math.min(tot, shown); more.hidden = left <= 0; more.textContent = 'Показать ещё ' + Math.min(left, PAGE) + ' из ' + left; }
+    more.onclick = function(){ shown += PAGE; apply(); };
+    if (box.dataset.filter && !design){
+      var chips = el('div', 'qnav pj-filter'), used = CATS.filter(function(c){ return list.some(function(p){ return catOf(p) === c; }); });
+      function chip(id, name, n){ var b = el('button', id === curCat ? 'on' : '', name + ' · ' + n); b.type = 'button'; b.dataset.cat = id;
+        b.onclick = function(){ curCat = id; shown = PAGE; chips.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x.dataset.cat === id); }); apply(); try { history.replaceState(null, '', id ? '#' + id : location.pathname); } catch(e){} };
+        chips.appendChild(b); }
+      var h0 = (location.hash || '').slice(1); if (used.some(function(c){ return c[0] === h0; })) curCat = h0;
+      chip('', 'Все', list.length); if (used.length > 1) used.forEach(function(c){ chip(c[0], c[1], list.filter(function(p){ return catOf(p) === c; }).length); });
+      var dn = all.filter(isDesign).length; if (dn){ var dl = el('a', 'pj-dlink', 'Дизайн-проекты · ' + dn + ' →'); dl.href = ROOT + 'dizajn-proekty.html'; chips.appendChild(dl); }
       box.appendChild(chips);
     }
-    box.appendChild(grid);
+    box.appendChild(grid); box.appendChild(more); apply();
   }
 
   /* ---------- отзывы ---------- */
@@ -204,17 +216,17 @@
 
   /* ---------- лента портфолио (на всех страницах) ---------- */
   function renderPortfolio(box){
-    var all = (SM.projects || []).slice(), list = all;
+    var only = box.dataset.only, all = (SM.projects || []).filter(function(p){ return only === 'design' ? isDesign(p) : !isDesign(p); }), list = all;
     if (box.dataset.exclude) list = list.filter(function(p){ return p.id !== box.dataset.exclude; });
     if (box.dataset.service){ var s = box.dataset.service; list = list.filter(function(p){ return p.service === s; }).concat(list.filter(function(p){ return p.service !== s; })); }
-    if (!list.length){ box.hidden = true; return; }
+    if (!list.length){ box.hidden = true; var hs = box.closest('[data-hide-empty]'); if (hs) hs.hidden = true; return; }
     var wrap = el('div', 'pf');
     var inn = el('div', 'pf-in'), head = el('div', 'pf-head'), hl = el('div');
     hl.appendChild(el('h2', null, box.dataset.title || 'Наши объекты'));
     hl.appendChild(el('p', null, box.dataset.text || 'Реальные квартиры: фото, сроки и стоимость работ. Нажмите на объект, чтобы посмотреть всё.'));
     head.appendChild(hl);
     var ctrl = el('div', 'pf-ctrl');
-    var all_ = el('a', 'pf-all', 'Все объекты · ' + all.length); all_.href = ROOT + 'obekty.html'; ctrl.appendChild(all_);
+    var all_ = el('a', 'pf-all', (only === 'design' ? 'Все дизайн-проекты · ' : 'Все объекты · ') + all.length); all_.href = ROOT + (only === 'design' ? 'dizajn-proekty.html' : 'obekty.html'); ctrl.appendChild(all_);
     var pv = el('button', 'pf-arr', '‹'), nx = el('button', 'pf-arr', '›'); pv.type = nx.type = 'button'; pv.setAttribute('aria-label', 'Назад'); nx.setAttribute('aria-label', 'Вперёд');
     ctrl.appendChild(pv); ctrl.appendChild(nx); head.appendChild(ctrl); inn.appendChild(head); wrap.appendChild(inn);
     var tr = el('div', 'pf-track');
@@ -241,15 +253,27 @@
 
   /* ---------- страница объекта ---------- */
   function lightbox(photos, start){
-    var lb = el('div', 'lbx'), im = new Image(), i = start, cnt = el('span');
-    var x = el('button', 'x', '×'), p = el('button', 'p', '‹'), n = el('button', 'n', '›');
-    [x, p, n].forEach(function(b){ b.type = 'button'; }); x.setAttribute('aria-label', 'Закрыть');
-    lb.appendChild(im); lb.appendChild(x); lb.appendChild(p); lb.appendChild(n); lb.appendChild(cnt); document.body.appendChild(lb);
-    function show(){ im.src = U(PS(photos[i])); im.alt = PA(photos[i]); cnt.textContent = (i + 1) + ' / ' + photos.length; }
-    function close(){ lb.remove(); document.removeEventListener('keydown', key); }
-    function key(e){ if (e.key === 'Escape') close(); if (e.key === 'ArrowRight'){ i = (i + 1) % photos.length; show(); } if (e.key === 'ArrowLeft'){ i = (i - 1 + photos.length) % photos.length; show(); } }
-    x.onclick = close; lb.onclick = function(e){ if (e.target === lb) close(); };
-    p.onclick = function(){ i = (i - 1 + photos.length) % photos.length; show(); }; n.onclick = function(){ i = (i + 1) % photos.length; show(); };
+    var lb = el('div', 'lbx'), stage = el('div', 'lbx-st'), im = new Image(), i = start || 0, cnt = el('span', 'lbx-c'), cap = el('div', 'lbx-cap');
+    var x = el('button', 'x', '×'), p = el('button', 'p', '‹'), n = el('button', 'n', '›'), strip = el('div', 'lbx-th');
+    [x, p, n].forEach(function(b){ b.type = 'button'; }); x.setAttribute('aria-label', 'Закрыть'); p.setAttribute('aria-label', 'Предыдущее'); n.setAttribute('aria-label', 'Следующее');
+    stage.appendChild(im); lb.appendChild(stage); lb.appendChild(x); if (photos.length > 1){ lb.appendChild(p); lb.appendChild(n); }
+    var bot = el('div', 'lbx-bot'); bot.appendChild(cnt); bot.appendChild(cap); lb.appendChild(bot);
+    if (photos.length > 1 && photos.length <= 80){ photos.forEach(function(ph, k){ var b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'Фото ' + (k + 1)); b.appendChild(img(PSM(ph), '')); b.onclick = function(e){ e.stopPropagation(); i = k; show(); }; strip.appendChild(b); }); lb.appendChild(strip); }
+    var ov = document.documentElement.style.overflow; document.documentElement.style.overflow = 'hidden'; document.body.appendChild(lb);
+    function pre(k){ var q = photos[(k + photos.length) % photos.length]; if (q){ var t = new Image(); t.src = U(PS(q)); } }
+    function show(){ im.src = U(PS(photos[i])); im.alt = PA(photos[i]); cnt.textContent = (i + 1) + ' / ' + photos.length; var r = photos[i] && photos[i].room; cap.textContent = r || '';
+      [].forEach.call(strip.children, function(b, k){ b.classList.toggle('on', k === i); if (k === i && b.scrollIntoView) b.scrollIntoView({ block:'nearest', inline:'center' }); }); pre(i + 1); pre(i - 1); }
+    function go(d){ i = (i + d + photos.length) % photos.length; show(); }
+    function close(){ lb.remove(); document.removeEventListener('keydown', key); document.documentElement.style.overflow = ov; }
+    function key(e){ if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }
+    x.onclick = close; lb.onclick = function(e){ if (e.target === lb || e.target === stage) close(); };
+    p.onclick = function(e){ e.stopPropagation(); go(-1); }; n.onclick = function(e){ e.stopPropagation(); go(1); };
+    /* листание пальцем: влево-вправо — фото, вниз — закрыть */
+    var sx = 0, sy = 0, dx = 0, on = false;
+    stage.addEventListener('touchstart', function(e){ if (e.touches.length !== 1) { on = false; return; } on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; im.style.transition = 'none'; }, { passive:true });
+    stage.addEventListener('touchmove', function(e){ if (!on) return; dx = e.touches[0].clientX - sx; var dy = e.touches[0].clientY - sy; if (Math.abs(dx) > Math.abs(dy)) im.style.transform = 'translateX(' + dx + 'px)'; else if (dy > 0) im.style.transform = 'translateY(' + dy + 'px)'; }, { passive:true });
+    stage.addEventListener('touchend', function(e){ if (!on) return; on = false; var dy = (e.changedTouches[0] || {}).clientY - sy; im.style.transition = ''; im.style.transform = '';
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && photos.length > 1) go(dx < 0 ? 1 : -1); else if (dy > 110 && Math.abs(dy) > Math.abs(dx)) close(); });
     document.addEventListener('keydown', key); show();
   }
   function sec(box, title, sub){ var s = el('section', 'blk'); if (title) s.appendChild(el('h2', null, title)); if (sub) s.appendChild(el('p', 'sub', sub)); box.appendChild(s); return s; }
@@ -266,30 +290,42 @@
     var sub = el('div', 'ob2-sub'); [p.type, p.district, p.area && p.area + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней'), p.year].forEach(function(t){ if (t) sub.appendChild(el('span', null, String(t))); }); lead.appendChild(sub);
     var cr = document.querySelector('.crumbs .cur'); if (cr) cr.textContent = p.title;
 
-    /* галерея + карточка заказа */
-    var lay = el('div', 'ob2'), gal = el('div'), main = el('div', 'ob2-main'), mi = img(PS(p.photos[0]), PA(p.photos[0], p.title)), gi = 0;
+    /* галерея по помещениям + карточка заказа */
+    var lay = el('div', 'ob2'), gal = el('div', 'ob2-gal'), main = el('div', 'ob2-main'), all = p.photos || [], cur = all, mi = img(PS(all[0]), PA(all[0], p.title)), gi = 0;
     smGoal('object_view');
     main.appendChild(mi); if (p.demo) main.appendChild(badge());
-    var cnt = el('span', 'ob2-count'); main.appendChild(cnt); main.appendChild(el('span', 'ob2-zoom', 'Нажмите, чтобы увеличить'));
-    var th = el('div', 'ob2-th');
-    function show(i){ gi = (i + p.photos.length) % p.photos.length; mi.src = U(PS(p.photos[gi])); mi.alt = PA(p.photos[gi], p.title); cnt.textContent = (gi + 1) + ' / ' + p.photos.length; th.querySelectorAll('button').forEach(function(b, k){ b.classList.toggle('on', k === gi); }); }
-    if (p.photos.length > 1){
-      var pb = el('button', 'ob2-nav p', '‹'), nb = el('button', 'ob2-nav n', '›'); pb.type = nb.type = 'button'; pb.setAttribute('aria-label', 'Предыдущее фото'); nb.setAttribute('aria-label', 'Следующее фото');
-      pb.onclick = function(e){ e.stopPropagation(); show(gi - 1); }; nb.onclick = function(e){ e.stopPropagation(); show(gi + 1); };
-      main.appendChild(pb); main.appendChild(nb);
-      p.photos.forEach(function(src, k){ var b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'Фото ' + (k + 1)); b.appendChild(img(PSM(src), '')); b.onclick = function(){ show(k); }; th.appendChild(b); });
-    }
-    main.onclick = function(){ lightbox(p.photos, gi); };
-    gal.appendChild(main); if (p.photos.length > 1) gal.appendChild(th); lay.appendChild(gal);
+    var cnt = el('span', 'ob2-count'), rl = el('span', 'ob2-room'); main.appendChild(cnt); main.appendChild(rl); main.appendChild(el('span', 'ob2-zoom', 'Нажмите, чтобы увеличить'));
+    var th = el('div', 'ob2-th'), pb = el('button', 'ob2-nav p', '‹'), nb = el('button', 'ob2-nav n', '›'); pb.type = nb.type = 'button'; pb.setAttribute('aria-label', 'Предыдущее фото'); nb.setAttribute('aria-label', 'Следующее фото');
+    pb.onclick = function(e){ e.stopPropagation(); show(gi - 1); }; nb.onclick = function(e){ e.stopPropagation(); show(gi + 1); };
+    main.appendChild(pb); main.appendChild(nb);
+    function show(i){ if (!cur.length) return; gi = (i + cur.length) % cur.length; mi.src = U(PS(cur[gi])); mi.alt = PA(cur[gi], p.title); cnt.textContent = (gi + 1) + ' / ' + cur.length; rl.textContent = (cur[gi] && cur[gi].room) || ''; rl.hidden = !rl.textContent;
+      th.querySelectorAll('button').forEach(function(b, k){ b.classList.toggle('on', k === gi); if (k === gi && th.scrollWidth > th.clientWidth) th.scrollLeft = b.offsetLeft - th.clientWidth / 2 + b.offsetWidth / 2; }); }
+    function setList(L){ cur = L; th.innerHTML = ''; pb.hidden = nb.hidden = L.length < 2; th.hidden = L.length < 2;
+      L.forEach(function(src, k){ var b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'Фото ' + (k + 1)); b.appendChild(img(PSM(src), '')); b.onclick = function(){ show(k); }; th.appendChild(b); }); show(0); }
+    /* вкладки помещений: «Все фото», «Ванная», «Санузел»… «До ремонта» в конце */
+    var R = roomsOf(p).sort(function(x, y){ var a1 = /^(до|в процессе)/i.test(x) ? 1 : 0, b1 = /^(до|в процессе)/i.test(y) ? 1 : 0; return a1 - b1; });
+    if (R.length){ var tabs = el('div', 'ob2-tabs');
+      function tab(name, L){ var b = el('button', '', name + ' · ' + L.length); b.type = 'button'; b.onclick = function(){ tabs.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); setList(L); }; tabs.appendChild(b); return b; }
+      tab('Все фото', all).classList.add('on');
+      R.forEach(function(r){ tab(r, all.filter(function(x){ return x && x.room === r; })); });
+      var rest = all.filter(function(x){ return !(x && x.room); }); if (rest.length && rest.length < all.length) tab('Другое', rest);
+      gal.appendChild(tabs); }
+    main.onclick = function(){ lightbox(cur, gi); };
+    /* на телефоне — листать пальцем */
+    var tsx = 0, tdx = 0; main.addEventListener('touchstart', function(e){ tsx = e.touches[0].clientX; tdx = 0; }, { passive:true }); main.addEventListener('touchmove', function(e){ tdx = e.touches[0].clientX - tsx; }, { passive:true });
+    main.addEventListener('touchend', function(){ if (Math.abs(tdx) > 45 && cur.length > 1){ show(gi + (tdx < 0 ? 1 : -1)); main._sw = Date.now(); } });
+    main.addEventListener('click', function(e){ if (main._sw && Date.now() - main._sw < 400){ e.stopImmediatePropagation(); } }, true);
+    gal.appendChild(main); gal.appendChild(th); lay.appendChild(gal);
     var card = el('aside', 'ob2-card');
-    card.appendChild(el('small', null, 'Стоимость работ на этом объекте'));
-    card.appendChild(el('div', 'ob2-price', p.price));
+    var D = isDesign(p);
+    card.appendChild(el('small', null, D ? 'Стоимость дизайн-проекта' : 'Стоимость работ на этом объекте'));
+    card.appendChild(el('div', 'ob2-price', p.price || 'по запросу'));
     if (perM) card.appendChild(el('div', 'ob2-pm', '≈ ' + rub(perM) + ' за м²' + (p.days ? ' · ' + plural(p.days, 'день', 'дня', 'дней') : '')));
-    var ul = el('ul'); ['Цена закреплена в договоре', 'Оплата по этапам после приёмки', 'Гарантия 3 года на все работы', /kapital|dizajner/.test(p.service || '') ? 'Дизайн-проект в подарок' : 'Фото с объекта каждую неделю'].forEach(function(t){ ul.appendChild(el('li', null, t)); }); card.appendChild(ul);
-    var b1 = el('button', 'btn', 'Хочу такой же ремонт'); b1.type = 'button'; b1.onclick = function(){ openLead('Хочу такой же ремонт', { 'Объект': p.title + ', ' + p.price }); }; card.appendChild(b1);
+    var ul = el('ul'); (D ? ['Планировка, визуализации и чертежи', 'Ведомость материалов с ценами', 'Авторский надзор на ремонте', 'При ремонте у нас — дизайн-проект в подарок'] : ['Цена закреплена в договоре', 'Оплата по этапам после приёмки', 'Гарантия 3 года на все работы', /kapital|dizajner/.test(p.service || '') ? 'Дизайн-проект в подарок' : 'Фото с объекта каждую неделю']).forEach(function(t){ ul.appendChild(el('li', null, t)); }); card.appendChild(ul);
+    var b1 = el('button', 'btn', D ? 'Хочу такой дизайн-проект' : 'Хочу такой же ремонт'); b1.type = 'button'; b1.onclick = function(){ openLead(D ? 'Хочу такой дизайн-проект' : 'Хочу такой же ремонт', { 'Объект': p.title + (p.price ? ', ' + p.price : '') }); }; card.appendChild(b1);
     var b2 = el('button', 'btn ghost', 'Бесплатный замер'); b2.type = 'button'; b2.onclick = function(){ openLead('Бесплатный замер'); }; card.appendChild(b2);
     var tel = el('a', 'ob2-tel', PHONE); tel.href = 'tel:' + TEL; card.appendChild(tel);
-    lay.appendChild(card); box.appendChild(lay); show(0);
+    lay.appendChild(card); box.appendChild(lay); setList(all);
 
     /* цифры */
     var nums = el('div', 'ob2-nums');
@@ -350,7 +386,7 @@
     s6.appendChild(why);
 
     /* другие объекты */
-    var o = el('div'); o.dataset.exclude = p.id; o.dataset.title = 'Другие объекты'; o.dataset.service = p.service || ''; box.appendChild(o); renderPortfolio(o);
+    var o = el('div'); o.dataset.exclude = p.id; o.dataset.only = isDesign(p) ? 'design' : ''; o.dataset.title = isDesign(p) ? 'Другие дизайн-проекты' : 'Другие объекты'; o.dataset.service = p.service || ''; box.appendChild(o); renderPortfolio(o);
 
     /* нижняя панель на телефоне */
     var bb = el('div', 'ob2-bottom'), x1 = el('a', 'a', 'Хочу так же'), x2 = el('a', 'b', 'Позвонить'); x1.href = '#'; x1.onclick = function(e){ e.preventDefault(); openLead('Хочу такой же ремонт', { 'Объект': p.title + ', ' + p.price }); }; x2.href = 'tel:' + TEL; bb.appendChild(x1); bb.appendChild(x2); document.body.appendChild(bb);

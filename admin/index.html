@@ -99,6 +99,7 @@ label.f small{font-weight:400;color:var(--muted);font-size:13px}
 .ph .im em{position:absolute;left:6px;top:6px;background:var(--acc);color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:3px 6px;border-radius:4px}
 .ph .im u{position:absolute;right:6px;top:6px;background:#1F9D55;color:#fff;text-decoration:none;font-size:11px;font-weight:700;padding:3px 6px;border-radius:4px}
 .ph textarea{min-height:52px;font-size:12.5px;border:0;border-top:1px solid var(--line);border-radius:0;padding:7px 8px}
+.ph .phroom{border:0;border-top:1px solid var(--line);border-radius:0;padding:7px 8px;font-size:12.5px;font-weight:600;color:#007A55}
 .ph .bar{display:flex;justify-content:space-between;padding:6px;gap:4px;border-top:1px solid var(--line)}
 .ph .bar button{flex:1;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;padding:4px 0;font-size:13px}
 .ph .bar button:hover{border-color:var(--ink)}
@@ -251,7 +252,7 @@ table.tb code{background:var(--bg);padding:2px 6px;border-radius:4px;font-weight
 /* ================== Общие настройки ================== */
 var WM_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="30 26 418 416"><defs> <linearGradient id="gG" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#1FE6AA"/><stop offset=".45" stop-color="#00B47E"/><stop offset="1" stop-color="#006C4C"/></linearGradient> <linearGradient id="gBand" x1="55" y1="432" x2="351" y2="300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00B47E"/><stop offset=".55" stop-color="#14D69C"/><stop offset="1" stop-color="#2A4A42"/></linearGradient> <linearGradient id="gRoof" x1="290" y1="36" x2="400" y2="160" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4A4F53"/><stop offset=".7" stop-color="#7C8488"/><stop offset="1" stop-color="#5C6367"/></linearGradient> <linearGradient id="gSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A6064"/><stop offset="1" stop-color="#2B2F32"/></linearGradient> <linearGradient id="gLow" x1="230" y1="300" x2="420" y2="430" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3A4044"/><stop offset="1" stop-color="#0E1011"/></linearGradient> <linearGradient id="gLeg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C5357"/><stop offset="1" stop-color="#16191B"/></linearGradient></defs><g id="mark"> <path fill="url(#gLow)" d="M208,431 L351,328 L351,286 L438,252 L438,363 L351,431 Z"/> <path fill="url(#gSide)" d="M351,179 L438,129 L438,252 L351,286 Z"/> <path fill="url(#gRoof)" d="M290,36 L438,129 L351,179 L290,143 Z"/> <path fill="url(#gG)" d="M208,94 L290,36 L290,143 Z"/> <path fill="url(#gBand)" d="M55,432 L351,286 L351,328 L208,431 Z"/> <path fill="url(#gG)" d="M202,94 L112,159 L112,390 L150,370 L150,182 L202,145 Z"/> <path fill="url(#gLeg)" d="M202,145 L166,170 L166,363 L202,343 Z"/> <path fill="#0C3A2B" d="M150,214 L154,212 L154,368 L150,370 Z"/> <path fill="url(#gG)" d="M95,221 L40,257 L40,427 L95,398 Z"/> <path fill="#0C3A2B" d="M95,221 L99,226 L99,396 L95,398 Z"/></g></svg>';
 var PAGE_NAMES = {"kak-my-rabotaem.html": "Как мы делаем ремонт квартиры: этапы, договор, гарантия", "remont-dvuhkomnatnoj-kvartiry.html": "Ремонт двухкомнатной квартиры в Екатеринбурге", "spasibo.html": "Спасибо, заявка принята", "obekt.html": "Шаблон страницы объекта", "404.html": "Страница не найдена", "index.html": "Главная", "otzyvy.html": "Отзывы о ремонте квартир", "garantiya.html": "Гарантия 3 года на ремонт квартиры и договор", "o-kompanii.html": "О компании Домилия", "ceny.html": "Цены на ремонт квартир в Екатеринбурге 2026", "dizajn-proekt.html": "Дизайн-проект квартиры в Екатеринбурге", "remont-studii.html": "Ремонт студии в Екатеринбурге", "voprosy.html": "Вопросы о ремонте квартиры: цена, сроки, гарантия", "privacy.html": "Политика конфиденциальности", "soglasie.html": "Согласие на обработку персональных данных", "komanda.html": "Команда Домилии", "kontakty.html": "Контакты", "remont-trehkomnatnoj-kvartiry.html": "Ремонт трёхкомнатной квартиры в Екатеринбурге", "obekty.html": "Наши объекты", "remont-odnokomnatnoj-kvartiry.html": "Ремонт однокомнатной квартиры в Екатеринбурге", "uslugi/kapitalnyj-remont.html": "Капитальный ремонт квартиры в Екатеринбурге", "uslugi/dizajnerskij-remont.html": "Дизайнерский ремонт квартиры в Екатеринбурге", "uslugi/kosmeticheskij-remont.html": "Косметический ремонт квартиры в Екатеринбурге", "uslugi/remont-vannoj.html": "Ремонт ванной под ключ в Екатеринбурге", "uslugi/index.html": "Услуги по ремонту квартир в Екатеринбурге", "uslugi/remont-pod-klyuch.html": "Ремонт квартир под ключ в Екатеринбурге", "uslugi/remont-v-novostrojke.html": "Ремонт квартиры в новостройке в Екатеринбурге", "blog/kapitalnyj-ili-kosmeticheskij-remont.html": "Статья: Капитальный или косметический ремонт: как понять, что нужно вашей квартире", "blog/kak-vybrat-kompaniyu-dlya-remonta.html": "Статья: Как выбрать компанию для ремонта квартиры: 9 вопросов до договора", "blog/kak-prinyat-remont.html": "Статья: Как принять ремонт квартиры и не пожалеть: проверка по пунктам", "blog/index.html": "Блог о ремонте квартир", "blog/remont-vannoj-oshibki.html": "Статья: Ремонт ванной: 7 ошибок, которые обходятся дороже всего", "blog/remont-v-novostroyke-s-chego-nachat.html": "Статья: Ремонт в новостройке: с чего начать и в каком порядке делать", "blog/skolko-stoit-remont-kvartiry-ekaterinburg.html": "Статья: Сколько стоит ремонт квартиры в Екатеринбурге в 2026 году"};
-var SERVICES = [['remont-pod-klyuch','Ремонт под ключ'],['kapitalnyj-remont','Капитальный ремонт'],['remont-v-novostrojke','Ремонт в новостройке'],['dizajnerskij-remont','Дизайнерский ремонт'],['remont-vannoj','Ремонт ванной под ключ'],['kosmeticheskij-remont','Косметический ремонт']];
+var SERVICES = [['remont-pod-klyuch','Ремонт под ключ'],['kapitalnyj-remont','Капитальный ремонт'],['remont-v-novostrojke','Ремонт в новостройке'],['dizajnerskij-remont','Дизайнерский ремонт'],['remont-vannoj','Ремонт ванной под ключ'],['kosmeticheskij-remont','Косметический ремонт'],['dizajn-proekt','Дизайн-проект']];
 var SITE = new URL('../', location.href).href;          // корень сайта
 var DATA_PATH = 'assets/data.js';
 var $ = function(s, r){ return (r || document).querySelector(s); };
@@ -613,7 +614,11 @@ function photosField(kind, obj, k, label, multi){
   var input = h('input', { type:'file', accept:'image/*,.heic,.heif', multiple:multi ? true : null, hidden:true });
   var drop = h('div', { class:'drop' }, [h('b', { text: multi ? 'Перетащите фото сюда или нажмите, чтобы выбрать' : 'Перетащите фото или нажмите' }), h('small', { text:'Любой формат (JPG, PNG, HEIC с iPhone…). Сами переведём в WebP, уменьшим, поставим логотип и подпись.' })]);
   var prog = h('div', { class:'prog', hidden:true }, [h('i')]), msg = h('div', { class:'muted', style:'font-size:13px' });
-  var grid = h('div', { class:'phs' });
+  var grid = h('div', { class:'phs' }), rooms = multi && kind === 'projects';
+  /* помещения: фото объекта делятся на «Ванная», «Санузел», «Кухня»… — на сайте это вкладки галереи */
+  var RL = ['Ванная', 'Санузел', 'Кухня', 'Гостиная', 'Спальня', 'Детская', 'Прихожая', 'Кабинет', 'Балкон', 'Гардеробная', 'До ремонта', 'В процессе'];
+  var dlId = 'rl' + rnd(), dl = h('datalist', { id:dlId }); RL.forEach(function(x){ dl.appendChild(h('option', { value:x })); });
+  var upRoom = h('input', { type:'text', list:dlId, placeholder:'например: Ванная, Санузел кв. 45, До ремонта' });
   drop.onclick = function(){ input.click(); };
   drop.ondragover = function(e){ e.preventDefault(); drop.classList.add('over'); };
   drop.ondragleave = function(){ drop.classList.remove('over'); };
@@ -629,7 +634,7 @@ function photosField(kind, obj, k, label, multi){
       chain = chain.then(function(){ msg.textContent = 'Обрабатываю: ' + f.name + ' (' + (done + 1) + ' из ' + fl.length + ')';
         return processPhoto(f, S.folder, base, wmOn.checked).then(function(p){
           cur.added.push(p);
-          if (multi){ obj[k].push(p); p.alt = S.alt(obj, obj[k].length - 1); }
+          if (multi){ if (rooms && upRoom.value.trim()) p.room = upRoom.value.trim(); obj[k].push(p); p.alt = S.alt(obj, obj[k].length - 1); }
           else { if (obj[k]) cur.removed.push(obj[k]); obj[k] = p; p.alt = S.alt(obj, 0); }
           done++; prog.firstChild.style.width = (done / fl.length * 100) + '%'; draw();
         }).catch(function(e){ toast(e.message); });
@@ -644,18 +649,20 @@ function photosField(kind, obj, k, label, multi){
       if (multi && i === 0) im.appendChild(h('em', { text:'Обложка' }));
       if (files[p.src]) im.appendChild(h('u', { text:'Новое' }));
       var ta = h('textarea', { placeholder:'Подпись к фото (alt)' }); ta.value = p.alt || ''; ta.oninput = function(){ p.alt = ta.value; };
+      var rm = rooms ? h('input', { type:'text', list:dlId, class:'phroom', placeholder:'Помещение' }) : null; if (rm){ rm.value = p.room || ''; rm.oninput = function(){ var v = rm.value.trim(); if (v) p.room = v; else delete p.room; mark(); }; }
       var bar = h('div', { class:'bar' }, multi ? [
         h('button', { type:'button', title:'Левее', text:'←', onclick:function(){ if (!i) return; L.splice(i - 1, 0, L.splice(i, 1)[0]); draw(); } }),
         h('button', { type:'button', title:'Сделать обложкой', text:'★', onclick:function(){ L.unshift(L.splice(i, 1)[0]); draw(); } }),
         h('button', { type:'button', title:'Правее', text:'→', onclick:function(){ if (i === L.length - 1) return; L.splice(i + 1, 0, L.splice(i, 1)[0]); draw(); } }),
         h('button', { type:'button', title:'Удалить', text:'×', onclick:function(){ cur.removed.push(L.splice(i, 1)[0]); draw(); } })
       ] : [h('button', { type:'button', text:'Удалить фото', onclick:function(){ cur.removed.push(obj[k]); obj[k] = ''; draw(); } })]);
-      grid.appendChild(h('div', { class:'ph' }, [im, ta, bar]));
+      grid.appendChild(h('div', { class:'ph' }, [im, rm, ta, bar].filter(Boolean)));
     });
     if (multi && L.length > 1) grid.appendChild(h('div', { style:'align-self:center' }, [h('button', { class:'btn sec sm', type:'button', text:'Обновить все подписи', onclick:function(){ L.forEach(function(p, i){ p.alt = S.alt(obj, i); }); draw(); } })]));
   }
   draw();
   box.appendChild(h('div', { style:'display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap' }, [h('b', { text:label, style:'font-size:14px' }), h('label', { style:'display:flex;gap:8px;align-items:center;font-size:13.5px' }, [wmOn, 'Ставить логотип на фото'])]));
+  if (rooms) box.appendChild(h('label', { class:'f' }, ['Загружаемые фото отнести к помещению', upRoom, dl, h('small', { text:'Удобно грузить по очереди: вписали «Ванная» — выбрали все фото ванной, потом «Санузел» — его фото. На сайте у объекта будут вкладки по помещениям. Поле можно оставить пустым и подписать каждое фото ниже.' })]));
   box.appendChild(drop); box.appendChild(input); box.appendChild(prog); box.appendChild(msg); box.appendChild(grid);
   return box;
 }
