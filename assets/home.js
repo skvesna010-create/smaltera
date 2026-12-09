@@ -261,7 +261,7 @@
         + '<span class="row"><span>' + esc(sub) + '</span><b>' + esc(p.price || '') + '</b></span></a>';
     }).join('');
     if (P.slice(0, 6).some(function(p){ return p.demo; })) $('#objNote').hidden = false;
-    if (PD.length){ var hd = document.querySelector('#objects .sec-head'), dl = document.createElement('a'); dl.className = 'btn btn-line btn-sm'; dl.href = '/dizajn-proekty.html'; dl.textContent = 'Дизайн-проекты · ' + PD.length; var lk = hd && hd.querySelector('a.btn'); if (lk){ var wr = document.createElement('div'); wr.className = 'sec-acts'; lk.parentNode.insertBefore(wr, lk); wr.appendChild(lk); wr.appendChild(dl); } }
+    if (true){ var hd = document.querySelector('#objects .sec-head'), dl = document.createElement('a'); dl.className = 'btn btn-line btn-sm'; dl.href = '/dizajn-proekty.html'; dl.textContent = 'Дизайн-проекты' + (PD.length ? ' · ' + PD.length : ''); var lk = hd && hd.querySelector('a.btn'); if (lk){ var wr = document.createElement('div'); wr.className = 'sec-acts'; lk.parentNode.insertBefore(wr, lk); wr.appendChild(lk); wr.appendChild(dl); } }
   }
 
   /* ---------- Рейтинг и отзывы с Яндекс Карт и 2ГИС (всё из админки) ----------

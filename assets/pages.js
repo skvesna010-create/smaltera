@@ -68,7 +68,7 @@
         chips.appendChild(b); }
       var h0 = (location.hash || '').slice(1); if (used.some(function(c){ return c[0] === h0; })) curCat = h0;
       chip('', 'Все', list.length); if (used.length > 1) used.forEach(function(c){ chip(c[0], c[1], list.filter(function(p){ return catOf(p) === c; }).length); });
-      var dn = all.filter(isDesign).length; if (dn){ var dl = el('a', 'pj-dlink', 'Дизайн-проекты · ' + dn + ' →'); dl.href = ROOT + 'dizajn-proekty.html'; chips.appendChild(dl); }
+      var dn = all.filter(isDesign).length, dl = el('a', 'pj-dlink', 'Наши дизайн-проекты' + (dn ? ' · ' + dn : '') + ' →'); dl.href = ROOT + 'dizajn-proekty.html'; chips.appendChild(dl);
       box.appendChild(chips);
     }
     box.appendChild(grid); box.appendChild(more); apply();

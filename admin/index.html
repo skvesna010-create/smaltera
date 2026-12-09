@@ -911,6 +911,43 @@ function merge3(base, mine, theirs){
   return out;
 }
 function cleanData(d){ (d.reviews || []).forEach(function(r){ ['name','date','place','work','text'].forEach(function(k){ if (typeof r[k] === 'string') r[k] = r[k].trim(); }); }); return d; }
+/* Своя страница у каждого объекта: obekty/<адрес>/index.html — для поисковиков и красивых ссылок.
+   Собирается из шаблона obekt.html при публикации; страницы удалённых объектов удаляются. */
+function escA(x){ return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function objPageHtml(tpl, p){
+  var D = p.service === 'dizajn-proekt', url = 'https://domilia.ru/obekty/' + p.id + '/', ph = (p.photos || [])[0], img = ph ? 'https://domilia.ru/' + String(ph.src || ph).replace(/^\//, '') : 'https://domilia.ru/og.jpg';
+  var ttl = p.title + ' — ' + [p.type, p.area && (String(p.area).replace('.', ',') + ' м²'), p.price].filter(Boolean).join(', ') + ' | Домилия';
+  var desc = (D ? 'Дизайн-проект' : (p.type || 'Ремонт')) + ' в Екатеринбурге' + (p.district ? ', ' + p.district : '') + ': ' + p.title + '. ' + [p.area && ('площадь ' + String(p.area).replace('.', ',') + ' м²'), p.days && ('срок ' + p.days + ' дн.'), p.price && ('стоимость ' + p.price), (p.photos || []).length && ((p.photos || []).length + ' фото')].filter(Boolean).join(', ') + '.';
+  var ld = { '@context':'https://schema.org', '@graph':[{ '@type':'BreadcrumbList', itemListElement:[{ '@type':'ListItem', position:1, name:'Главная', item:'https://domilia.ru/' }, { '@type':'ListItem', position:2, name:D ? 'Дизайн-проекты' : 'Наши объекты', item:'https://domilia.ru/' + (D ? 'dizajn-proekty.html' : 'obekty.html') }, { '@type':'ListItem', position:3, name:p.title, item:url }] }] };
+  var t = tpl.replace(/<script id="obj-redirect">[\s\S]*?<\/script>\s*/, '');
+  t = t.replace(/(href|src)="\.\/"/g, '$1="../../"').replace(/(href|src)="(?!(?:[a-z]+:|\/|#|\.\.\/))/gi, '$1="../../');
+  t = t.replace(/<title>[^<]*<\/title>/, '<title>' + escA(ttl) + '</title>')
+    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + escA(desc) + '">')
+    .replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + escA(p.title) + '">')
+    .replace(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + escA(desc) + '"><meta property="og:image" content="' + escA(img) + '">')
+    .split('https://domilia.ru/obekt.html').join(url)
+    .replace(/<meta name="robots" content="[^"]*">/, p.demo ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow">')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>')
+    .replace('<span class="cur">Объект</span>', '<span class="cur">' + escA(p.title) + '</span>')
+    .replace('<h1>Объект</h1>', '<h1>' + escA(p.title) + '</h1>')
+    .replace('<div data-sm="project">', '<div data-sm="project" data-id="' + escA(p.id) + '">');
+  if (D) t = t.replace('href="../../obekty.html">Объекты</a>', 'href="../../dizajn-proekty.html">Дизайн-проекты</a>');
+  return t;
+}
+function objPagesJob(){
+  var L = (SM.projects || []).filter(function(p){ return p.id && /^[a-z0-9-]+$/.test(p.id); }), was = {}; try { (JSON.parse(SM0).projects || []).forEach(function(p){ if (p.id) was[p.id] = 1; }); } catch(e){}
+  L.forEach(function(p){ delete was[p.id]; });
+  return tree().then(function(T){
+    Object.keys(was).forEach(function(id){ var f = 'obekty/' + id + '/index.html'; if (T.indexOf(f) > -1) dels[f] = true; });
+    /* карта сайта: страницы объектов */
+    var sm = readFile('sitemap.xml').then(function(x){ var y = x.replace(/\s*<url><loc>https:\/\/domilia\.ru\/obekty\/[^<]*<\/loc>[\s\S]*?<\/url>/g, ''), d = new Date().toISOString().slice(0, 10);
+      var add = L.filter(function(p){ return !p.demo; }).map(function(p){ return '<url><loc>https://domilia.ru/obekty/' + p.id + '/</loc><lastmod>' + d + '</lastmod></url>'; }).join('\n');
+      if (add) y = y.replace('</urlset>', add + '\n</urlset>'); if (y !== x) texts['sitemap.xml'] = y; }).catch(function(){});
+    if (!L.length) return sm;
+    return sm.then(function(){ return readFile('obekt.html'); }).then(function(tpl){ return Promise.all(L.map(function(p){ var f = 'obekty/' + p.id + '/index.html', html = objPageHtml(tpl, p);
+      return (T.indexOf(f) > -1 ? readFile(f) : Promise.resolve('')).catch(function(){ return ''; }).then(function(old){ if (old !== html) texts[f] = html; }); })); });
+  });
+}
 function publish(){
   $('#ov').hidden = false; $('#ovL').innerHTML = ''; $('#ovOk').hidden = true; $('#ovT').textContent = 'Публикую изменения…';
   var s0, base, phoneJob = Promise.resolve();
@@ -921,10 +958,11 @@ function publish(){
     var pairs = [[oldPhone, newPhone], ['tel:+' + od, 'tel:+' + nd], ['+' + od.slice(0, 1) + '-' + od.slice(1, 4) + '-' + od.slice(4, 7) + '-' + od.slice(7, 9) + '-' + od.slice(9), '+' + nd.slice(0, 1) + '-' + nd.slice(1, 4) + '-' + nd.slice(4, 7) + '-' + nd.slice(7, 9) + '-' + nd.slice(9)]];
     phoneJob = htmlFiles().then(function(L){ return Promise.all(L.map(function(p){ return readFile(p).then(function(t){ var o = t; pairs.forEach(function(x){ t = t.split(x[0]).join(x[1]); }); if (t !== o) texts[p] = t; }); })); }).then(function(){ l0.className = 'ok'; });
   }
+  phoneJob = phoneJob.then(function(){ var lp = step('Обновляю страницы объектов'); return objPagesJob().then(function(){ lp.className = 'ok'; }, function(e){ lp.textContent = 'Страницы объектов не обновились: ' + e.message; }); });
   var paths = Object.keys(files), tpaths = Object.keys(texts), dpaths = Object.keys(dels);
   var l1, l2, l3;
   phoneJob.then(function(){
-    paths = Object.keys(files); tpaths = Object.keys(texts);
+    paths = Object.keys(files); tpaths = Object.keys(texts); dpaths = Object.keys(dels);
     l1 = step('Загружаю файлы: ' + paths.length);
     return gh('/git/ref/heads/' + encodeURIComponent(BRANCH));
   }).then(function(ref){ s0 = ref.object.sha;
