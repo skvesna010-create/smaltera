@@ -19,9 +19,9 @@ try { (function(){ var q = new URLSearchParams(location.search), u = JSON.parse(
   var hover = window.matchMedia('(hover:hover)').matches;
   items.forEach(function(it){
     var b = it.querySelector('.mn-btn');
-    b.addEventListener('click', function(e){ e.stopPropagation(); it.classList.contains('open') ? close() : open(it); });
+    b.addEventListener('click', function(e){ e.stopPropagation(); if (hover && it.classList.contains('open') && Date.now() - (it._ho || 0) < 600) return; it.classList.contains('open') ? close() : open(it); });
     if (hover){
-      it.addEventListener('mouseenter', function(){ clearTimeout(t); open(it); });
+      it.addEventListener('mouseenter', function(){ clearTimeout(t); if (!it.classList.contains('open')) it._ho = Date.now(); open(it); });
       it.addEventListener('mouseleave', function(){ t = setTimeout(close, 180); });
     }
     it.querySelectorAll('.mn-drop a').forEach(function(a){ a.addEventListener('click', function(){ close(); }); });

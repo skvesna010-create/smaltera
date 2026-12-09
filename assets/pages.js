@@ -33,7 +33,7 @@
     var tx = el('span', 'pj-tx');
     tx.appendChild(el('small', 'pj-type', (p.type || '') + (p.district ? ' · ' + p.district : '')));
     tx.appendChild(el('b', null, p.title));
-    var m = el('span', 'pj-meta'); [p.area && p.area + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней')].forEach(function(t){ if (t) m.appendChild(el('span', null, t)); }); tx.appendChild(m);
+    var m = el('span', 'pj-meta'); [p.area && String(p.area).replace('.', ',') + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней')].forEach(function(t){ if (t) m.appendChild(el('span', null, t)); }); tx.appendChild(m);
     var rr = roomsOf(p).filter(function(r){ return !/^(до|в процессе)/i.test(r); }); if (rr.length > 1){ var rw = el('span', 'pj-rooms'); rr.slice(0, 4).forEach(function(r){ rw.appendChild(el('span', null, r)); }); if (rr.length > 4) rw.appendChild(el('span', null, '+' + (rr.length - 4))); tx.appendChild(rw); }
     if (p.price) tx.appendChild(el('span', 'pj-price', p.price));
     a.appendChild(tx);
@@ -70,6 +70,7 @@
       chip('', 'Все', list.length); if (used.length > 1) used.forEach(function(c){ chip(c[0], c[1], list.filter(function(p){ return catOf(p) === c; }).length); });
       var dn = all.filter(isDesign).length, dl = el('a', 'pj-dlink', 'Наши дизайн-проекты' + (dn ? ' · ' + dn : '') + ' →'); dl.href = ROOT + 'dizajn-proekty.html'; chips.appendChild(dl);
       box.appendChild(chips);
+      window.addEventListener('hashchange', function(){ var hh = (location.hash || '').slice(1); if (hh && !used.some(function(c){ return c[0] === hh; })) return; curCat = hh; shown = PAGE; chips.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x.dataset.cat === hh); }); apply(); });
     }
     box.appendChild(grid); box.appendChild(more); apply();
   }
@@ -237,7 +238,7 @@
       tl.appendChild(el('span', 'pf-type', p.type)); if (p.demo){ anyDemo = true; tl.appendChild(el('span', 'pf-demo', 'Пример')); }
       top.appendChild(tl); top.appendChild(el('span', 'pf-cnt', (p.photos || []).length + ' фото')); a.appendChild(top);
       var inf = el('span', 'pf-info'); inf.appendChild(el('b', null, p.title));
-      var ch = el('span', 'pf-chips'); [p.area && p.area + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней'), p.district].forEach(function(t){ if (t) ch.appendChild(el('span', null, t)); }); inf.appendChild(ch);
+      var ch = el('span', 'pf-chips'); [p.area && String(p.area).replace('.', ',') + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней'), p.district].forEach(function(t){ if (t) ch.appendChild(el('span', null, t)); }); inf.appendChild(ch);
       var row = el('span', 'pf-row'), pr = el('span', 'pf-price'); pr.appendChild(el('small', null, 'Стоимость работ')); pr.appendChild(document.createTextNode(p.price));
       row.appendChild(pr); row.appendChild(el('span', 'pf-go', 'Смотреть объект')); inf.appendChild(row); a.appendChild(inf);
       tr.appendChild(a);
@@ -287,7 +288,7 @@
     document.title = p.title + ' — ' + p.type + ', ' + p.area + ' м², ' + p.price + ' | Домилия';
     h1.textContent = p.title;
     lead.textContent = '';
-    var sub = el('div', 'ob2-sub'); [p.type, p.district, p.area && p.area + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней'), p.year].forEach(function(t){ if (t) sub.appendChild(el('span', null, String(t))); }); lead.appendChild(sub);
+    var sub = el('div', 'ob2-sub'); [p.type, p.district, p.area && String(p.area).replace('.', ',') + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней'), p.year].forEach(function(t){ if (t) sub.appendChild(el('span', null, String(t))); }); lead.appendChild(sub);
     var cr = document.querySelector('.crumbs .cur'); if (cr) cr.textContent = p.title;
 
     /* галерея по помещениям + карточка заказа */
@@ -329,7 +330,7 @@
 
     /* цифры */
     var nums = el('div', 'ob2-nums');
-    [['Площадь', p.area ? p.area + ' м²' : '—'], ['Срок ремонта', p.days ? plural(p.days, 'день', 'дня', 'дней') : '—'], ['Стоимость работ', p.price || '—'], ['Цена за м²', perM ? rub(perM) : '—']].forEach(function(r){ var d = el('div'); d.appendChild(el('small', null, r[0])); d.appendChild(el('b', null, r[1])); nums.appendChild(d); });
+    [['Площадь', p.area ? String(p.area).replace('.', ',') + ' м²' : '—'], ['Срок ремонта', p.days ? plural(p.days, 'день', 'дня', 'дней') : '—'], ['Стоимость работ', p.price || '—'], ['Цена за м²', perM ? rub(perM) : '—']].forEach(function(r){ var d = el('div'); d.appendChild(el('small', null, r[0])); d.appendChild(el('b', null, r[1])); nums.appendChild(d); });
     box.appendChild(nums);
 
     /* задача и работы */

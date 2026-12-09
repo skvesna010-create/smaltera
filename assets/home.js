@@ -254,7 +254,7 @@
   if (!P.length) $('#objects').hidden = true;
   else {
     grid.innerHTML = P.slice(0, 6).map(function(p){
-      var ph = p.photos[0], meta = [p.type, p.district].filter(Boolean).join(' · '), sub = [p.area ? p.area + ' м²' : '', p.days ? p.days + ' дней' : ''].filter(Boolean).join(' · ');
+      var ph = p.photos[0], meta = [p.type, p.district].filter(Boolean).join(' · '), sub = [p.area ? String(p.area).replace('.', ',') + ' м²' : '', p.days ? p.days + ' дней' : ''].filter(Boolean).join(' · ');
       return '<a class="ob" href="/obekty/' + encodeURIComponent(p.id) + '/">'
         + '<span class="im"><img src="' + esc(psrc(ph)) + '" alt="' + esc((ph && ph.alt) || p.title) + '" loading="lazy"><i class="ob-n">' + p.photos.length + ' фото</i></span>'
         + '<small>' + esc(meta) + '</small><h3>' + esc(p.title) + '</h3>'
