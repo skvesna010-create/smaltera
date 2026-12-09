@@ -704,7 +704,7 @@ function frame(file){
 }
 
 /* ================== Тексты и фото страниц ================== */
-var ED = { path:null, doc:null };
+var ED = { path:null, doc:null }, PUBURL = {};
 function vTexts(box){
   box.appendChild(h('div', { class:'hint blue', html:'Выберите страницу, нажмите на любой текст и меняйте его прямо на странице. Нажмите на фото, чтобы заменить его или изменить подпись. Меню и подвал одинаковые на всех страницах — их удобнее менять через «Найти и заменить».' }));
   var frameWrap = h('div', { class:'ed-frame' }), ifr = h('iframe', { sandbox:'allow-same-origin', title:'Редактор страницы' }); frameWrap.appendChild(ifr);
@@ -713,7 +713,7 @@ function vTexts(box){
   var seg = h('div', { class:'seg' }, [h('button', { class:'on', text:'Компьютер', onclick:function(){ ifr.style.width = '100%'; seg.children[0].classList.add('on'); seg.children[1].classList.remove('on'); } }), h('button', { text:'Телефон', onclick:function(){ ifr.style.width = '390px'; seg.children[1].classList.add('on'); seg.children[0].classList.remove('on'); } })]);
   var saveBtn = h('button', { class:'btn', text:'Сохранить страницу', disabled:true, onclick:function(){ savePage(); } });
   side.appendChild(h('div', { class:'card' }, [h('h3', { text:'Страницы' }), pages]));
-  side.appendChild(h('div', { class:'card', style:'display:grid;gap:10px' }, [seg, saveBtn, h('small', { class:'muted', text:'«Сохранить страницу» добавляет правки к публикации. На сайт они попадут после кнопки «Опубликовать».' })]));
+  side.appendChild(h('div', { class:'card', style:'display:grid;gap:10px' }, [seg, h('small', { class:'muted', text:'Правки и новые фото запоминаются сами. На сайт они попадут после кнопки «Опубликовать на сайте» вверху.' })]));
   side.appendChild(imgBox);
   box.appendChild(h('div', { class:'ed' }, [frameWrap, side]));
   ifr.style.height = '78vh';
@@ -734,7 +734,7 @@ function vTexts(box){
       var dir = p.indexOf('/') > -1 ? p.replace(/[^/]+$/, '') : '';
       var marked = html.replace(/<head([^>]*)>/i, '<head$1><base data-ed href="' + SITE + dir + '"><style data-ed>[data-ed-h]{outline:2px dashed #007A55!important;outline-offset:2px;cursor:text}[contenteditable]{outline:2px solid #007A55!important;background:#F0FAF6!important}img[data-ed-h]{cursor:pointer}*{transition:none!important;animation:none!important}.reveal,[data-reveal]{opacity:1!important;transform:none!important}</style>');
       ifr.srcdoc = marked;
-      ifr.onload = function(){ ED.doc = ifr.contentDocument; wire(ED.doc); };
+      ifr.onload = function(){ ED.doc = ifr.contentDocument; $$('img', ED.doc).forEach(function(im){ var a = (im.getAttribute('src') || '').replace(/^(\.\.\/)+/, '').replace(/^\//, ''); var u = files[a] ? files[a].url : PUBURL[a]; if (u){ im.setAttribute('data-ed-src', im.getAttribute('src')); im.setAttribute('src', u); } }); wire(ED.doc); };
     }).catch(function(e){ toast('Не удалось открыть страницу: ' + e.message); });
   }
   function textEl(t){
@@ -753,14 +753,14 @@ function vTexts(box){
       if (e.target.tagName === 'IMG'){ pickImg(e.target); return; }
       var t = textEl(e.target); if (!t || t.isContentEditable) return;
       var before = t.innerHTML; t.setAttribute('contenteditable', 'true'); t.focus();
-      t.addEventListener('blur', function once(){ t.removeEventListener('blur', once); t.removeAttribute('contenteditable'); if (t.innerHTML !== before){ ED.dirty = true; saveBtn.disabled = false; } });
+      t.addEventListener('blur', function once(){ t.removeEventListener('blur', once); t.removeAttribute('contenteditable'); if (t.innerHTML !== before) savePage(); });
       t.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && !/^(P|LI|TD|DIV|BLOCKQUOTE)$/.test(t.tagName)){ ev.preventDefault(); t.blur(); } if (ev.key === 'Escape'){ t.innerHTML = before; t.blur(); } });
     }, true);
   }
   function pickImg(im){
     imgBox.hidden = false; imgBox.innerHTML = '';
     var alt = h('textarea', { placeholder:'Подпись (alt)' }); alt.value = im.getAttribute('alt') || '';
-    alt.oninput = function(){ im.setAttribute('alt', alt.value); ED.dirty = true; saveBtn.disabled = false; };
+    var altT; alt.oninput = function(){ im.setAttribute('alt', alt.value); clearTimeout(altT); altT = setTimeout(savePage, 400); };
     var wm = h('input', { type:'checkbox' }); wm.checked = SM.watermark.on !== false;
     var file = h('input', { type:'file', accept:'image/*,.heic,.heif', hidden:true });
     var st = h('div', { class:'muted', style:'font-size:13px' });
@@ -768,9 +768,10 @@ function vTexts(box){
       var f = file.files[0]; if (!f) return; st.textContent = 'Обрабатываю…';
       var dir = ED.path.indexOf('/') > -1 ? '../' : '';
       processPhoto(f, 'img/stranicy', slug(ED.path.replace(/\.html$/, '')), wm.checked).then(function(p){
-        im.setAttribute('src', dir + p.src); im.removeAttribute('srcset'); im.removeAttribute('onerror');
+        im.setAttribute('data-ed-src', dir + p.src); im.setAttribute('src', files[p.src].url); im.removeAttribute('srcset'); im.removeAttribute('onerror');
+        var pic = im.parentElement && im.parentElement.tagName === 'PICTURE' ? im.parentElement : null; if (pic) $$('source', pic).forEach(function(x){ x.remove(); });
         if (!alt.value){ alt.value = (ED.doc.querySelector('h1') || {}).textContent || 'Ремонт квартир — Домилия'; im.setAttribute('alt', alt.value.trim()); }
-        ED.dirty = true; saveBtn.disabled = false; st.textContent = 'Фото заменено. Не забудьте сохранить страницу.';
+        savePage(); st.textContent = 'Фото заменено. Нажмите «Опубликовать на сайте», чтобы оно появилось на сайте.';
         prev.style.backgroundImage = 'url("' + files[p.src].url + '")';
       }).catch(function(e){ st.textContent = e.message; });
     };
@@ -784,11 +785,12 @@ function vTexts(box){
     $$('[data-ed]', clone).forEach(function(e){ e.remove(); });
     $$('[data-ed-h]', clone).forEach(function(e){ e.removeAttribute('data-ed-h'); });
     $$('[contenteditable]', clone).forEach(function(e){ e.removeAttribute('contenteditable'); });
+    $$('[data-ed-src]', clone).forEach(function(e){ e.setAttribute('src', e.getAttribute('data-ed-src')); e.removeAttribute('data-ed-src'); });
     $$('[data-ed-closed]', clone).forEach(function(e){ e.removeAttribute('open'); e.removeAttribute('data-ed-closed'); });
     var html = '<!DOCTYPE html>\n' + clone.outerHTML + '\n';
     texts[ED.path] = html; ED.dirty = false; saveBtn.disabled = true; mark();
     var b = $$('button', pages).filter(function(x){ return x.dataset.p === ED.path; })[0]; if (b && !b.querySelector('.tag')) b.appendChild(h('span', { class:'tag new', text:'изменена' }));
-    toast('Страница сохранена. Нажмите «Опубликовать», чтобы правки появились на сайте.');
+    toast('Правка сохранена. Чтобы она появилась на сайте, нажмите «Опубликовать на сайте».');
   }
 }
 
@@ -890,6 +892,18 @@ function vGoals(box){
 /* ================== Публикация ================== */
 $('#publish').onclick = publish;
 function step(t){ var li = h('li', { class:'run', text:t }); $('#ovL').appendChild(li); return li; }
+/* Слияние: если сайт успели изменить после входа в админку (другое устройство, правки разработчика),
+   берём свежую версию и накладываем только то, что поменяли здесь. Ничего чужого не затираем. */
+function isObj(x){ return x && typeof x === 'object' && !Array.isArray(x); }
+function merge3(base, mine, theirs){
+  if (JSON.stringify(mine) === JSON.stringify(base)) return theirs;
+  if (!isObj(mine) || !isObj(base) || !isObj(theirs)) return mine;
+  var out = JSON.parse(JSON.stringify(theirs)), keys = {};
+  Object.keys(mine).concat(Object.keys(base)).forEach(function(k){ keys[k] = 1; });
+  Object.keys(keys).forEach(function(k){ var v = merge3(base[k], mine[k], theirs[k]); if (v === undefined) delete out[k]; else out[k] = v; });
+  return out;
+}
+function cleanData(d){ (d.reviews || []).forEach(function(r){ ['name','date','place','work','text'].forEach(function(k){ if (typeof r[k] === 'string') r[k] = r[k].trim(); }); }); return d; }
 function publish(){
   $('#ov').hidden = false; $('#ovL').innerHTML = ''; $('#ovOk').hidden = true; $('#ovT').textContent = 'Публикую изменения…';
   var s0, base, phoneJob = Promise.resolve();
@@ -906,7 +920,13 @@ function publish(){
     paths = Object.keys(files); tpaths = Object.keys(texts);
     l1 = step('Загружаю файлы: ' + paths.length);
     return gh('/git/ref/heads/' + encodeURIComponent(BRANCH));
-  }).then(function(ref){ s0 = ref.object.sha; return gh('/git/commits/' + s0); }).then(function(c){
+  }).then(function(ref){ s0 = ref.object.sha;
+    return gh('/contents/' + DATA_PATH + '?ref=' + s0, { raw:true }).then(function(t){
+      var theirs = parseData(t), mine = JSON.parse(JSON.stringify(SM)), base = JSON.parse(SM0);
+      if (JSON.stringify(theirs) !== SM0){ SM = merge3(base, mine, theirs); if (JSON.stringify(mine) === SM0) SM0 = JSON.stringify(SM); }
+      cleanData(SM);
+    }).then(function(){ return gh('/git/commits/' + s0); });
+  }).then(function(c){
     base = c.tree.sha; var done = 0;
     return paths.reduce(function(p, path){ return p.then(function(acc){ return gh('/git/blobs', { method:'POST', body:{ content:files[path].b64, encoding:'base64' } }).then(function(b){ done++; l1.textContent = 'Загружаю файлы: ' + done + ' из ' + paths.length; acc.push({ path:path, mode:'100644', type:'blob', sha:b.sha }); return acc; }); }); }, Promise.resolve([]));
   }).then(function(entries){
@@ -923,6 +943,7 @@ function publish(){
     tpaths.forEach(function(p){ cache[p] = texts[p]; });
     paths.forEach(function(p){ if (TREE) TREE.push(p); });
     dpaths.forEach(function(p){ if (TREE) TREE = TREE.filter(function(x){ return x !== p; }); });
+    Object.keys(files).forEach(function(k){ PUBURL[k] = files[k].url; });
     files = {}; texts = {}; dels = {}; SM0 = JSON.stringify(SM); cache[DATA_PATH] = dataText(); PHONE0 = SM.phone;
     mark(); $('#ovOk').hidden = false; $('#ovOk').textContent = 'Отлично';
   }).catch(function(e){
