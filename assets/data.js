@@ -15,8 +15,8 @@ window.SM = {
   "email": ""
  },
  "rating": {
-  "value": "",
-  "count": ""
+  "value": "5",
+  "count": "1"
  },
  "yandexMaps": "",
  "gis": "",
@@ -577,6 +577,16 @@ window.SM = {
   }
  ],
  "reviews": [
+  {
+   "source": "2gis",
+   "name": "Вадим М.",
+   "place": "",
+   "work": "",
+   "date": "декабрь 2026",
+   "stars": 5,
+   "project": "",
+   "text": "Отличные мастера помогли с выбором и покупкой материалов проконсультировали. Работой доволен"
+  },
   {
    "demo": true,
    "source": "demo",

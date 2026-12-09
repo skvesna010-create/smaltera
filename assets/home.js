@@ -302,7 +302,7 @@
         + '<span class="st">' + stars(r.stars) + '</span>'
         + '<p>' + esc(r.text) + '</p>'
         + (ph ? '<span class="rv-ph"><img src="' + esc(ph) + '" alt="Фото объекта из отзыва" loading="lazy"></span>' : '')
-        + '<span class="src">' + (p ? '<a href="/obekty/' + encodeURIComponent(p.id) + '/">' + esc(r.work || p.title) + '</a>' : esc(r.work || '')) + (r.date ? ' · ' + esc(r.date) : '') + '</span></article>';
+        + '<span class="src">' + (p ? '<a href="/obekty/' + encodeURIComponent(p.id) + '/">' + esc(r.work || p.title) + '</a>' : esc(r.work || '')) + (r.date ? ((p || r.work) ? ' · ' : '') + esc(r.date) : '') + '</span></article>';
     }).join('');
   }
 
