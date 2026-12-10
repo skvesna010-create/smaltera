@@ -131,3 +131,7 @@ a.rv-work:hover{color:var(--acc)}
 .ex{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 @media (max-width:1000px){.pj-grid,.rv-grid,.vd-grid,.tm-grid{grid-template-columns:1fr 1fr}.ob{grid-template-columns:1fr}.ob-side{position:static}.ex{grid-template-columns:1fr}}
 @media (max-width:620px){.pj-grid,.rv-grid,.tm-grid{grid-template-columns:1fr}.vd-grid{grid-template-columns:1fr}.ob-before{grid-template-columns:1fr 1fr}}
+/* фото карточки объекта всегда одной высоты (4:3), какой бы ни была исходная фотография */
+.pj-ph{overflow:hidden;min-height:0;height:auto;flex:none}
+.pj-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pj-ph .demo-badge,.pj-ph .pj-cnt{z-index:1}
