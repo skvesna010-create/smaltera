@@ -272,6 +272,12 @@ window.SM = {
    ],
    "photos": [
     {
+     "src": "img/obekty/remont-sanuzla-pod-klyuch-hs5b8.webp",
+     "sm": "img/obekty/remont-sanuzla-pod-klyuch-hs5b8-sm.webp",
+     "alt": "Встроенное освещение над душевой и раскладка белой плитки с тёмными швами.",
+     "room": "Санузел"
+    },
+    {
      "src": "img/obekty/remont-sanuzla-pod-klyuch-6ivot.webp",
      "sm": "img/obekty/remont-sanuzla-pod-klyuch-6ivot-sm.webp",
      "alt": "\t\tУгловая душевая на подиуме. В основании виден линейный трап, встроенный в плитку под дерево.",
@@ -281,12 +287,6 @@ window.SM = {
      "src": "img/obekty/remont-sanuzla-pod-klyuch-3eqyq.webp",
      "sm": "img/obekty/remont-sanuzla-pod-klyuch-3eqyq-sm.webp",
      "alt": "\tВид от входа. Рядом с душевой разместили подвесную тумбу с широкой раковиной и двумя ящиками.",
-     "room": "Санузел"
-    },
-    {
-     "src": "img/obekty/remont-sanuzla-pod-klyuch-hs5b8.webp",
-     "sm": "img/obekty/remont-sanuzla-pod-klyuch-hs5b8-sm.webp",
-     "alt": "Встроенное освещение над душевой и раскладка белой плитки с тёмными швами.",
      "room": "Санузел"
     },
     {
