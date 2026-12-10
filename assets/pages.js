@@ -1,6 +1,8 @@
 /* Отрисовка объектов, отзывов, видео и команды из assets/data.js */
 (function(){
   var SM = window.SM || {}, me = document.currentScript;
+  /* примеры оформления (demo) на сайте не показываем — только свои объекты, видео, отзывы и команду */
+  ['projects', 'videos', 'reviews', 'team'].forEach(function(k){ if (Array.isArray(SM[k])) SM[k] = SM[k].filter(function(x){ return x && !x.demo; }); });
   var ROOT = me ? me.src.replace(/assets\/pages\.js.*$/, '') : '';
   var anyDemo = false;
   function U(p){ return !p ? '' : /^(https?:|\/|data:)/.test(p) ? p : ROOT + p; }
@@ -150,6 +152,7 @@
 
   /* ---------- команда ---------- */
   function renderTeam(box){
+    if (!(SM.team || []).length){ var sec = box.closest('section'); if (sec) sec.hidden = true; return; }
     var g = el('div', 'tm-grid');
     (SM.team || []).forEach(function(t){
       var c = el('div', 'tmc');
@@ -396,5 +399,5 @@
   var R = { portfolio:renderPortfolio, projects:renderProjects, reviews:renderReviews, rating:renderRating, videos:renderVideos, team:renderTeam, project:renderProject };
   document.querySelectorAll('[data-sm]').forEach(function(b){ var f = R[b.dataset.sm]; if (f) f(b); });
   var n = document.querySelector('[data-sm-notice]');
-  if (n && anyDemo){ n.hidden = false; }
+  if (n) n.remove();
 })();

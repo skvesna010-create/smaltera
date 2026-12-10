@@ -248,7 +248,7 @@
   /* ---------- Объекты (из админки) ---------- */
   function psrc(p){ var u = typeof p === 'string' ? p : (p && (p.src || p.url)) || ''; return /^\d+$/.test(u) ? '/img/' + u + '.jpg' : u; }
   var PD = (SM.projects || []).filter(function(p){ return p.service === 'dizajn-proekt' && p.photos && p.photos.length; });
-  var P = (SM.projects || []).filter(function(p){ return p.service !== 'dizajn-proekt' && p.photos && p.photos.length; });
+  var P = (SM.projects || []).filter(function(p){ return !p.demo && p.service !== 'dizajn-proekt' && p.photos && p.photos.length; });
   P.sort(function(a, b){ return (a.demo ? 1 : 0) - (b.demo ? 1 : 0); });
   var grid = $('#objGrid');
   if (!P.length) $('#objects').hidden = true;
@@ -260,7 +260,6 @@
         + '<small>' + esc(meta) + '</small><h3>' + esc(p.title) + '</h3>'
         + '<span class="row"><span>' + esc(sub) + '</span><b>' + esc(p.price || '') + '</b></span></a>';
     }).join('');
-    if (P.slice(0, 6).some(function(p){ return p.demo; })) $('#objNote').hidden = false;
     if (true){ var hd = document.querySelector('#objects .sec-head'), dl = document.createElement('a'); dl.className = 'btn btn-line btn-sm'; dl.href = '/dizajn-proekty.html'; dl.textContent = 'Дизайн-проекты' + (PD.length ? ' · ' + PD.length : ''); var lk = hd && hd.querySelector('a.btn'); if (lk){ var wr = document.createElement('div'); wr.className = 'sec-acts'; lk.parentNode.insertBefore(wr, lk); wr.appendChild(lk); wr.appendChild(dl); } }
   }
 
