@@ -166,12 +166,14 @@ window.SM = {
     {
      "src": "img/obekty/remont-vannoj-komnaty-na-botanike-nymo1.webp",
      "sm": "img/obekty/remont-vannoj-komnaty-na-botanike-nymo1-sm.webp",
-     "alt": "Душевая зона с тропическим душем и акцентной стеной под дерево."
+     "alt": "Душевая зона с тропическим душем и акцентной стеной под дерево.",
+     "room": "Санузел"
     },
     {
      "src": "img/obekty/remont-vannoj-komnaty-na-botanike-0ts5e.webp",
      "sm": "img/obekty/remont-vannoj-komnaty-na-botanike-0ts5e-sm.webp",
-     "alt": "Ванная комната с линейным трапом, стеклянным ограждением и подвесной мебелью."
+     "alt": "Ванная комната с линейным трапом, стеклянным ограждением и подвесной мебелью.",
+     "room": "Санузел"
     }
    ]
   },
@@ -272,22 +274,26 @@ window.SM = {
     {
      "src": "img/obekty/remont-sanuzla-pod-klyuch-6ivot.webp",
      "sm": "img/obekty/remont-sanuzla-pod-klyuch-6ivot-sm.webp",
-     "alt": "\t\tУгловая душевая на подиуме. В основании виден линейный трап, встроенный в плитку под дерево."
+     "alt": "\t\tУгловая душевая на подиуме. В основании виден линейный трап, встроенный в плитку под дерево.",
+     "room": "Санузел"
     },
     {
      "src": "img/obekty/remont-sanuzla-pod-klyuch-3eqyq.webp",
      "sm": "img/obekty/remont-sanuzla-pod-klyuch-3eqyq-sm.webp",
-     "alt": "\tВид от входа. Рядом с душевой разместили подвесную тумбу с широкой раковиной и двумя ящиками."
+     "alt": "\tВид от входа. Рядом с душевой разместили подвесную тумбу с широкой раковиной и двумя ящиками.",
+     "room": "Санузел"
     },
     {
      "src": "img/obekty/remont-sanuzla-pod-klyuch-hs5b8.webp",
      "sm": "img/obekty/remont-sanuzla-pod-klyuch-hs5b8-sm.webp",
-     "alt": "Встроенное освещение над душевой и раскладка белой плитки с тёмными швами."
+     "alt": "Встроенное освещение над душевой и раскладка белой плитки с тёмными швами.",
+     "room": "Санузел"
     },
     {
      "src": "img/obekty/remont-sanuzla-pod-klyuch-vurci.webp",
      "sm": "img/obekty/remont-sanuzla-pod-klyuch-vurci-sm.webp",
-     "alt": "\t\tОбщая планировка санузла. Слева от душевой расположен унитаз, справа — раковина с зеркалом."
+     "alt": "\t\tОбщая планировка санузла. Слева от душевой расположен унитаз, справа — раковина с зеркалом.",
+     "room": "Санузел"
     }
    ]
   }
