@@ -107,7 +107,7 @@
   }
   function renderRating(box){
     var R = SM.rating || {};
-    if (R.value){ var s = el('div', 'rv-score'); s.appendChild(el('b', null, R.value)); var t = el('span'); t.appendChild(el('i', 'rv-stars', '★★★★★')); t.appendChild(el('small', null, R.count ? R.count + ' отзывов на картах' : '')); s.appendChild(t); box.appendChild(s); }
+    if (R.value){ var s = el('div', 'rv-score'); s.appendChild(el('b', null, R.value)); var t = el('span'); t.appendChild(el('i', 'rv-stars', '★★★★★')); t.appendChild(el('small', null, R.count ? plural(+R.count, 'отзыв', 'отзыва', 'отзывов') + ' на картах' : '')); s.appendChild(t); box.appendChild(s); }
     var links = el('div', 'row');
     if (SM.yandexMaps){ var a = el('a', 'btn', 'Отзывы на Яндекс Картах'); a.href = SM.yandexMaps; a.target = '_blank'; a.rel = 'noopener'; links.appendChild(a); }
     if (SM.gis){ var b = el('a', 'btn ghost', 'Отзывы в 2ГИС'); b.href = SM.gis; b.target = '_blank'; b.rel = 'noopener'; links.appendChild(b); }
@@ -397,6 +397,19 @@
   }
 
   var R = { portfolio:renderPortfolio, projects:renderProjects, reviews:renderReviews, rating:renderRating, videos:renderVideos, team:renderTeam, project:renderProject };
+  /* отзывы — на каждой странице: после портфолио и кнопки расчёта, иначе перед последним призывом или в конце страницы */
+  (function(){
+    if (document.querySelector('[data-sm="reviews"]') || document.body.hasAttribute('data-no-reviews')) return;
+    var main = document.querySelector('main'); if (!main || !(SM.reviews || []).some(function(r){ return r && r.text; })) return;
+    var sec = el('section', 'blk rv-auto'); sec.setAttribute('data-hide-empty', '');
+    var hd = el('div', 'rv-auto-hd'); hd.appendChild(el('h2', null, 'Отзывы клиентов')); var all = el('a', 'rv-all', 'Все отзывы →'); all.href = ROOT + 'otzyvy.html'; hd.appendChild(all); sec.appendChild(hd);
+    var rt = el('div'); rt.setAttribute('data-sm', 'rating'); sec.appendChild(rt);
+    var rv = el('div'); rv.setAttribute('data-sm', 'reviews'); rv.setAttribute('data-limit', '3'); sec.appendChild(rv);
+    var pf = main.querySelector('[data-sm="portfolio"]'), at = null;
+    if (pf){ at = pf; var n = pf.nextElementSibling; while (n && (n.matches('[data-hide-empty]') && n.querySelector('[data-sm="portfolio"]'))) { at = n; n = n.nextElementSibling; } if (n && n.matches('section.cta')) at = n; }
+    if (at) at.parentNode.insertBefore(sec, at.nextSibling);
+    else { var ctas = main.querySelectorAll('section.cta'); var last = ctas[ctas.length - 1]; if (last) main.insertBefore(sec, last); else main.appendChild(sec); }
+  })();
   document.querySelectorAll('[data-sm]').forEach(function(b){ var f = R[b.dataset.sm]; if (f) f(b); });
   var n = document.querySelector('[data-sm-notice]');
   if (n) n.remove();
