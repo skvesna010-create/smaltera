@@ -292,7 +292,10 @@
     if (!p){ h1.textContent = 'Объект не найден'; lead.innerHTML = 'Возможно, ссылка устарела. <a href="' + ROOT + 'obekty.html">Посмотреть все объекты</a>'; return; }
     document.body.classList.add('has-ob2');
     var price = num(p.price), perM = p.area ? price / p.area : 0;
-    document.title = p.title + ' — ' + p.type + ', ' + p.area + ' м², ' + p.price + ' | Домилия';
+    (function(){ var t = String(p.title || '').trim(), ar = p.area ? String(p.area).replace('.', ',') + ' м²' : '', tt = t + ' — ' + [p.type, ar, p.price].filter(Boolean).join(', ') + ' | Домилия';
+      if (tt.length > 70) tt = t + (ar ? ', ' + ar : '') + ' | Домилия';
+      if (tt.length > 70) tt = t.slice(0, 58).replace(/\s+\S*$/, '').replace(/\s+(под|на|в|во|с|со|и|по|для|из|от|до|у|к)$/i, '') + ' | Домилия';
+      document.title = tt; })();   /* поисковики обрезают заголовки длиннее ~70 знаков */
     h1.textContent = p.title;
     lead.textContent = '';
     var sub = el('div', 'ob2-sub'); [p.type, p.district, p.area && String(p.area).replace('.', ',') + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней'), p.year].forEach(function(t){ if (t) sub.appendChild(el('span', null, String(t))); }); lead.appendChild(sub);
