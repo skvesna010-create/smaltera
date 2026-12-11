@@ -7,7 +7,7 @@
     if (!R.value && rv.length){ var s = rv.reduce(function(a, r){ return a + (+r.stars || 5); }, 0) / rv.length; R.value = String(Math.round(s * 10) / 10).replace('.', ','); } })();
   /* примеры оформления (demo) на сайте не показываем — только свои объекты, видео, отзывы и команду */
   ['projects', 'videos', 'reviews', 'team'].forEach(function(k){ if (Array.isArray(SM[k])) SM[k] = SM[k].filter(function(x){ return x && !x.demo; }); });
-  var ROOT = me ? me.src.replace(/assets\/pages\.js.*$/, '') : '';
+  var ROOT = me ? me.src.replace(/assets\/pages(\.min)?\.js.*$/, '') : '';
   var anyDemo = false;
   function U(p){ return !p ? '' : /^(https?:|\/|data:)/.test(p) ? p : ROOT + p; }
   function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
