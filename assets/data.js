@@ -6,7 +6,7 @@ window.SM = {
  "crm": "https://api.domilia.ru/lead/lXMk87fw2FItlO-4",
  "ym": 114347582,
  "max": "https://max.ru/u/f9LHodD0cOKI6fE1UZU7AxZR47wL2Kqb1Z8v4CMa3nnHN-5W5N6rdK4tsN8",
- "vk": "",
+ "vk": "https://vk.com/domilia_ru",
  "company": {
   "name": "",
   "inn": "660207679425",
