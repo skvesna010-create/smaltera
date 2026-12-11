@@ -79,3 +79,29 @@ try { (function(){ var q = new URLSearchParams(location.search), u = JSON.parse(
     });
   });
 })();
+/* Фото услуг из админки («Фото услуг»): выпадающее меню «Услуги» и блок «Другие услуги» на всех страницах */
+(function(){
+  function apply(){ var M = (window.SM || {}).svc; if (!M) return;
+    document.querySelectorAll('img[data-svc]').forEach(function(i){ var v = M[i.getAttribute('data-svc')]; if (!v) return; v = typeof v === 'object' ? (v.src || '') : String(v); if (!v) return; var src = /^(https?:|\/|data:)/.test(v) ? v : '/' + v; if (i.getAttribute('src') !== src){ i.style.visibility = ''; i.src = src; } }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+})();
+/* «Объекты» в меню: разделы с количеством и два последних объекта с фото — из админки */
+(function(){
+  function build(){ var box = document.getElementById('mnObj'), SM = window.SM || {}; if (!box || box.dataset.live) return;
+    var P = (SM.projects || []).filter(function(p){ return p && !p.demo; }); if (!P.length) return;
+    var root = (document.querySelector('script[src*="assets/nav.js"]') || {}).src || ''; root = root.replace(/assets\/nav\.js.*$/, '');
+    function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+    function U(p){ return !p ? '' : /^(https?:|\/|data:)/.test(p) ? p : root + p; }
+    var CATS = [['pod-klyuch', 'Квартиры под ключ', 'От черновых работ до уборки', ['remont-pod-klyuch']], ['kapitalnyj', 'Капитальный ремонт', 'Вторичка: всё до бетона и заново', ['kapitalnyj-remont']], ['novostrojki', 'В новостройках', 'Без отделки и white box', ['remont-v-novostrojke']],
+      ['vannye', 'Ванные и санузлы', 'Плитка, сантехника, душевые', ['remont-vannoj']], ['dizajnerskij', 'Дизайнерский ремонт', 'Строго по проекту', ['dizajnerskij-remont']], ['kosmeticheskij', 'Косметический ремонт', 'Стены, полы, потолки', ['kosmeticheskij-remont']]];
+    var real = P.filter(function(p){ return p.service !== 'dizajn-proekt'; }), des = P.length - real.length;
+    var L = '<a class="mn-sm" href="' + root + 'obekty.html"><b>Все объекты <em>' + real.length + '</em></b><small>Готовые квартиры, ванные и санузлы с фото</small></a>';
+    CATS.forEach(function(c){ var n = real.filter(function(p){ return c[3].indexOf(p.service) > -1; }).length; if (n) L += '<a class="mn-sm" href="' + root + 'obekty.html#' + c[0] + '"><b>' + c[1] + ' <em>' + n + '</em></b><small>' + c[2] + '</small></a>'; });
+    L += '<a class="mn-sm" href="' + root + 'dizajn-proekty.html"><b>Дизайн-проекты' + (des ? ' <em>' + des + '</em>' : '') + '</b><small>Визуализации и планировки</small></a>';
+    var last = real.slice().reverse().filter(function(p){ return (p.photos || []).length; }).slice(0, 2);
+    var R = last.map(function(p){ var ph = p.photos[0], src = typeof ph === 'object' ? (ph.sm || ph.src) : ph;
+      return '<a class="mn-oc" href="' + root + 'obekty/' + encodeURIComponent(p.id) + '/"><span><img src="' + esc(U(src)) + '" alt="" loading="lazy"></span><b>' + esc(String(p.title || '').trim()) + '</b><small>' + esc([p.area ? String(p.area).replace('.', ',') + ' м²' : '', p.days ? p.days + ' дн.' : '', p.district || ''].filter(Boolean).join(' · ')) + '</small></a>'; }).join('');
+    box.innerHTML = '<div class="mn-obj"><div class="mn-obj-l">' + L + '</div>' + (R ? '<div class="mn-obj-r"><span class="mn-obj-t">Новые объекты</span>' + R + '</div>' : '') + '</div>';
+    box.dataset.live = '1'; box.classList.add('mn-objw'); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();

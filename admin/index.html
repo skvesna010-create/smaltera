@@ -292,7 +292,7 @@ var dels = {};       // путь → true          — удалить из ре�
 var cache = {};      // путь → исходный текст из репозитория
 var view = 'home';
 /* версия админки: если на сайте уже новая — предлагаем обновиться, чтобы не работать в старой */
-var ADMIN_V = '2026-12-09-4';
+var ADMIN_V = '2026-12-11-1';
 function checkAdminVersion(){ fetch(location.pathname + '?t=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.text(); }).then(function(t){ var m = t.match(/var ADMIN_V = '([^']+)'/); if (!m || m[1] === ADMIN_V || document.getElementById('newAdm')) return;
   var b = h('div', { id:'newAdm', class:'hint blue', style:'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.18)' }, [h('span', { text:'Вышла новая версия админки.' }), h('button', { class:'btn sm', text:'Обновить', onclick:function(){ if (isDirty() && !confirm('Есть неопубликованные изменения. Сначала опубликуйте их, иначе они пропадут. Обновить всё равно?')) return; location.replace(location.pathname + '?v=' + Date.now()); } })]);
   document.body.appendChild(b); }).catch(function(){}); }
@@ -855,6 +855,7 @@ function vTexts(box){
     doc.addEventListener('mouseover', function(e){ var t = e.target.tagName === 'IMG' ? e.target : textEl(e.target); if (hov) hov.removeAttribute('data-ed-h'); hov = t; if (t) t.setAttribute('data-ed-h', ''); });
     doc.addEventListener('click', function(e){
       var a = e.target.closest('a,button,summary,label'); if (a) e.preventDefault();
+      if (e.target.tagName === 'IMG' && e.target.hasAttribute('data-svc')){ imgBox.hidden = false; imgBox.innerHTML = ''; imgBox.style.display = 'grid'; imgBox.style.gap = '10px'; [h('h3', { text:'Фото услуги' }), h('p', { class:'muted', text:'Это фото меняется сразу на всех страницах — в разделе «Настройки» → «Фото услуг».' }), h('button', { class:'btn sm', text:'Открыть «Фото услуг»', onclick:function(){ go('settings'); setTimeout(function(){ var c = document.querySelector('.svc-photos'); if (c) c.scrollIntoView({ behavior:'smooth' }); }, 200); } })].forEach(function(x){ imgBox.appendChild(x); }); return; }
       if (e.target.tagName === 'IMG'){ pickImg(e.target); return; }
       var t = textEl(e.target); if (!t || t.isContentEditable) return;
       var before = t.innerHTML; t.setAttribute('contenteditable', 'true'); t.focus();
@@ -948,7 +949,24 @@ function vPrices(box){
 
 /* ================== Настройки ================== */
 var PHONE0 = null;
+/* Фото услуг: выпадающее меню «Услуги» и «Другие услуги» на всех страницах — одно место для замены */
+var SVC_LIST = [['remont-pod-klyuch','Ремонт под ключ'],['kapitalnyj-remont','Капитальный ремонт'],['remont-v-novostrojke','Ремонт в новостройке'],['dizajnerskij-remont','Дизайнерский ремонт'],['remont-vannoj','Ремонт ванной под ключ'],['kosmeticheskij-remont','Косметический ремонт'],['promo','Баннер в меню «Дизайн-проект в подарок»']];
+var SVC_DEF = { 'remont-pod-klyuch':'img/stranicy/uslugi-index-7l3iz.webp', 'kapitalnyj-remont':'img/stranicy/uslugi-index-j9krb.webp', 'remont-v-novostrojke':'img/stranicy/uslugi-index-dgprn.webp', 'dizajnerskij-remont':'img/stranicy/uslugi-index-bms4k.webp', 'remont-vannoj':'img/stranicy/uslugi-index-0vxrd.webp', 'kosmeticheskij-remont':'img/stranicy/uslugi-index-hletb.webp', promo:'img/6908500.webp' };
+function svcPhotosCard(){
+  SM.svc = SM.svc || {};
+  var g = h('div', { style:'display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px' });
+  SVC_LIST.forEach(function(x){ var k = x[0], cur = SM.svc[k] || SVC_DEF[k], url = files[cur] ? files[cur].url : '../' + cur;
+    var pv = h('div', { style:'aspect-ratio:16/10;border-radius:6px;background:#DDE1E2 center/cover no-repeat;background-image:url("' + url + '")' });
+    var st = h('small', { class:'muted', text:SM.svc[k] ? 'своё фото' : 'стандартное фото' });
+    var file = h('input', { type:'file', accept:'image/*,.heic,.heif', hidden:true }), wm = SM.watermark && SM.watermark.on !== false;
+    file.onchange = function(){ var f = file.files[0]; if (!f) return; st.textContent = 'Обрабатываю…';
+      processPhoto(f, 'img/uslugi', k, wm).then(function(p){ SM.svc[k] = p.src; mark(); pv.style.backgroundImage = 'url("' + files[p.src].url + '")'; st.textContent = 'Заменено — нажмите «Опубликовать на сайте»'; }).catch(function(e){ st.textContent = e.message; }); };
+    var reset = h('button', { class:'btn sm ghost', text:'Вернуть стандартное', onclick:function(){ delete SM.svc[k]; mark(); pv.style.backgroundImage = 'url("../' + SVC_DEF[k] + '")'; st.textContent = 'стандартное фото'; } });
+    g.appendChild(h('div', { style:'display:grid;gap:8px;align-content:start' }, [h('b', { text:x[1], style:'font-size:14px' }), pv, h('div', { style:'display:flex;gap:6px;flex-wrap:wrap' }, [h('button', { class:'btn sm', text:'Заменить', onclick:function(){ file.click(); } }), reset]), st, file])); });
+  return h('div', { class:'card svc-photos', style:'display:grid;gap:14px' }, [h('h3', { text:'Фото услуг' }), h('p', { class:'muted', text:'Эти фото стоят в выпадающем меню «Услуги» и в блоке «Другие услуги» внизу страниц услуг — на всех страницах сайта сразу. Лучше горизонтальные фото готовых работ.' }), g]);
+}
 function vSettings(box){
+  box.appendChild(svcPhotosCard());
   if (PHONE0 == null) PHONE0 = SM.phone || '+7 (992) 001-43-88';
   function inp(o, k, label, ph, hint, type){ var i = h('input', { type:type || 'text', placeholder:ph || '', value:o[k] != null && o[k] !== 0 ? o[k] : '' }); i.oninput = function(){ o[k] = type === 'number' ? +i.value || 0 : i.value.trim(); mark(); }; return h('label', { class:'f' }, [label, i, hint ? h('small', { text:hint }) : null]); }
   var phone = inp(SM, 'phone', 'Телефон', '+7 (343) 123-45-67', 'Новый номер заменится на всех страницах сайта при публикации.');

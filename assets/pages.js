@@ -397,18 +397,32 @@
   }
 
   var R = { portfolio:renderPortfolio, projects:renderProjects, reviews:renderReviews, rating:renderRating, videos:renderVideos, team:renderTeam, project:renderProject };
-  /* отзывы — на каждой странице: после портфолио и кнопки расчёта, иначе перед последним призывом или в конце страницы */
+  /* отзывы — на каждой странице, в том же виде, что на главной: заголовок, бейджи рейтинга Яндекса и 2ГИС, карточки, «Все отзывы» */
   (function(){
     if (document.querySelector('[data-sm="reviews"]') || document.body.hasAttribute('data-no-reviews')) return;
-    var main = document.querySelector('main'); if (!main || !(SM.reviews || []).some(function(r){ return r && r.text; })) return;
-    var sec = el('section', 'blk rv-auto'); sec.setAttribute('data-hide-empty', '');
-    var hd = el('div', 'rv-auto-hd'); hd.appendChild(el('h2', null, 'Отзывы клиентов')); var all = el('a', 'rv-all', 'Все отзывы →'); all.href = ROOT + 'otzyvy.html'; hd.appendChild(all); sec.appendChild(hd);
-    var rt = el('div'); rt.setAttribute('data-sm', 'rating'); sec.appendChild(rt);
-    var rv = el('div'); rv.setAttribute('data-sm', 'reviews'); rv.setAttribute('data-limit', '3'); sec.appendChild(rv);
+    var main = document.querySelector('main'); var Rv = (SM.reviews || []).filter(function(r){ return r && r.text && !r.demo; }); if (!main || !Rv.length) return;
+    function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+    function stars(n){ var k = Math.max(0, Math.min(5, Math.round(+n || 5))); return '★★★★★'.slice(0, k) + '<i>' + '★★★★★'.slice(0, 5 - k) + '</i>'; }
+    var YM = SM.yandexMaps || '', GIS = SM.gis || '', GW = String(SM.gisWidget || '') + ' ' + GIS;
+    var orgId = (String(SM.yaWidget || '').match(/rating-badge\/(\d{5,})/) || [])[1] || (YM.match(/\/org\/(?:[^\/]+\/)?(\d{5,})/) || [])[1] || '';
+    if (!YM && orgId) YM = 'https://yandex.ru/maps/org/' + orgId + '/';
+    var gOrg = (GW.match(/org_id=(\d{5,})/) || [])[1] || '', gBr = (GW.match(/branch_id=(\d{5,})/) || [])[1] || (GIS.match(/\/firm\/(\d{5,})/) || [])[1] || '';
+    if (!GIS && gBr) GIS = 'https://2gis.ru/ekaterinburg/firm/' + gBr;
+    var b = '';
+    if (orgId) b += '<a class="rb rb-w" href="' + esc(YM) + '" target="_blank" rel="noopener" aria-label="Отзывы на Яндекс Картах"><iframe src="https://yandex.ru/sprav/widget/rating-badge/' + orgId + '?type=rating" width="150" height="50" loading="lazy" title="Рейтинг на Яндекс Картах"></iframe></a>';
+    else if (YM) b += '<a class="rb rb-ya" href="' + esc(YM) + '" target="_blank" rel="noopener"><span class="rb-ic">Я</span><span><b>Яндекс Карты</b><small>отзывы о нас</small></span></a>';
+    if (gOrg) b += '<a class="rb rb-w" href="' + esc(GIS) + '" target="_blank" rel="noopener" aria-label="Отзывы в 2ГИС"><iframe src="https://widget.2gis.ru/api/widget?org_id=' + gOrg + (gBr ? '&branch_id=' + gBr : '') + '&size=medium&theme=' + (SM.gisTheme === 'dark' ? 'dark' : 'light') + '" width="150" height="50" loading="lazy" title="Рейтинг в 2ГИС"></iframe></a>';
+    else if (GIS) b += '<a class="rb rb-gis" href="' + esc(GIS) + '" target="_blank" rel="noopener"><span class="rb-ic">2</span><span><b>2ГИС</b><small>отзывы о нас</small></span></a>';
+    var SRC = { yandex:'Яндекс Карты', gis:'2ГИС', '2gis':'2ГИС', avito:'Авито', google:'Google' };
+    var cards = Rv.slice(0, 3).map(function(r){ var pr = r.project && (SM.projects || []).filter(function(x){ return x.id === r.project; })[0];
+      return '<article class="rvh-c"><div class="who"><span class="ava">' + esc((r.name || '?').trim().charAt(0).toUpperCase()) + '</span><div><b>' + esc(r.name) + '</b><small>' + esc(r.place || '') + '</small></div>' + (SRC[r.source] ? '<span class="src-tag">' + SRC[r.source] + '</span>' : '') + '</div>'
+        + '<span class="st">' + stars(r.stars) + '</span><p>' + esc(r.text) + '</p><span class="src">' + (pr ? '<a href="' + ROOT + 'obekty/' + encodeURIComponent(pr.id) + '/">' + esc(r.work || pr.title) + '</a>' : esc(r.work || '')) + (r.date ? ((pr || r.work) ? ' · ' : '') + esc(r.date) : '') + '</span></article>'; }).join('');
+    var sec = el('section', 'blk rv-auto rvh'); sec.setAttribute('aria-label', 'Отзывы клиентов');
+    sec.innerHTML = '<div class="rvh-hd"><div><h2>Отзывы клиентов</h2><p>Настоящие отзывы наших клиентов с Яндекс Карт и 2ГИС.</p></div>' + (b ? '<div class="rvh-rates">' + b + '</div>' : '') + '</div><div class="rvh-grid">' + cards + '</div><div class="rvh-cta"><a class="rvh-btn" href="' + ROOT + 'otzyvy.html">Все отзывы</a></div>';
     var pf = main.querySelector('[data-sm="portfolio"]'), at = null;
-    if (pf){ at = pf; var n = pf.nextElementSibling; while (n && (n.matches('[data-hide-empty]') && n.querySelector('[data-sm="portfolio"]'))) { at = n; n = n.nextElementSibling; } if (n && n.matches('section.cta')) at = n; }
+    if (pf){ at = pf; var n = pf.nextElementSibling; while (n && n.matches('[data-hide-empty]') && n.querySelector('[data-sm="portfolio"]')){ at = n; n = n.nextElementSibling; } if (n && n.matches('section.cta')) at = n; }
     if (at) at.parentNode.insertBefore(sec, at.nextSibling);
-    else { var ctas = main.querySelectorAll('section.cta'); var last = ctas[ctas.length - 1]; if (last) main.insertBefore(sec, last); else main.appendChild(sec); }
+    else { var ctas = main.querySelectorAll('section.cta'), last = ctas[ctas.length - 1]; if (last) main.insertBefore(sec, last); else main.appendChild(sec); }
   })();
   document.querySelectorAll('[data-sm]').forEach(function(b){ var f = R[b.dataset.sm]; if (f) f(b); });
   var n = document.querySelector('[data-sm-notice]');
