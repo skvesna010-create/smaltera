@@ -988,7 +988,7 @@ function vSettings(box){
       h('b', { text:'Яндекс Карты' }), h('div', { class:'grid2' }, [ya, code('yaWidget', 'Код виджета Яндекса (необязательно)', '<iframe src="https://yandex.ru/sprav/widget/rating-badge/…"></iframe>', 'Из Яндекс Бизнеса → «Виджеты» → «Бейдж с рейтингом». Можно не заполнять, если ссылка выше есть.')]),
       h('b', { text:'2ГИС' }), h('div', { class:'grid2' }, [code('gisWidget', 'Код виджета 2ГИС', '<iframe … widget.2gis.ru …></iframe>', 'Вставьте код из 2ГИС целиком. Чтобы поменять — сотрите и вставьте новый.'), h('div', { style:'display:grid;gap:14px;align-content:start' }, [inp(SM, 'gis', 'Ссылка на 2ГИС (необязательно)', 'https://2gis.ru/ekaterinburg/firm/…', 'Если пусто — ссылка возьмётся из кода виджета.'), h('label', { class:'f' }, ['Тема плашки 2ГИС', th])])]),
       h('b', { text:'Как будет на сайте' }), pv,
-      h('div', { class:'grid2' }, [inp(SM.rating, 'value', 'Рейтинг (только настоящий)', '4,9'), inp(SM.rating, 'count', 'Количество отзывов на картах', '27')])]));
+      h('div', { class:'grid2' }, [inp(SM.rating, 'value', 'Рейтинг (только настоящий)', '4,9'), inp(SM.rating, 'count', 'Количество отзывов на картах', '27', 'Если отзывов в админке больше — сайт сам покажет большее число.')])]));
     prev();
   })();
   box.appendChild(h('div', { class:'card', style:'display:grid;gap:14px' }, [h('h3', { text:'Яндекс Метрика' }), inp(SM, 'ym', 'Номер счётчика', '98765432', 'Метрика сразу заработает на всех страницах, цели — в разделе «Цели Метрики».', 'number')]));

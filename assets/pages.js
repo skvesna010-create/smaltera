@@ -1,6 +1,10 @@
 /* Отрисовка объектов, отзывов, видео и команды из assets/data.js */
 (function(){
   var SM = window.SM || {}, me = document.currentScript;
+  /* рейтинг: количество — не меньше, чем отзывов в админке; если оценка не указана — средняя по отзывам */
+  (function(){ var rv = (SM.reviews || []).filter(function(r){ return r && r.text && !r.demo; }), R = SM.rating = SM.rating || {};
+    if (rv.length > (+R.count || 0)) R.count = String(rv.length);
+    if (!R.value && rv.length){ var s = rv.reduce(function(a, r){ return a + (+r.stars || 5); }, 0) / rv.length; R.value = String(Math.round(s * 10) / 10).replace('.', ','); } })();
   /* примеры оформления (demo) на сайте не показываем — только свои объекты, видео, отзывы и команду */
   ['projects', 'videos', 'reviews', 'team'].forEach(function(k){ if (Array.isArray(SM[k])) SM[k] = SM[k].filter(function(x){ return x && !x.demo; }); });
   var ROOT = me ? me.src.replace(/assets\/pages\.js.*$/, '') : '';

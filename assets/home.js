@@ -266,6 +266,10 @@
   /* ---------- Рейтинг и отзывы с Яндекс Карт и 2ГИС (всё из админки) ----------
      rating.value / rating.count — общий рейтинг; yandexMaps и gis — ссылки на карточки.
      Если в ссылке Яндекс Карт есть номер организации, показываем официальный бейдж Яндекса с рейтингом. */
+  /* рейтинг: количество — не меньше, чем отзывов в админке; если оценка не указана — средняя по отзывам */
+  (function(){ var rv = (SM.reviews || []).filter(function(r){ return r && r.text && !r.demo; }), R = SM.rating = SM.rating || {};
+    if (rv.length > (+R.count || 0)) R.count = String(rv.length);
+    if (!R.value && rv.length){ var s = rv.reduce(function(a, r){ return a + (+r.stars || 5); }, 0) / rv.length; R.value = String(Math.round(s * 10) / 10).replace('.', ','); } })();
   var RT = SM.rating || {}, YM_URL = SM.yandexMaps || '', GIS_URL = SM.gis || '';
   var orgId = (String(SM.yaWidget || '').match(/rating-badge\/(\d{5,})/) || [])[1] || (YM_URL.match(/\/org\/(?:[^\/]+\/)?(\d{5,})/) || [])[1] || '';
   if (!YM_URL && orgId) YM_URL = 'https://yandex.ru/maps/org/' + orgId + '/';
