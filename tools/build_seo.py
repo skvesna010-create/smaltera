@@ -112,10 +112,24 @@ body = (f'<div class="crumbs"><a href="./">Главная</a> / Ремонт п�
         '<div data-sm="portfolio"></div>\n' + cta() + '\n' + GUAR.format(p='') + '\n' + faq_html('Вопросы о выезде и ценах', hubfaq))
 save(HUB, main_(head(tpl, h1 + ' — цены 2026 | Домилия', desc, url, h1, ld), body))
 
+# ---------- евротрёшка ----------
+url = SITE + 'remont-evrotreshki.html'
+EF = ['new', 'key', 'cap', 'des']
+th = ''.join(f'<th><a href="{LINKS[k]}">{NAMES[k]}</a></th>' for k in EF)
+rows = ''.join('<tr><td><b>' + n + '</b></td>' + ''.join(f'<td>{nb(rub(max(P[k] * a, MIN[k])))}</td>' for k in EF) + '</tr>' for n, a in EVRO['flats'])
+ld = [crumbs_ld([('Главная', SITE), ('Ремонт евротрёшки', url)]), faq_ld(EVRO['faq']),
+      {"@type": "Service", "name": EVRO['h1'], "areaServed": {"@type": "City", "name": "Екатеринбург"}, "provider": PROVIDER}]
+body = ('<div class="crumbs"><a href="./">Главная</a> / Ремонт евротрёшки</div>\n'
+        f'<section class="pg-hero"><div><h1>{e(EVRO["h1"])}</h1><p class="lead">{e(EVRO["lead"])}</p></div></section>\n'
+        '<section class="blk" style="border:0;padding-top:0"><h2>Сколько стоит ремонт евротрёшки</h2><p class="sub">Стоимость работ по площади. Материалы считаются отдельно. Точную сумму закрепим в договоре после бесплатного замера.</p>'
+        f'<div class="tw"><table class="ptbl mx"><tr><th>Квартира</th>{th}</tr>{rows}</table></div><p class="fine">Нажмите на вид ремонта, чтобы посмотреть состав работ. <a href="ceny.html">Все цены</a></p></section>\n'
+        '<div data-sm="portfolio"></div>\n' + cta() + '\n' + why_html('Что важно учесть', EVRO['tips']) + '\n' + GUAR.format(p='') + '\n' + faq_html('Вопросы о ремонте евротрёшки', EVRO['faq']))
+save('remont-evrotreshki.html', main_(head(tpl, EVRO['title'], EVRO['desc'], url, EVRO['h1'], ld), body))
+
 # ---------- санузел и туалет ----------
 stpl = open('uslugi/remont-vannoj.html', encoding='utf-8').read()
 hero_img = re.search(r'<div class="sv-img">.*?</div>', stpl, re.S).group(0)
-for S in (SANUZEL, TUALET):
+for S in (SANUZEL, TUALET, *SERV):
     url = f'{SITE}uslugi/{S["slug"]}.html'
     if 'rows' in S:
         cells = ''.join(f'<div><small>{e(n)}</small><b>от {nb(rub(max(BATH_M2 * a, 149000)))}</b><span>около {a} м² · от 3 недель</span></div>' for n, a in S['rows'])
@@ -123,19 +137,23 @@ for S in (SANUZEL, TUALET):
                  f'<div class="calc c4">{cells}</div><p class="fine">Цена ориентировочная. Точную сумму закрепим в договоре после бесплатного замера. '
                  '<a href="../ceny.html">Все цены</a> · <a href="remont-vannoj.html">Ремонт ванной</a> · <a href="remont-tualeta.html">Ремонт туалета</a></p></section>')
     else:
-        rows = ''.join(f'<tr><td><b>{e(a)}</b></td><td>{nb(b)}</td><td>{e(c)}</td></tr>' for a, b, c in S['table'])
-        price = ('<section class="blk"><h2>Сколько стоит ремонт туалета под ключ</h2><p class="sub">Стоимость работ. Материалы считаются отдельно: купите сами по нашему списку или поручите закупку нам.</p>'
-                 f'<div class="tw"><table class="ptbl"><tr><th>Что делаем</th><th>Работы</th><th>Срок</th></tr>{rows}</table></div>'
-                 '<p class="fine">Точную сумму закрепим в договоре после бесплатного замера. <a href="../ceny.html">Все цены</a> · <a href="remont-vannoj.html">Ремонт ванной</a> · <a href="remont-sanuzla.html">Ремонт санузла</a></p></section>')
+        thead = S.get('thead', ('Что делаем', 'Работы', 'Срок'))
+        rows = ''.join('<tr><td><b>' + e(r[0]) + '</b></td>' + ''.join(f'<td>{nb(e(x))}</td>' for x in r[1:]) + '</tr>' for r in S['table'])
+        links = ' · '.join(f'<a href="{u}">{t}</a>' for u, t in [('remont-vannoj.html', 'Ремонт ванной'), ('remont-sanuzla.html', 'Ремонт санузла'), ('remont-tualeta.html', 'Ремонт туалета'), ('remont-pod-klyuch.html', 'Ремонт под ключ')] if u != S['slug'] + '.html')
+        price = (f'<section class="blk"><h2>{e(S.get("price_h2", "Сколько стоит ремонт туалета под ключ"))}</h2><p class="sub">{e(S.get("price_sub", "Стоимость работ. Материалы считаются отдельно: купите сами по нашему списку или поручите закупку нам."))}</p>'
+                 '<div class="tw"><table class="ptbl"><tr>' + ''.join(f'<th>{e(x)}</th>' for x in thead) + f'</tr>{rows}</table></div>'
+                 f'<p class="fine">Точную сумму закрепим в договоре после бесплатного замера. <a href="../ceny.html">Все цены</a> · {links}</p></section>')
     chips = ''.join(f'<span><b>{nb(a)}</b>{e(b)}</span>' for a, b in S['chips'])
     incl = ''.join(f'<div><h3>{e(t)}</h3><ul>' + ''.join(f'<li>{e(x)}</li>' for x in li) + '</ul></div>' for t, li in S['incl'])
     alt = S['h1']
     img = re.sub(r'alt="[^"]*"', f'alt="{ea(alt)}"', hero_img)
+    HIMG = {'remont-vtorichki': '/img/stranicy/uslugi-index-j9krb.webp', 'remont-kuhni': '/img/stranicy/index-135o1.webp', 'remont-komnaty': '/img/stranicy/index-wgxpe.webp', 'remont-white-box': '/img/stranicy/uslugi-index-dgprn.webp'}
+    if S['slug'] in HIMG: img = re.sub(r'src="[^"]*"', f'src="{HIMG[S["slug"]]}"', img)
     body = (f'<div class="crumbs"><a href="../">Главная</a> / <a href="./">Услуги</a> / {e(S["crumb"])}</div>\n'
             f'<section class="sv-hero">\n  <div>\n    <h1>{e(S["h1"])}</h1>\n    <p class="lead">{e(S["lead"])}</p>\n    <div class="chips">{chips}</div>\n'
             '    <div class="row"><a class="btn" href="../#quiz">Рассчитать стоимость</a><button type="button" class="btn ghost" data-lead="Бесплатный замер">Вызвать замерщика</button></div>\n  </div>\n'
             f'  {img}\n</section>\n'
-            + price + '\n<div data-sm="portfolio" data-service="remont-vannoj"></div>\n' + cta('../') + '\n'
+            + price + ('\n<div data-sm="portfolio" data-service="remont-vannoj"></div>\n' if S in (SANUZEL, TUALET) else '\n<div data-sm="portfolio"></div>\n') + cta('../') + '\n'
             f'<section class="blk"><h2>Что входит в работы</h2><p class="sub">Перечень уточняем на замере. В смете будет каждая позиция с ценой.</p><div class="incl">{incl}</div></section>\n'
             + why_html('Что продумываем заранее', S['tips']) + '\n' + GUAR.format(p='../') + '\n'
             + faq_html('Частые вопросы', S['faq']))

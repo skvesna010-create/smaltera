@@ -24,7 +24,12 @@ OFFERS = [
  ('studio', 'Домилия: ремонт студии', 'remont-studii.html', 'img/stranicy/uslugi-remont-pod-klyuch-0vgdj.webp', 120000, 'Ремонт квартир-студий'),
  ('k1', 'Домилия: ремонт однокомнатной квартиры', 'remont-odnokomnatnoj-kvartiry.html', 'img/stranicy/uslugi-remont-pod-klyuch-3mygm.webp', 120000, 'Ремонт однокомнатных квартир'),
  ('k2', 'Домилия: ремонт двухкомнатной квартиры', 'remont-dvuhkomnatnoj-kvartiry.html', 'img/stranicy/uslugi-remont-pod-klyuch-6388p.webp', 120000, 'Ремонт двухкомнатных квартир'),
- ('k3', 'Домилия: ремонт трёхкомнатной квартиры', 'remont-trehkomnatnoj-kvartiry.html', 'img/stranicy/index-li70y.webp', 120000, 'Ремонт трёхкомнатных квартир'),
+ ('k3', 'Домилия: ремонт трёхкомнатной квартиры', 'remont-trehkomnatnoj-kvartiry.html', 'img/stranicy/index-19uf3.webp', 120000, 'Ремонт трёхкомнатных квартир'),
+ ('evro', 'Домилия: ремонт евротрёшки', 'remont-evrotreshki.html', 'img/stranicy/index-82dqj.webp', 300000, 'Ремонт евротрёшек'),
+ ('vtor', 'Домилия: ремонт квартиры во вторичке', 'uslugi/remont-vtorichki.html', 'img/stranicy/index-efkfm.webp', 14900, 'Ремонт вторичного жилья, от 14 900 ₽ за м²'),
+ ('kuhnya', 'Домилия: ремонт кухни', 'uslugi/remont-kuhni.html', 'img/stranicy/index-135o1.webp', 120000, 'Ремонт кухни под ключ'),
+ ('komnata', 'Домилия: ремонт комнаты', 'uslugi/remont-komnaty.html', 'img/stranicy/index-wgxpe.webp', 120000, 'Ремонт комнаты под ключ'),
+ ('wbox', 'Домилия: ремонт в white box', 'uslugi/remont-white-box.html', 'img/stranicy/index-povhx.webp', 4900, 'Чистовой ремонт после white box, от 4 900 ₽ за м²'),
 ]
 FLAT = ['kluch', 'kap', 'new', 'des', 'cosm', 'bath']
 BATH = ['bath', 'sanuzel', 'wc']
@@ -34,7 +39,7 @@ SETS = [('home', 'Ремонт квартир в Екатеринбурге', ''
         ('obekty', 'Наши объекты', 'obekty.html', FLAT),
         ('rajony', 'Ремонт квартир по районам Екатеринбурга', 'remont-kvartir-po-rajonam.html', FLAT)]
 for oid, n, url, *_ in OFFERS:
-    rel = BATH if oid in BATH else (['studio', 'k1', 'k2', 'k3'] if oid in ('studio', 'k1', 'k2', 'k3') else FLAT)
+    rel = BATH if oid in BATH else (['studio', 'k1', 'k2', 'k3', 'evro'] if oid in ('studio', 'k1', 'k2', 'k3', 'evro') else FLAT)
     SETS.append((oid + 'p', n.split(': ')[1].capitalize(), url, [oid] + [x for x in rel if x != oid][:4]))
 for slug, nm in [('akademicheskij', 'Академический'), ('verh-isetskij', 'Верх-Исетский'), ('zheleznodorozhnyj', 'Железнодорожный'), ('kirovskij', 'Кировский'),
                  ('leninskij', 'Ленинский'), ('oktyabrskij', 'Октябрьский'), ('ordzhonikidzevskij', 'Орджоникидзевский'), ('chkalovskij', 'Чкаловский')]:

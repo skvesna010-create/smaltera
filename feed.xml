@@ -84,6 +84,26 @@
         <name>Ремонт трёхкомнатной квартиры</name>
         <url>https://domilia.ru/remont-trehkomnatnoj-kvartiry.html</url>
       </set>
+      <set id="evrop">
+        <name>Ремонт евротрёшки</name>
+        <url>https://domilia.ru/remont-evrotreshki.html</url>
+      </set>
+      <set id="vtorp">
+        <name>Ремонт квартиры во вторичке</name>
+        <url>https://domilia.ru/uslugi/remont-vtorichki.html</url>
+      </set>
+      <set id="kuhnyap">
+        <name>Ремонт кухни</name>
+        <url>https://domilia.ru/uslugi/remont-kuhni.html</url>
+      </set>
+      <set id="komnatap">
+        <name>Ремонт комнаты</name>
+        <url>https://domilia.ru/uslugi/remont-komnaty.html</url>
+      </set>
+      <set id="wboxp">
+        <name>Ремонт в white box</name>
+        <url>https://domilia.ru/uslugi/remont-white-box.html</url>
+      </set>
       <set id="rakademicheskij">
         <name>Ремонт квартир, Академический район</name>
         <url>https://domilia.ru/remont-kvartir-akademicheskij.html</url>
@@ -124,7 +144,7 @@
         <price from="true">13900</price>
         <currencyId>RUR</currencyId>
         <categoryId>11</categoryId>
-        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
+        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,vtorp,kuhnyap,komnatap,wboxp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
         <picture>https://domilia.ru/img/feed/kluch.jpg</picture>
         <description>Ремонт квартир под ключ, от 13 900 ₽ за м²</description>
         <param name="Рейтинг">5</param>
@@ -139,7 +159,7 @@
         <price from="true">14900</price>
         <currencyId>RUR</currencyId>
         <categoryId>11</categoryId>
-        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
+        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,vtorp,kuhnyap,komnatap,wboxp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
         <picture>https://domilia.ru/img/feed/kap.jpg</picture>
         <description>Капитальный ремонт квартир, от 14 900 ₽ за м²</description>
         <param name="Рейтинг">5</param>
@@ -154,7 +174,7 @@
         <price from="true">9900</price>
         <currencyId>RUR</currencyId>
         <categoryId>11</categoryId>
-        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
+        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,vtorp,kuhnyap,komnatap,wboxp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
         <picture>https://domilia.ru/img/feed/new.jpg</picture>
         <description>Ремонт квартир в новостройках, от 9 900 ₽ за м²</description>
         <param name="Рейтинг">5</param>
@@ -169,7 +189,7 @@
         <price from="true">19900</price>
         <currencyId>RUR</currencyId>
         <categoryId>11</categoryId>
-        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
+        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,vtorp,kuhnyap,komnatap,wboxp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
         <picture>https://domilia.ru/img/feed/des.jpg</picture>
         <description>Дизайнерский ремонт квартир, от 19 900 ₽ за м²</description>
         <param name="Рейтинг">5</param>
@@ -259,7 +279,7 @@
         <price from="true">120000</price>
         <currencyId>RUR</currencyId>
         <categoryId>11</categoryId>
-        <set-ids>studiop,k1p,k2p,k3p</set-ids>
+        <set-ids>studiop,k1p,k2p,k3p,evrop</set-ids>
         <picture>https://domilia.ru/img/feed/studio.jpg</picture>
         <description>Ремонт квартир-студий</description>
         <param name="Рейтинг">5</param>
@@ -274,7 +294,7 @@
         <price from="true">120000</price>
         <currencyId>RUR</currencyId>
         <categoryId>11</categoryId>
-        <set-ids>studiop,k1p,k2p,k3p</set-ids>
+        <set-ids>studiop,k1p,k2p,k3p,evrop</set-ids>
         <picture>https://domilia.ru/img/feed/k1.jpg</picture>
         <description>Ремонт однокомнатных квартир</description>
         <param name="Рейтинг">5</param>
@@ -289,7 +309,7 @@
         <price from="true">120000</price>
         <currencyId>RUR</currencyId>
         <categoryId>11</categoryId>
-        <set-ids>studiop,k1p,k2p,k3p</set-ids>
+        <set-ids>studiop,k1p,k2p,k3p,evrop</set-ids>
         <picture>https://domilia.ru/img/feed/k2.jpg</picture>
         <description>Ремонт двухкомнатных квартир</description>
         <param name="Рейтинг">5</param>
@@ -304,9 +324,84 @@
         <price from="true">120000</price>
         <currencyId>RUR</currencyId>
         <categoryId>11</categoryId>
-        <set-ids>studiop,k1p,k2p,k3p</set-ids>
+        <set-ids>studiop,k1p,k2p,k3p,evrop</set-ids>
         <picture>https://domilia.ru/img/feed/k3.jpg</picture>
         <description>Ремонт трёхкомнатных квартир</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="evro">
+        <name>Домилия: ремонт евротрёшки</name>
+        <url>https://domilia.ru/remont-evrotreshki.html</url>
+        <price from="true">300000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>studiop,k1p,k2p,k3p,evrop</set-ids>
+        <picture>https://domilia.ru/img/feed/evro.jpg</picture>
+        <description>Ремонт евротрёшек</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="vtor">
+        <name>Домилия: ремонт квартиры во вторичке</name>
+        <url>https://domilia.ru/uslugi/remont-vtorichki.html</url>
+        <price from="true">14900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>vtorp</set-ids>
+        <picture>https://domilia.ru/img/feed/vtor.jpg</picture>
+        <description>Ремонт вторичного жилья, от 14 900 ₽ за м²</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="kuhnya">
+        <name>Домилия: ремонт кухни</name>
+        <url>https://domilia.ru/uslugi/remont-kuhni.html</url>
+        <price from="true">120000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>kuhnyap</set-ids>
+        <picture>https://domilia.ru/img/feed/kuhnya.jpg</picture>
+        <description>Ремонт кухни под ключ</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="komnata">
+        <name>Домилия: ремонт комнаты</name>
+        <url>https://domilia.ru/uslugi/remont-komnaty.html</url>
+        <price from="true">120000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>komnatap</set-ids>
+        <picture>https://domilia.ru/img/feed/komnata.jpg</picture>
+        <description>Ремонт комнаты под ключ</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="wbox">
+        <name>Домилия: ремонт в white box</name>
+        <url>https://domilia.ru/uslugi/remont-white-box.html</url>
+        <price from="true">4900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>wboxp</set-ids>
+        <picture>https://domilia.ru/img/feed/wbox.jpg</picture>
+        <description>Чистовой ремонт после white box, от 4 900 ₽ за м²</description>
         <param name="Рейтинг">5</param>
         <param name="Число отзывов">2</param>
         <param name="Годы опыта">15</param>
