@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<yml_catalog date="2026-12-11T12:00:00+03:00">
+  <shop>
+    <name>Домилия</name>
+    <company>Домилия — ремонт квартир в Екатеринбурге</company>
+    <url>https://domilia.ru/</url>
+    <currencies><currency id="RUR" rate="1"/></currencies>
+    <categories>
+      <category id="1">Ремонт квартир</category>
+      <category id="2">Ремонт ванной и санузла</category>
+      <category id="3">Дизайн интерьера</category>
+    </categories>
+    <offers>
+    <offer id="kluch" available="true">
+      <name>Ремонт квартиры под ключ, цена за м²</name>
+      <url>https://domilia.ru/uslugi/remont-pod-klyuch.html</url>
+      <price from="true">13900</price>
+      <currencyId>RUR</currencyId>
+      <categoryId>1</categoryId>
+      <picture>https://domilia.ru/img/feed/kluch.jpg</picture>
+      <description>Все черновые и чистовые работы, санузел, двери, уборка. Минимальный заказ 300 000 ₽. Цена в договоре, оплата по этапам, гарантия 3 года.</description>
+      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
+      <param name="Единица">м²</param>
+      <param name="Город">Екатеринбург</param>
+    </offer>
+    <offer id="kap" available="true">
+      <name>Капитальный ремонт квартиры, цена за м²</name>
+      <url>https://domilia.ru/uslugi/kapitalnyj-remont.html</url>
+      <price from="true">14900</price>
+      <currencyId>RUR</currencyId>
+      <categoryId>1</categoryId>
+      <picture>https://domilia.ru/img/feed/kap.jpg</picture>
+      <description>Вторичное жильё: демонтаж, новая проводка и трубы, выравнивание, чистовая отделка. Минимальный заказ 330 000 ₽. Гарантия 3 года.</description>
+      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
+      <param name="Единица">м²</param>
+      <param name="Город">Екатеринбург</param>
+    </offer>
+    <offer id="new" available="true">
+      <name>Ремонт квартиры в новостройке, цена за м²</name>
+      <url>https://domilia.ru/uslugi/remont-v-novostrojke.html</url>
+      <price from="true">9900</price>
+      <currencyId>RUR</currencyId>
+      <categoryId>1</categoryId>
+      <picture>https://domilia.ru/img/feed/new.jpg</picture>
+      <description>Квартира без отделки или white box: стяжка, штукатурка, электрика, сантехника, чистовая отделка. Минимальный заказ 270 000 ₽.</description>
+      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
+      <param name="Единица">м²</param>
+      <param name="Город">Екатеринбург</param>
+    </offer>
+    <offer id="des" available="true">
+      <name>Дизайнерский ремонт квартиры, цена за м²</name>
+      <url>https://domilia.ru/uslugi/dizajnerskij-remont.html</url>
+      <price from="true">19900</price>
+      <currencyId>RUR</currencyId>
+      <categoryId>1</categoryId>
+      <picture>https://domilia.ru/img/feed/des.jpg</picture>
+      <description>Ремонт по дизайн-проекту: сложные потолки, скрытые двери, подсветка, авторский надзор. Минимальный заказ 450 000 ₽.</description>
+      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
+      <param name="Единица">м²</param>
+      <param name="Город">Екатеринбург</param>
+    </offer>
+    <offer id="cosm" available="true">
+      <name>Косметический ремонт квартиры, цена за м²</name>
+      <url>https://domilia.ru/uslugi/kosmeticheskij-remont.html</url>
+      <price from="true">4900</price>
+      <currencyId>RUR</currencyId>
+      <categoryId>1</categoryId>
+      <picture>https://domilia.ru/img/feed/cosm.jpg</picture>
+      <description>Покраска или обои, напольные покрытия, потолки, двери без переноса коммуникаций. Минимальный заказ 120 000 ₽.</description>
+      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
+      <param name="Единица">м²</param>
+      <param name="Город">Екатеринбург</param>
+    </offer>
+    <offer id="bath" available="true">
+      <name>Ремонт ванной комнаты под ключ</name>
+      <url>https://domilia.ru/uslugi/remont-vannoj.html</url>
+      <price from="true">149000</price>
+      <currencyId>RUR</currencyId>
+      <categoryId>2</categoryId>
+      <picture>https://domilia.ru/img/feed/bath.jpg</picture>
+      <description>Демонтаж, гидроизоляция, разводка, плитка, инсталляция. От 3 недель, гарантия 3 года.</description>
+      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
+      <param name="Единица">услуга</param>
+      <param name="Город">Екатеринбург</param>
+    </offer>
+    <offer id="sanuzel" available="true">
+      <name>Ремонт совмещённого санузла под ключ</name>
+      <url>https://domilia.ru/uslugi/remont-sanuzla.html</url>
+      <price from="true">149000</price>
+      <currencyId>RUR</currencyId>
+      <categoryId>2</categoryId>
+      <picture>https://domilia.ru/img/feed/sanuzel.jpg</picture>
+      <description>Санузел 3–6 м²: разводка, гидроизоляция, плитка, инсталляция, место под стиральную машину. 39 900 ₽ за м².</description>
+      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
+      <param name="Единица">услуга</param>
+      <param name="Город">Екатеринбург</param>
+    </offer>
+    <offer id="wc" available="true">
+      <name>Ремонт туалета под ключ</name>
+      <url>https://domilia.ru/uslugi/remont-tualeta.html</url>
+      <price from="true">89000</price>
+      <currencyId>RUR</currencyId>
+      <categoryId>2</categoryId>
+      <picture>https://domilia.ru/img/feed/wc.jpg</picture>
+      <description>Туалет 1–1,5 м²: замена труб, инсталляция, плитка, короб с люком. От 2 недель.</description>
+      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
+      <param name="Единица">услуга</param>
+      <param name="Город">Екатеринбург</param>
+    </offer>
+    <offer id="proekt" available="true">
+      <name>Дизайн-проект квартиры, цена за м²</name>
+      <url>https://domilia.ru/dizajn-proekt.html</url>
+      <price from="true">1500</price>
+      <currencyId>RUR</currencyId>
+      <categoryId>3</categoryId>
+      <picture>https://domilia.ru/img/feed/proekt.jpg</picture>
+      <description>Планировка, 3D-визуализация, чертежи для строителей. В подарок при капитальном и дизайнерском ремонте.</description>
+      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
+      <param name="Единица">м²</param>
+      <param name="Город">Екатеринбург</param>
+    </offer>
+    </offers>
+  </shop>
+</yml_catalog>
