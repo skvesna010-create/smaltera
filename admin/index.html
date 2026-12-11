@@ -292,7 +292,7 @@ var dels = {};       // путь → true          — удалить из ре�
 var cache = {};      // путь → исходный текст из репозитория
 var view = 'home';
 /* версия админки: если на сайте уже новая — предлагаем обновиться, чтобы не работать в старой */
-var ADMIN_V = '2026-12-11-1';
+var ADMIN_V = '2026-12-11-2';
 function checkAdminVersion(){ fetch(location.pathname + '?t=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.text(); }).then(function(t){ var m = t.match(/var ADMIN_V = '([^']+)'/); if (!m || m[1] === ADMIN_V || document.getElementById('newAdm')) return;
   var b = h('div', { id:'newAdm', class:'hint blue', style:'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.18)' }, [h('span', { text:'Вышла новая версия админки.' }), h('button', { class:'btn sm', text:'Обновить', onclick:function(){ if (isDirty() && !confirm('Есть неопубликованные изменения. Сначала опубликуйте их, иначе они пропадут. Обновить всё равно?')) return; location.replace(location.pathname + '?v=' + Date.now()); } })]);
   document.body.appendChild(b); }).catch(function(){}); }
@@ -1034,6 +1034,8 @@ function escA(x){ return String(x == null ? '' : x).replace(/&/g, '&amp;').repla
 function objPageHtml(tpl, p){
   var D = p.service === 'dizajn-proekt', url = 'https://domilia.ru/obekty/' + p.id + '/', ph = (p.photos || [])[0], img = ph ? 'https://domilia.ru/' + String(ph.src || ph).replace(/^\//, '') : 'https://domilia.ru/og.jpg';
   var ttl = p.title + ' — ' + [p.type, p.area && (String(p.area).replace('.', ',') + ' м²'), p.price].filter(Boolean).join(', ') + ' | Домилия';
+  if (ttl.length > 70) ttl = String(p.title).trim() + (p.area ? ', ' + String(p.area).replace('.', ',') + ' м²' : '') + ' | Домилия';   /* поисковики обрезают длинные заголовки */
+  if (ttl.length > 70) ttl = String(p.title).trim().slice(0, 58).replace(/\s+\S*$/, '').replace(/\s+(под|на|в|во|с|со|и|по|для|из|от|до|у|к)$/i, '') + ' | Домилия';
   var desc = (D ? 'Дизайн-проект' : (p.type || 'Ремонт')) + ' в Екатеринбурге' + (p.district ? ', ' + p.district : '') + ': ' + p.title + '. ' + [p.area && ('площадь ' + String(p.area).replace('.', ',') + ' м²'), p.days && ('срок ' + p.days + ' дн.'), p.price && ('стоимость ' + p.price), (p.photos || []).length && ((p.photos || []).length + ' фото')].filter(Boolean).join(', ') + '.';
   var ld = { '@context':'https://schema.org', '@graph':[{ '@type':'BreadcrumbList', itemListElement:[{ '@type':'ListItem', position:1, name:'Главная', item:'https://domilia.ru/' }, { '@type':'ListItem', position:2, name:D ? 'Дизайн-проекты' : 'Наши объекты', item:'https://domilia.ru/' + (D ? 'dizajn-proekty.html' : 'obekty.html') }, { '@type':'ListItem', position:3, name:p.title, item:url }] }] };
   var t = tpl.replace(/<script id="obj-redirect">[\s\S]*?<\/script>\s*/, '');

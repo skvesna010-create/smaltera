@@ -5,4 +5,6 @@ Disallow: /direkt/
 Disallow: /app/
 Disallow: /spasibo.html
 
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&ysclid&gclid&fbclid&_openstat&from
+
 Sitemap: https://domilia.ru/sitemap.xml
