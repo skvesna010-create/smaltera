@@ -1,124 +1,318 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<yml_catalog date="2026-12-11T12:00:00+03:00">
+<yml_catalog date="2026-12-11T13:30">
   <shop>
     <name>Домилия</name>
-    <company>Домилия — ремонт квартир в Екатеринбурге</company>
+    <company>Домилия</company>
     <url>https://domilia.ru/</url>
-    <currencies><currency id="RUR" rate="1"/></currencies>
+    <currencies>
+      <currency id="RUR" rate="1"/>
+    </currencies>
     <categories>
-      <category id="1">Ремонт квартир</category>
-      <category id="2">Ремонт ванной и санузла</category>
-      <category id="3">Дизайн интерьера</category>
+      <category id="1">Исполнитель</category>
+      <category id="11" parentId="1">Ремонт и строительство</category>
     </categories>
+    <sets>
+      <set id="home">
+        <name>Ремонт квартир в Екатеринбурге</name>
+        <url>https://domilia.ru/</url>
+      </set>
+      <set id="ceny">
+        <name>Цены на ремонт квартир</name>
+        <url>https://domilia.ru/ceny.html</url>
+      </set>
+      <set id="uslugi">
+        <name>Все услуги ремонта</name>
+        <url>https://domilia.ru/uslugi/</url>
+      </set>
+      <set id="obekty">
+        <name>Наши объекты</name>
+        <url>https://domilia.ru/obekty.html</url>
+      </set>
+      <set id="rajony">
+        <name>Ремонт квартир по районам Екатеринбурга</name>
+        <url>https://domilia.ru/remont-kvartir-po-rajonam.html</url>
+      </set>
+      <set id="kluchp">
+        <name>Ремонт квартиры под ключ</name>
+        <url>https://domilia.ru/uslugi/remont-pod-klyuch.html</url>
+      </set>
+      <set id="kapp">
+        <name>Капитальный ремонт квартиры</name>
+        <url>https://domilia.ru/uslugi/kapitalnyj-remont.html</url>
+      </set>
+      <set id="newp">
+        <name>Ремонт в новостройке</name>
+        <url>https://domilia.ru/uslugi/remont-v-novostrojke.html</url>
+      </set>
+      <set id="desp">
+        <name>Дизайнерский ремонт</name>
+        <url>https://domilia.ru/uslugi/dizajnerskij-remont.html</url>
+      </set>
+      <set id="cosmp">
+        <name>Косметический ремонт</name>
+        <url>https://domilia.ru/uslugi/kosmeticheskij-remont.html</url>
+      </set>
+      <set id="bathp">
+        <name>Ремонт ванной под ключ</name>
+        <url>https://domilia.ru/uslugi/remont-vannoj.html</url>
+      </set>
+      <set id="sanuzelp">
+        <name>Ремонт санузла под ключ</name>
+        <url>https://domilia.ru/uslugi/remont-sanuzla.html</url>
+      </set>
+      <set id="wcp">
+        <name>Ремонт туалета под ключ</name>
+        <url>https://domilia.ru/uslugi/remont-tualeta.html</url>
+      </set>
+      <set id="proektp">
+        <name>Дизайн-проект квартиры</name>
+        <url>https://domilia.ru/dizajn-proekt.html</url>
+      </set>
+      <set id="studiop">
+        <name>Ремонт студии</name>
+        <url>https://domilia.ru/remont-studii.html</url>
+      </set>
+      <set id="k1p">
+        <name>Ремонт однокомнатной квартиры</name>
+        <url>https://domilia.ru/remont-odnokomnatnoj-kvartiry.html</url>
+      </set>
+      <set id="k2p">
+        <name>Ремонт двухкомнатной квартиры</name>
+        <url>https://domilia.ru/remont-dvuhkomnatnoj-kvartiry.html</url>
+      </set>
+      <set id="k3p">
+        <name>Ремонт трёхкомнатной квартиры</name>
+        <url>https://domilia.ru/remont-trehkomnatnoj-kvartiry.html</url>
+      </set>
+      <set id="rakademicheskij">
+        <name>Ремонт квартир, Академический район</name>
+        <url>https://domilia.ru/remont-kvartir-akademicheskij.html</url>
+      </set>
+      <set id="rverhisetskij">
+        <name>Ремонт квартир, Верх-Исетский район</name>
+        <url>https://domilia.ru/remont-kvartir-verh-isetskij.html</url>
+      </set>
+      <set id="rzheleznodorozhnyj">
+        <name>Ремонт квартир, Железнодорожный район</name>
+        <url>https://domilia.ru/remont-kvartir-zheleznodorozhnyj.html</url>
+      </set>
+      <set id="rkirovskij">
+        <name>Ремонт квартир, Кировский район</name>
+        <url>https://domilia.ru/remont-kvartir-kirovskij.html</url>
+      </set>
+      <set id="rleninskij">
+        <name>Ремонт квартир, Ленинский район</name>
+        <url>https://domilia.ru/remont-kvartir-leninskij.html</url>
+      </set>
+      <set id="roktyabrskij">
+        <name>Ремонт квартир, Октябрьский район</name>
+        <url>https://domilia.ru/remont-kvartir-oktyabrskij.html</url>
+      </set>
+      <set id="rordzhonikidzevskij">
+        <name>Ремонт квартир, Орджоникидзевский район</name>
+        <url>https://domilia.ru/remont-kvartir-ordzhonikidzevskij.html</url>
+      </set>
+      <set id="rchkalovskij">
+        <name>Ремонт квартир, Чкаловский район</name>
+        <url>https://domilia.ru/remont-kvartir-chkalovskij.html</url>
+      </set>
+    </sets>
     <offers>
-    <offer id="kluch" available="true">
-      <name>Ремонт квартиры под ключ, цена за м²</name>
-      <url>https://domilia.ru/uslugi/remont-pod-klyuch.html</url>
-      <price from="true">13900</price>
-      <currencyId>RUR</currencyId>
-      <categoryId>1</categoryId>
-      <picture>https://domilia.ru/img/feed/kluch.jpg</picture>
-      <description>Все черновые и чистовые работы, санузел, двери, уборка. Минимальный заказ 300 000 ₽. Цена в договоре, оплата по этапам, гарантия 3 года.</description>
-      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
-      <param name="Единица">м²</param>
-      <param name="Город">Екатеринбург</param>
-    </offer>
-    <offer id="kap" available="true">
-      <name>Капитальный ремонт квартиры, цена за м²</name>
-      <url>https://domilia.ru/uslugi/kapitalnyj-remont.html</url>
-      <price from="true">14900</price>
-      <currencyId>RUR</currencyId>
-      <categoryId>1</categoryId>
-      <picture>https://domilia.ru/img/feed/kap.jpg</picture>
-      <description>Вторичное жильё: демонтаж, новая проводка и трубы, выравнивание, чистовая отделка. Минимальный заказ 330 000 ₽. Гарантия 3 года.</description>
-      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
-      <param name="Единица">м²</param>
-      <param name="Город">Екатеринбург</param>
-    </offer>
-    <offer id="new" available="true">
-      <name>Ремонт квартиры в новостройке, цена за м²</name>
-      <url>https://domilia.ru/uslugi/remont-v-novostrojke.html</url>
-      <price from="true">9900</price>
-      <currencyId>RUR</currencyId>
-      <categoryId>1</categoryId>
-      <picture>https://domilia.ru/img/feed/new.jpg</picture>
-      <description>Квартира без отделки или white box: стяжка, штукатурка, электрика, сантехника, чистовая отделка. Минимальный заказ 270 000 ₽.</description>
-      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
-      <param name="Единица">м²</param>
-      <param name="Город">Екатеринбург</param>
-    </offer>
-    <offer id="des" available="true">
-      <name>Дизайнерский ремонт квартиры, цена за м²</name>
-      <url>https://domilia.ru/uslugi/dizajnerskij-remont.html</url>
-      <price from="true">19900</price>
-      <currencyId>RUR</currencyId>
-      <categoryId>1</categoryId>
-      <picture>https://domilia.ru/img/feed/des.jpg</picture>
-      <description>Ремонт по дизайн-проекту: сложные потолки, скрытые двери, подсветка, авторский надзор. Минимальный заказ 450 000 ₽.</description>
-      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
-      <param name="Единица">м²</param>
-      <param name="Город">Екатеринбург</param>
-    </offer>
-    <offer id="cosm" available="true">
-      <name>Косметический ремонт квартиры, цена за м²</name>
-      <url>https://domilia.ru/uslugi/kosmeticheskij-remont.html</url>
-      <price from="true">4900</price>
-      <currencyId>RUR</currencyId>
-      <categoryId>1</categoryId>
-      <picture>https://domilia.ru/img/feed/cosm.jpg</picture>
-      <description>Покраска или обои, напольные покрытия, потолки, двери без переноса коммуникаций. Минимальный заказ 120 000 ₽.</description>
-      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
-      <param name="Единица">м²</param>
-      <param name="Город">Екатеринбург</param>
-    </offer>
-    <offer id="bath" available="true">
-      <name>Ремонт ванной комнаты под ключ</name>
-      <url>https://domilia.ru/uslugi/remont-vannoj.html</url>
-      <price from="true">149000</price>
-      <currencyId>RUR</currencyId>
-      <categoryId>2</categoryId>
-      <picture>https://domilia.ru/img/feed/bath.jpg</picture>
-      <description>Демонтаж, гидроизоляция, разводка, плитка, инсталляция. От 3 недель, гарантия 3 года.</description>
-      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
-      <param name="Единица">услуга</param>
-      <param name="Город">Екатеринбург</param>
-    </offer>
-    <offer id="sanuzel" available="true">
-      <name>Ремонт совмещённого санузла под ключ</name>
-      <url>https://domilia.ru/uslugi/remont-sanuzla.html</url>
-      <price from="true">149000</price>
-      <currencyId>RUR</currencyId>
-      <categoryId>2</categoryId>
-      <picture>https://domilia.ru/img/feed/sanuzel.jpg</picture>
-      <description>Санузел 3–6 м²: разводка, гидроизоляция, плитка, инсталляция, место под стиральную машину. 39 900 ₽ за м².</description>
-      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
-      <param name="Единица">услуга</param>
-      <param name="Город">Екатеринбург</param>
-    </offer>
-    <offer id="wc" available="true">
-      <name>Ремонт туалета под ключ</name>
-      <url>https://domilia.ru/uslugi/remont-tualeta.html</url>
-      <price from="true">89000</price>
-      <currencyId>RUR</currencyId>
-      <categoryId>2</categoryId>
-      <picture>https://domilia.ru/img/feed/wc.jpg</picture>
-      <description>Туалет 1–1,5 м²: замена труб, инсталляция, плитка, короб с люком. От 2 недель.</description>
-      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
-      <param name="Единица">услуга</param>
-      <param name="Город">Екатеринбург</param>
-    </offer>
-    <offer id="proekt" available="true">
-      <name>Дизайн-проект квартиры, цена за м²</name>
-      <url>https://domilia.ru/dizajn-proekt.html</url>
-      <price from="true">1500</price>
-      <currencyId>RUR</currencyId>
-      <categoryId>3</categoryId>
-      <picture>https://domilia.ru/img/feed/proekt.jpg</picture>
-      <description>Планировка, 3D-визуализация, чертежи для строителей. В подарок при капитальном и дизайнерском ремонте.</description>
-      <sales_notes>Замер и смета бесплатно, оплата по этапам</sales_notes>
-      <param name="Единица">м²</param>
-      <param name="Город">Екатеринбург</param>
-    </offer>
+      <offer id="kluch">
+        <name>Домилия: ремонт квартиры под ключ</name>
+        <url>https://domilia.ru/uslugi/remont-pod-klyuch.html</url>
+        <price from="true">13900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
+        <picture>https://domilia.ru/img/feed/kluch.jpg</picture>
+        <description>Ремонт квартир под ключ, от 13 900 ₽ за м²</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="kap">
+        <name>Домилия: капитальный ремонт квартиры</name>
+        <url>https://domilia.ru/uslugi/kapitalnyj-remont.html</url>
+        <price from="true">14900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
+        <picture>https://domilia.ru/img/feed/kap.jpg</picture>
+        <description>Капитальный ремонт квартир, от 14 900 ₽ за м²</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="new">
+        <name>Домилия: ремонт в новостройке</name>
+        <url>https://domilia.ru/uslugi/remont-v-novostrojke.html</url>
+        <price from="true">9900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
+        <picture>https://domilia.ru/img/feed/new.jpg</picture>
+        <description>Ремонт квартир в новостройках, от 9 900 ₽ за м²</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="des">
+        <name>Домилия: дизайнерский ремонт</name>
+        <url>https://domilia.ru/uslugi/dizajnerskij-remont.html</url>
+        <price from="true">19900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,proektp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
+        <picture>https://domilia.ru/img/feed/des.jpg</picture>
+        <description>Дизайнерский ремонт квартир, от 19 900 ₽ за м²</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="cosm">
+        <name>Домилия: косметический ремонт</name>
+        <url>https://domilia.ru/uslugi/kosmeticheskij-remont.html</url>
+        <price from="true">4900</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>home,ceny,uslugi,obekty,rajony,kluchp,kapp,newp,desp,cosmp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
+        <picture>https://domilia.ru/img/feed/cosm.jpg</picture>
+        <description>Косметический ремонт квартир, от 4 900 ₽ за м²</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="bath">
+        <name>Домилия: ремонт ванной под ключ</name>
+        <url>https://domilia.ru/uslugi/remont-vannoj.html</url>
+        <price from="true">149000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>home,ceny,uslugi,obekty,rajony,bathp,sanuzelp,wcp,rakademicheskij,rverhisetskij,rzheleznodorozhnyj,rkirovskij,rleninskij,roktyabrskij,rordzhonikidzevskij,rchkalovskij</set-ids>
+        <picture>https://domilia.ru/img/feed/bath.jpg</picture>
+        <description>Ремонт ванной комнаты под ключ</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="sanuzel">
+        <name>Домилия: ремонт санузла под ключ</name>
+        <url>https://domilia.ru/uslugi/remont-sanuzla.html</url>
+        <price from="true">149000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>ceny,uslugi,bathp,sanuzelp,wcp</set-ids>
+        <picture>https://domilia.ru/img/feed/sanuzel.jpg</picture>
+        <description>Ремонт совмещённого санузла под ключ</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="wc">
+        <name>Домилия: ремонт туалета под ключ</name>
+        <url>https://domilia.ru/uslugi/remont-tualeta.html</url>
+        <price from="true">89000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>ceny,uslugi,bathp,sanuzelp,wcp</set-ids>
+        <picture>https://domilia.ru/img/feed/wc.jpg</picture>
+        <description>Ремонт туалета под ключ</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="proekt">
+        <name>Домилия: дизайн-проект квартиры</name>
+        <url>https://domilia.ru/dizajn-proekt.html</url>
+        <price from="true">1500</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>home,ceny,proektp</set-ids>
+        <picture>https://domilia.ru/img/feed/proekt.jpg</picture>
+        <description>Дизайн-проект квартиры, от 1 500 ₽ за м²</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="studio">
+        <name>Домилия: ремонт студии</name>
+        <url>https://domilia.ru/remont-studii.html</url>
+        <price from="true">120000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>studiop,k1p,k2p,k3p</set-ids>
+        <picture>https://domilia.ru/img/feed/studio.jpg</picture>
+        <description>Ремонт квартир-студий</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="k1">
+        <name>Домилия: ремонт однокомнатной квартиры</name>
+        <url>https://domilia.ru/remont-odnokomnatnoj-kvartiry.html</url>
+        <price from="true">120000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>studiop,k1p,k2p,k3p</set-ids>
+        <picture>https://domilia.ru/img/feed/k1.jpg</picture>
+        <description>Ремонт однокомнатных квартир</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="k2">
+        <name>Домилия: ремонт двухкомнатной квартиры</name>
+        <url>https://domilia.ru/remont-dvuhkomnatnoj-kvartiry.html</url>
+        <price from="true">120000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>studiop,k1p,k2p,k3p</set-ids>
+        <picture>https://domilia.ru/img/feed/k2.jpg</picture>
+        <description>Ремонт двухкомнатных квартир</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
+      <offer id="k3">
+        <name>Домилия: ремонт трёхкомнатной квартиры</name>
+        <url>https://domilia.ru/remont-trehkomnatnoj-kvartiry.html</url>
+        <price from="true">120000</price>
+        <currencyId>RUR</currencyId>
+        <categoryId>11</categoryId>
+        <set-ids>studiop,k1p,k2p,k3p</set-ids>
+        <picture>https://domilia.ru/img/feed/k3.jpg</picture>
+        <description>Ремонт трёхкомнатных квартир</description>
+        <param name="Рейтинг">5</param>
+        <param name="Число отзывов">2</param>
+        <param name="Годы опыта">15</param>
+        <param name="Регион">Екатеринбург</param>
+        <param name="Конверсия">0</param>
+      </offer>
     </offers>
   </shop>
 </yml_catalog>
