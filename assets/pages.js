@@ -8,8 +8,22 @@ window.dmG = window.dmG || (function(){ var H = { t0:Date.now(), n:0 };
   function ok(e){ return !!(e && e.isTrusted) && !navigator.webdriver && H.n >= 1; }
   function thanks(){ try { sessionStorage.setItem('dm_lead_ok', String(Date.now())); } catch(e){} }
   /* подпись заявки для сервера (api/src/leadsig.js): FNV-1a от телефона и времени начала заполнения */
-  function sign(phone){ var t = H.ft || H.t0, str = String(phone || '').replace(/\D/g, '') + '|' + t + '|dm26', h = 0x811c9dc5; for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return { _t:String(t), _n:String(H.n), _k:h.toString(36) }; }
+  function sign(phone){ var t = H.ft || H.t0, str = String(phone || '').replace(/\D/g, '') + '|' + t + '|dm26', h = 0x811c9dc5; for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return { _t:String(t), _n:String(H.n), _k:h.toString(36), _cap:String(window.__dmTk || '') }; }
   return { bot:bot, once:once, ok:ok, thanks:thanks, sign:sign }; })();
+/* Яндекс SmartCaptcha (невидимая): ключ клиента в data.js → captcha. Скрипт грузится при первом касании формы.
+   token(): null — капча не настроена, '' — проверка не пройдена или окно закрыто, 'x' — скрипт не загрузился, иначе токен */
+window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha, wid = null, wait = [], st = 0, ht = 0;
+  function done(t){ clearTimeout(ht); var w = wait; wait = []; w.forEach(function(f){ f(t); }); try { if (wid != null) window.smartCaptcha.reset(wid); } catch(e){} }
+  function load(){ if (!key || st) return; st = 1;
+    window.dmCapOnload = function(){ try { var d = document.createElement('div'); d.id = 'dm-cap'; document.body.appendChild(d);
+      wid = window.smartCaptcha.render(d, { sitekey:key, invisible:true, hideShield:true, callback:function(t){ done(t || ''); } });
+      window.smartCaptcha.subscribe(wid, 'challenge-hidden', function(){ clearTimeout(ht); ht = setTimeout(function(){ done(''); }, 1500); });
+      st = 2; } catch(e){ st = 3; } };
+    var s = document.createElement('script'); s.src = 'https://smartcaptcha.cloud.yandex.ru/captcha.js?render=onload&onload=dmCapOnload'; s.defer = true; s.onerror = function(){ st = 3; }; document.head.appendChild(s); }
+  document.addEventListener('focusin', function(e){ if (e.target && e.target.form) load(); }, true);
+  function token(){ if (!key) return Promise.resolve(null); load();
+    return new Promise(function(res){ var n = 0; (function go(){ if (st === 2){ wait.push(res); try { window.smartCaptcha.execute(wid); } catch(e){ done('x'); } } else if (st === 3 || n++ > 80) res('x'); else setTimeout(go, 100); })(); }); }
+  return { token:token }; })();
 /* Отрисовка объектов, отзывов, видео и команды из assets/data.js */
 (function(){
   var SM = window.SM || {}, me = document.currentScript;
@@ -213,15 +227,17 @@ window.dmG = window.dmG || (function(){ var H = { t0:Date.now(), n:0 };
         if (!f.consent.checked){ f.querySelector('.consent').classList.add('need'); m.textContent = 'Отметьте согласие на обработку данных.'; return; }
         if (dmG.bot(f)){ box.innerHTML = ''; box.appendChild(x); box.appendChild(el('h3', null, 'Спасибо, заявка у нас!')); return; }   /* бот: без отправки и без цели */
         m.textContent = 'Отправляем…';
+        dmCap.token().then(function(tk){ if (tk === ''){ m.textContent = 'Подтвердите, что вы не робот, и нажмите ещё раз.'; return; } window.__dmTk = tk || '';
         var data = Object.assign({ _subject:'Заявка с сайта Домилия', _template:'table', _captcha:'false', 'Заявка':title, 'Имя':f.name.value || '—', 'Телефон':ph.value, 'Страница':document.title }, extra || {});
         var crm = window.smCRM ? window.smCRM(SM.crm, data) : Promise.resolve(false);
         /* письмо уходит всегда, параллельно с CRM: если сервер CRM недоступен, заявка не теряется */
         var mail = SM.leadEmail ? Promise.race([fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SM.leadEmail), { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body: JSON.stringify(data), keepalive:true }).then(function(r){ return r.json(); }).catch(function(){ return {}; }), new Promise(function(res){ setTimeout(function(){ res({}); }, 10000); })]) : Promise.resolve({});
         crm.then(function(okC){ return okC ? null : mail.then(function(j){ if (String(j.success) !== 'true') throw 0; }); }).then(function(){
-            if (dmG.once('lead')) smGoal('lead'); dmG.thanks();
+            if (tk !== 'x' && dmG.once('lead')) smGoal('lead'); dmG.thanks();
             box.innerHTML = ''; box.appendChild(x); box.appendChild(el('h3', null, 'Спасибо, заявка у нас!')); box.appendChild(el('p', null, 'Инженер перезвонит вам в рабочее время.'));
             setTimeout(function(){ location.href = ROOT + 'spasibo.html'; }, 1200); })
           .catch(function(){ m.innerHTML = 'Не получилось отправить. Позвоните нам: <a href="tel:' + TEL + '">' + PHONE + '</a>'; });
+        });
       });
     }
     w.appendChild(box); document.body.appendChild(w);
