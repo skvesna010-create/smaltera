@@ -1,3 +1,13 @@
+/* защита конверсий от ботов: живые действия, время заполнения, ловушка; цели phone и lead — один раз за визит */
+window.dmG = window.dmG || (function(){ var H = { t0:Date.now(), n:0 };
+  ['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.isTrusted) H.n++; }, { passive:true, capture:true }); });
+  document.addEventListener('focusin', function(e){ var f = e.target && e.target.form; if (f && !f.dataset.t0) f.dataset.t0 = String(Date.now()); }, true);
+  function bot(f){ if (navigator.webdriver) return 'webdriver'; if (H.n < 2) return 'noact';
+    if (f){ var hp = f.querySelector('input[name=_honey], input[name=website]'); if (hp && hp.value) return 'honey'; var t = +(f.dataset.t0 || 0); if (!t || Date.now() - t < 2500) return 'fast'; } return ''; }
+  function once(k){ try { if (sessionStorage.getItem('dm_g_' + k)) return false; sessionStorage.setItem('dm_g_' + k, '1'); } catch(e){} return true; }
+  function ok(e){ return !!(e && e.isTrusted) && !navigator.webdriver && H.n >= 1; }
+  function thanks(){ try { sessionStorage.setItem('dm_lead_ok', String(Date.now())); } catch(e){} }
+  return { bot:bot, once:once, ok:ok, thanks:thanks }; })();
 /* Отрисовка объектов, отзывов, видео и команды из assets/data.js */
 (function(){
   var SM = window.SM || {}, me = document.currentScript;
@@ -191,7 +201,7 @@
       var f = el('form'); f.noValidate = true;
       f.innerHTML = '<label>Имя<input name="name" autocomplete="name" placeholder="Как к вам обращаться"></label><label>Телефон<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></label>' +
         '<label class="consent"><input type="checkbox" name="consent"><span>Даю <a href="' + ROOT + 'soglasie.html" target="_blank">согласие на обработку персональных данных</a> и принимаю <a href="' + ROOT + 'privacy.html" target="_blank">политику конфиденциальности</a></span></label>' +
-        '<button class="btn" type="submit">Жду звонка</button><div class="ld-msg" role="status"></div>';
+        '<input name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button class="btn" type="submit">Жду звонка</button><div class="ld-msg" role="status"></div>';
       box.appendChild(f);
       var ph = f.phone;
       ph.addEventListener('input', function(){ var d = ph.value.replace(/\D/g, ''); if (d[0] === '8') d = '7' + d.slice(1); if (d[0] !== '7') d = '7' + d; d = d.slice(0, 11); var r = '+7'; if (d.length > 1) r += ' (' + d.slice(1, 4); if (d.length >= 4) r += ') ' + d.slice(4, 7); if (d.length >= 7) r += '-' + d.slice(7, 9); if (d.length >= 9) r += '-' + d.slice(9, 11); ph.value = r; });
@@ -199,13 +209,14 @@
         e.preventDefault(); var m = f.querySelector('.ld-msg');
         if (ph.value.replace(/\D/g, '').length < 11){ m.textContent = 'Введите номер полностью.'; ph.focus(); return; }
         if (!f.consent.checked){ f.querySelector('.consent').classList.add('need'); m.textContent = 'Отметьте согласие на обработку данных.'; return; }
+        if (dmG.bot(f)){ box.innerHTML = ''; box.appendChild(x); box.appendChild(el('h3', null, 'Спасибо, заявка у нас!')); return; }   /* бот: без отправки и без цели */
         m.textContent = 'Отправляем…';
         var data = Object.assign({ _subject:'Заявка с сайта Домилия', _template:'table', _captcha:'false', 'Заявка':title, 'Имя':f.name.value || '—', 'Телефон':ph.value, 'Страница':document.title }, extra || {});
         var crm = window.smCRM ? window.smCRM(SM.crm, data) : Promise.resolve(false);
         /* письмо уходит всегда, параллельно с CRM: если сервер CRM недоступен, заявка не теряется */
         var mail = SM.leadEmail ? Promise.race([fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SM.leadEmail), { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body: JSON.stringify(data), keepalive:true }).then(function(r){ return r.json(); }).catch(function(){ return {}; }), new Promise(function(res){ setTimeout(function(){ res({}); }, 10000); })]) : Promise.resolve({});
         crm.then(function(okC){ return okC ? null : mail.then(function(j){ if (String(j.success) !== 'true') throw 0; }); }).then(function(){
-            smGoal('lead');
+            if (dmG.once('lead')) smGoal('lead'); dmG.thanks();
             box.innerHTML = ''; box.appendChild(x); box.appendChild(el('h3', null, 'Спасибо, заявка у нас!')); box.appendChild(el('p', null, 'Инженер перезвонит вам в рабочее время.'));
             setTimeout(function(){ location.href = ROOT + 'spasibo.html'; }, 1200); })
           .catch(function(){ m.innerHTML = 'Не получилось отправить. Позвоните нам: <a href="tel:' + TEL + '">' + PHONE + '</a>'; });

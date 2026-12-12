@@ -1,3 +1,13 @@
+/* защита конверсий от ботов: живые действия, время заполнения, ловушка; цели phone и lead — один раз за визит */
+window.dmG = window.dmG || (function(){ var H = { t0:Date.now(), n:0 };
+  ['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.isTrusted) H.n++; }, { passive:true, capture:true }); });
+  document.addEventListener('focusin', function(e){ var f = e.target && e.target.form; if (f && !f.dataset.t0) f.dataset.t0 = String(Date.now()); }, true);
+  function bot(f){ if (navigator.webdriver) return 'webdriver'; if (H.n < 2) return 'noact';
+    if (f){ var hp = f.querySelector('input[name=_honey], input[name=website]'); if (hp && hp.value) return 'honey'; var t = +(f.dataset.t0 || 0); if (!t || Date.now() - t < 2500) return 'fast'; } return ''; }
+  function once(k){ try { if (sessionStorage.getItem('dm_g_' + k)) return false; sessionStorage.setItem('dm_g_' + k, '1'); } catch(e){} return true; }
+  function ok(e){ return !!(e && e.isTrusted) && !navigator.webdriver && H.n >= 1; }
+  function thanks(){ try { sessionStorage.setItem('dm_lead_ok', String(Date.now())); } catch(e){} }
+  return { bot:bot, once:once, ok:ok, thanks:thanks }; })();
 /* Домилия — новая главная. Все настройки берутся из /assets/data.js (меняются в админке). */
 (function(){
   'use strict';
@@ -38,7 +48,7 @@
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a'); if (!a) return;
     var h = a.getAttribute('href') || '';
-    if (/^tel:/.test(h)) goal('phone');
+    if (/^tel:/.test(h)) { if (dmG.ok(e) && dmG.once('phone')) goal('phone'); }
     else if (/max\.ru|vk\.com|vk\.me/.test(h)) goal('messenger');
   });
 
@@ -128,7 +138,7 @@
       e.preventDefault();
       var res = $('.res', f), btn = $('button[type=submit]', f), ph = $('input[type=tel]', f), nm = $('input[name=name]', f), c = $('input[name=consent]', f), hp = $('input[name=_honey]', f);
       function show(cls, t){ res.hidden = false; res.className = 'res ' + cls; res.textContent = t; }
-      if (hp && hp.value) return;
+      if (dmG.bot(f)){ show('ok', 'Заявка отправлена! Перезвоним в рабочее время.'); f.reset(); return; }   /* бот: без отправки и без цели */
       if (ph.value.replace(/\D/g, '').length !== 11){ show('err', 'Проверьте номер телефона: нужно 10 цифр после +7.'); ph.focus(); return; }
       if (c && !c.checked){ c.closest('.consent').classList.add('need'); show('err', 'Отметьте согласие на обработку данных.'); return; }
       var extra = {};
@@ -137,7 +147,7 @@
       sendLead({ src:f.getAttribute('data-lead'), name:nm ? nm.value.trim() : '', phone:ph.value, extra:extra }).then(function(ok){
         btn.disabled = false;
         if (ok){
-          goal('lead'); show('ok', 'Заявка отправлена! Перезвоним в рабочее время.');
+          if (dmG.once('lead')) goal('lead'); dmG.thanks(); show('ok', 'Заявка отправлена! Перезвоним в рабочее время.');
           f.reset();
           setTimeout(function(){ location.href = '/spasibo.html'; }, 1500);
         } else {

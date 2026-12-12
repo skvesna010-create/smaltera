@@ -1,3 +1,13 @@
+/* защита конверсий от ботов: живые действия, время заполнения, ловушка; цели phone и lead — один раз за визит */
+window.dmG = window.dmG || (function(){ var H = { t0:Date.now(), n:0 };
+  ['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.isTrusted) H.n++; }, { passive:true, capture:true }); });
+  document.addEventListener('focusin', function(e){ var f = e.target && e.target.form; if (f && !f.dataset.t0) f.dataset.t0 = String(Date.now()); }, true);
+  function bot(f){ if (navigator.webdriver) return 'webdriver'; if (H.n < 2) return 'noact';
+    if (f){ var hp = f.querySelector('input[name=_honey], input[name=website]'); if (hp && hp.value) return 'honey'; var t = +(f.dataset.t0 || 0); if (!t || Date.now() - t < 2500) return 'fast'; } return ''; }
+  function once(k){ try { if (sessionStorage.getItem('dm_g_' + k)) return false; sessionStorage.setItem('dm_g_' + k, '1'); } catch(e){} return true; }
+  function ok(e){ return !!(e && e.isTrusted) && !navigator.webdriver && H.n >= 1; }
+  function thanks(){ try { sessionStorage.setItem('dm_lead_ok', String(Date.now())); } catch(e){} }
+  return { bot:bot, once:once, ok:ok, thanks:thanks }; })();
 /* заявки сразу в CRM Домилия Про: адрес в assets/data.js → crm (меняется в админке) */
 window.smCRM = function(url, d){ if (!url) return Promise.resolve(false); var skip = { _subject:1, _template:1, _captcha:1, _honey:1, 'Имя':1, 'Телефон':1 }, com = [], b = { name:(d['Имя'] && d['Имя'] !== '—') ? d['Имя'] : '', phone:d['Телефон'] || '', page:location.href };
     Object.keys(d).forEach(function(k){ if (skip[k]) return; if (/^utm_|^yclid$/.test(k)) { b[k] = d[k]; return; } if (d[k] !== '' && d[k] != null) com.push(k + ': ' + d[k]); });
@@ -42,7 +52,7 @@ try { (function(){ var q = new URLSearchParams(location.search), u = JSON.parse(
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var h = a.getAttribute('href');
-    if (/^tel:/.test(h)) smGoal('phone');
+    if (/^tel:/.test(h)) { if (dmG.ok(e) && dmG.once('phone')) smGoal('phone'); }
     else if (/max\.ru|vk\.com|vk\.me|vkvideo/.test(h)) smGoal('messenger');
     else if (/checklist\.pdf/.test(h)) smGoal('checklist');
   });
