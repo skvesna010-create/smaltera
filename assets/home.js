@@ -2,12 +2,14 @@
 window.dmG = window.dmG || (function(){ var H = { t0:Date.now(), n:0 };
   ['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.isTrusted) H.n++; }, { passive:true, capture:true }); });
   document.addEventListener('focusin', function(e){ var f = e.target && e.target.form; if (f && !f.dataset.t0) f.dataset.t0 = String(Date.now()); }, true);
-  function bot(f){ if (navigator.webdriver) return 'webdriver'; if (H.n < 2) return 'noact';
+  function bot(f){ if (f && f.dataset.t0) H.ft = +f.dataset.t0; if (navigator.webdriver) return 'webdriver'; if (H.n < 2) return 'noact';
     if (f){ var hp = f.querySelector('input[name=_honey], input[name=website]'); if (hp && hp.value) return 'honey'; var t = +(f.dataset.t0 || 0); if (!t || Date.now() - t < 2500) return 'fast'; } return ''; }
   function once(k){ try { if (sessionStorage.getItem('dm_g_' + k)) return false; sessionStorage.setItem('dm_g_' + k, '1'); } catch(e){} return true; }
   function ok(e){ return !!(e && e.isTrusted) && !navigator.webdriver && H.n >= 1; }
   function thanks(){ try { sessionStorage.setItem('dm_lead_ok', String(Date.now())); } catch(e){} }
-  return { bot:bot, once:once, ok:ok, thanks:thanks }; })();
+  /* подпись заявки для сервера (api/src/leadsig.js): FNV-1a от телефона и времени начала заполнения */
+  function sign(phone){ var t = H.ft || H.t0, str = String(phone || '').replace(/\D/g, '') + '|' + t + '|dm26', h = 0x811c9dc5; for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return { _t:String(t), _n:String(H.n), _k:h.toString(36) }; }
+  return { bot:bot, once:once, ok:ok, thanks:thanks, sign:sign }; })();
 /* Домилия — новая главная. Все настройки берутся из /assets/data.js (меняются в админке). */
 (function(){
   'use strict';
@@ -110,6 +112,7 @@ window.dmG = window.dmG || (function(){ var H = { t0:Date.now(), n:0 };
     var com = Object.keys(d.extra || {}).map(function(k){ return k + ': ' + d.extra[k]; });
     com.unshift('Источник: ' + d.src);
     b.append('comment', com.join('\n'));
+    if (window.dmG && dmG.sign){ var sg = dmG.sign(d.phone); Object.keys(sg).forEach(function(k){ b.append(k, sg[k]); }); }
     var req = fetch(url, { method:'POST', mode:'no-cors', body:b, keepalive:true }).then(function(){ return true; }).catch(function(){ return false; });
     return Promise.race([req, new Promise(function(r){ setTimeout(function(){ r(false); }, 6000); })]);
   }
