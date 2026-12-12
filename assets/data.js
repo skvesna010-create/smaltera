@@ -5,6 +5,7 @@ window.SM = {
  "leadEmail": "zakaz-domilia@yandex.ru",
  "crm": "https://api.domilia.ru/lead/lXMk87fw2FItlO-4",
  "ym": 114347582,
+ "captcha": "ysc1_ZfWJ3VHiWg9C9ineSJ2zQg5F0SezUncxTKVlcBod7870f819",
  "max": "https://max.ru/u/f9LHodD0cOKI6fE1UZU7AxZR47wL2Kqb1Z8v4CMa3nnHN-5W5N6rdK4tsN8",
  "vk": "https://vk.com/domilia_ru",
  "company": {
