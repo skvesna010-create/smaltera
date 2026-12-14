@@ -10,19 +10,22 @@ window.dmG = window.dmG || (function(){ var H = { t0:Date.now(), n:0 };
   /* подпись заявки для сервера (api/src/leadsig.js): FNV-1a от телефона и времени начала заполнения */
   function sign(phone){ var t = H.ft || H.t0, str = String(phone || '').replace(/\D/g, '') + '|' + t + '|dm26', h = 0x811c9dc5; for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return { _t:String(t), _n:String(H.n), _k:h.toString(36), _cap:String(window.__dmTk || '') }; }
   return { bot:bot, once:once, ok:ok, thanks:thanks, sign:sign }; })();
-/* Яндекс SmartCaptcha (невидимая): ключ клиента в data.js → captcha. Скрипт грузится при первом касании формы.
-   token(): null — капча не настроена, '' — проверка не пройдена или окно закрыто, 'x' — скрипт не загрузился, иначе токен */
-window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha, wid = null, wait = [], st = 0, ht = 0;
-  function done(t){ clearTimeout(ht); var w = wait; wait = []; w.forEach(function(f){ f(t); }); try { if (wid != null) window.smartCaptcha.reset(wid); } catch(e){} }
+window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha, st = 0, q = [];
+  /* Яндекс SmartCaptcha, видимая: при отправке формы — окно «Я не робот». token(): null — капча не настроена, '' — окно закрыто, 'x' — скрипт не загрузился, иначе токен */
   function load(){ if (!key || st) return; st = 1;
-    window.dmCapOnload = function(){ try { var d = document.createElement('div'); d.id = 'dm-cap'; document.body.appendChild(d);
-      wid = window.smartCaptcha.render(d, { sitekey:key, invisible:true, hideShield:true, callback:function(t){ done(t || ''); } });
-      window.smartCaptcha.subscribe(wid, 'challenge-hidden', function(){ clearTimeout(ht); ht = setTimeout(function(){ done(''); }, 1500); });
-      st = 2; } catch(e){ st = 3; } };
-    var s = document.createElement('script'); s.src = 'https://smartcaptcha.cloud.yandex.ru/captcha.js?render=onload&onload=dmCapOnload'; s.defer = true; s.onerror = function(){ st = 3; }; document.head.appendChild(s); }
+    window.dmCapOnload = function(){ st = 2; var w = q; q = []; w.forEach(function(f){ f(); }); };
+    var s = document.createElement('script'); s.src = 'https://smartcaptcha.cloud.yandex.ru/captcha.js?render=onload&onload=dmCapOnload'; s.defer = true; s.onerror = function(){ st = 3; var w = q; q = []; w.forEach(function(f){ f(); }); }; document.head.appendChild(s); }
   document.addEventListener('focusin', function(e){ if (e.target && e.target.form) load(); }, true);
+  function ask(res){ var ov = document.createElement('div'), fin = false;
+    ov.setAttribute('style', 'position:fixed;inset:0;z-index:2147483000;background:rgba(15,20,30,.55);display:flex;align-items:center;justify-content:center;padding:16px');
+    ov.innerHTML = '<div style="background:#fff;color:#1b1f27;border-radius:14px;padding:22px 22px 18px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif"><div style="font-weight:700;font-size:17px;margin-bottom:6px">Последний шаг</div><div style="margin-bottom:14px;color:#555">Подтвердите, что вы не робот, — и заявка уйдёт.</div><div class="dm-capbox" style="min-height:100px"></div><button type="button" style="margin-top:10px;background:none;border:0;color:#777;cursor:pointer;font:inherit;padding:4px 0">Отмена</button></div>';
+    document.body.appendChild(ov);
+    function end(t){ if (fin) return; fin = true; try { ov.remove(); } catch(e){} res(t); }
+    ov.querySelector('button').onclick = function(){ end(''); };
+    ov.addEventListener('click', function(e){ if (e.target === ov) end(''); });
+    try { window.smartCaptcha.render(ov.querySelector('.dm-capbox'), { sitekey:key, hl:'ru', callback:function(t){ setTimeout(function(){ end(t || ''); }, 300); } }); } catch(e){ end('x'); } }
   function token(){ if (!key) return Promise.resolve(null); load();
-    return new Promise(function(res){ var n = 0; (function go(){ if (st === 2){ wait.push(res); try { window.smartCaptcha.execute(wid); } catch(e){ done('x'); } } else if (st === 3 || n++ > 80) res('x'); else setTimeout(go, 100); })(); }); }
+    return new Promise(function(res){ var go = function(){ if (st === 2) ask(res); else res('x'); }; if (st === 2 || st === 3) go(); else { q.push(go); setTimeout(function(){ if (st !== 2 && st !== 3){ var i = q.indexOf(go); if (i >= 0){ q.splice(i, 1); res('x'); } } }, 8000); } }); }
   return { token:token }; })();
 /* Отрисовка объектов, отзывов, видео и команды из assets/data.js */
 (function(){
