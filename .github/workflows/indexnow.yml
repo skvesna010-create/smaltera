@@ -1,0 +1,21 @@
+name: IndexNow — сообщить Яндексу о страницах
+on:
+  push:
+    branches: [main]
+    paths: ['**.html', 'sitemap.xml']
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ждём, пока GitHub Pages опубликует сайт
+        run: sleep 150
+      - name: Отправляем список страниц в IndexNow (Яндекс)
+        run: |
+          KEY=b894b011c6337e9206bd5d2573220ffe
+          URLS=$(grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's/<[^>]*>//g' | python3 -c 'import sys,json;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+          BODY=$(python3 -c "import json,sys;print(json.dumps({'host':'domilia.ru','key':'$KEY','keyLocation':'https://domilia.ru/$KEY.txt','urlList':json.loads(sys.argv[1])}))" "$URLS")
+          echo "Страниц: $(echo "$URLS" | python3 -c 'import sys,json;print(len(json.load(sys.stdin)))')"
+          curl -sS -o resp.txt -w 'Ответ Яндекса: %{http_code}\n' -X POST 'https://yandex.com/indexnow' -H 'Content-Type: application/json; charset=utf-8' --data "$BODY"
+          cat resp.txt; echo
