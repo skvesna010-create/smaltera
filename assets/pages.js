@@ -21,8 +21,9 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     ov.innerHTML = '<div style="background:#fff;color:#1b1f27;border-radius:14px;padding:22px 22px 18px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif"><div style="font-weight:700;font-size:17px;margin-bottom:6px">Последний шаг</div><div style="margin-bottom:14px;color:#555">Подтвердите, что вы не робот, — и заявка уйдёт.</div><div class="dm-capbox" style="min-height:100px"></div><button type="button" style="margin-top:10px;background:none;border:0;color:#777;cursor:pointer;font:inherit;padding:4px 0">Отмена</button></div>';
     document.body.appendChild(ov);
     function end(t){ if (fin) return; fin = true; try { ov.remove(); } catch(e){} res(t); }
-    ov.querySelector('button').onclick = function(){ end(''); };
-    ov.addEventListener('click', function(e){ if (e.target === ov) end(''); });
+    var cx = function(){ try { window.dmT && dmT.ev('g', 'lp_cap_cancel'); } catch(e){} end(''); };
+    ov.querySelector('button').onclick = cx;
+    ov.addEventListener('click', function(e){ if (e.target === ov) cx(); });
     try { window.smartCaptcha.render(ov.querySelector('.dm-capbox'), { sitekey:key, hl:'ru', callback:function(t){ setTimeout(function(){ end(t || ''); }, 300); } }); } catch(e){ end('x'); } }
   function token(){ if (!key) return Promise.resolve(null); load();
     return new Promise(function(res){ var go = function(){ if (st === 2) ask(res); else res('x'); }; if (st === 2 || st === 3) go(); else { q.push(go); setTimeout(function(){ if (st !== 2 && st !== 3){ var i = q.indexOf(go); if (i >= 0){ q.splice(i, 1); res('x'); } } }, 8000); } }); }
@@ -236,7 +237,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
         /* письмо уходит всегда, параллельно с CRM: если сервер CRM недоступен, заявка не теряется */
         var mail = SM.leadEmail ? Promise.race([fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SM.leadEmail), { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body: JSON.stringify(data), keepalive:true }).then(function(r){ return r.json(); }).catch(function(){ return {}; }), new Promise(function(res){ setTimeout(function(){ res({}); }, 10000); })]) : Promise.resolve({});
         crm.then(function(okC){ return okC ? null : mail.then(function(j){ if (String(j.success) !== 'true') throw 0; }); }).then(function(){
-            if (tk !== 'x' && dmG.once('lead')) { smGoal('lead'); smGoal('spasibo'); } dmG.thanks();
+            if (tk !== 'x' && dmG.once('lead')) { smGoal('lead'); smGoal('spasibo'); } try { window.dmT && dmT.ev('L', 'form'); } catch(e){} dmG.thanks();
             box.innerHTML = ''; box.appendChild(x); box.appendChild(el('h3', null, 'Спасибо, заявка у нас!')); box.appendChild(el('p', null, 'Инженер перезвонит вам в рабочее время.'));
             setTimeout(function(){ location.href = ROOT + 'spasibo.html'; }, 1200); })
           .catch(function(){ m.innerHTML = 'Не получилось отправить. Позвоните нам: <a href="tel:' + TEL + '">' + PHONE + '</a>'; });

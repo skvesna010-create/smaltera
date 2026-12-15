@@ -21,8 +21,9 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     ov.innerHTML = '<div style="background:#fff;color:#1b1f27;border-radius:14px;padding:22px 22px 18px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif"><div style="font-weight:700;font-size:17px;margin-bottom:6px">Последний шаг</div><div style="margin-bottom:14px;color:#555">Подтвердите, что вы не робот, — и заявка уйдёт.</div><div class="dm-capbox" style="min-height:100px"></div><button type="button" style="margin-top:10px;background:none;border:0;color:#777;cursor:pointer;font:inherit;padding:4px 0">Отмена</button></div>';
     document.body.appendChild(ov);
     function end(t){ if (fin) return; fin = true; try { ov.remove(); } catch(e){} res(t); }
-    ov.querySelector('button').onclick = function(){ end(''); };
-    ov.addEventListener('click', function(e){ if (e.target === ov) end(''); });
+    var cx = function(){ try { window.dmT && dmT.ev('g', 'lp_cap_cancel'); } catch(e){} end(''); };
+    ov.querySelector('button').onclick = cx;
+    ov.addEventListener('click', function(e){ if (e.target === ov) cx(); });
     try { window.smartCaptcha.render(ov.querySelector('.dm-capbox'), { sitekey:key, hl:'ru', callback:function(t){ setTimeout(function(){ end(t || ''); }, 300); } }); } catch(e){ end('x'); } }
   function token(){ if (!key) return Promise.resolve(null); load();
     return new Promise(function(res){ var go = function(){ if (st === 2) ask(res); else res('x'); }; if (st === 2 || st === 3) go(); else { q.push(go); setTimeout(function(){ if (st !== 2 && st !== 3){ var i = q.indexOf(go); if (i >= 0){ q.splice(i, 1); res('x'); } } }, 8000); } }); }
@@ -125,6 +126,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     if (d.name) b.append('name', d.name);
     b.append('phone', d.phone);
     b.append('page', location.href);
+    try { if (window.dmT && dmT.vid) b.append('dmvid', dmT.vid); } catch(e){}
     Object.keys(utm).forEach(function(k){ if (utm[k]) b.append(k, utm[k]); });
     var com = Object.keys(d.extra || {}).map(function(k){ return k + ': ' + d.extra[k]; });
     com.unshift('Источник: ' + d.src);
@@ -168,7 +170,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
       sendLead({ src:f.getAttribute('data-lead'), name:nm ? nm.value.trim() : '', phone:ph.value, extra:extra }).then(function(ok){
         btn.disabled = false;
         if (ok){
-          if (tk !== 'x' && dmG.once('lead')) { goal('lead'); goal('spasibo'); } dmG.thanks(); show('ok', 'Заявка отправлена! Перезвоним в рабочее время.');
+          if (tk !== 'x' && dmG.once('lead')) { goal('lead'); goal('spasibo'); } try { window.dmT && dmT.ev('L', 'form'); } catch(e){} dmG.thanks(); show('ok', 'Заявка отправлена! Перезвоним в рабочее время.');
           f.reset();
           setTimeout(function(){ location.href = '/spasibo.html'; }, 1500);
         } else {
