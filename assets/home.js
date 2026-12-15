@@ -168,7 +168,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
       sendLead({ src:f.getAttribute('data-lead'), name:nm ? nm.value.trim() : '', phone:ph.value, extra:extra }).then(function(ok){
         btn.disabled = false;
         if (ok){
-          if (tk !== 'x' && dmG.once('lead')) goal('lead'); dmG.thanks(); show('ok', 'Заявка отправлена! Перезвоним в рабочее время.');
+          if (tk !== 'x' && dmG.once('lead')) { goal('lead'); goal('spasibo'); } dmG.thanks(); show('ok', 'Заявка отправлена! Перезвоним в рабочее время.');
           f.reset();
           setTimeout(function(){ location.href = '/spasibo.html'; }, 1500);
         } else {

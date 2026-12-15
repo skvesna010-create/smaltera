@@ -236,7 +236,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
         /* письмо уходит всегда, параллельно с CRM: если сервер CRM недоступен, заявка не теряется */
         var mail = SM.leadEmail ? Promise.race([fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SM.leadEmail), { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body: JSON.stringify(data), keepalive:true }).then(function(r){ return r.json(); }).catch(function(){ return {}; }), new Promise(function(res){ setTimeout(function(){ res({}); }, 10000); })]) : Promise.resolve({});
         crm.then(function(okC){ return okC ? null : mail.then(function(j){ if (String(j.success) !== 'true') throw 0; }); }).then(function(){
-            if (tk !== 'x' && dmG.once('lead')) smGoal('lead'); dmG.thanks();
+            if (tk !== 'x' && dmG.once('lead')) { smGoal('lead'); smGoal('spasibo'); } dmG.thanks();
             box.innerHTML = ''; box.appendChild(x); box.appendChild(el('h3', null, 'Спасибо, заявка у нас!')); box.appendChild(el('p', null, 'Инженер перезвонит вам в рабочее время.'));
             setTimeout(function(){ location.href = ROOT + 'spasibo.html'; }, 1200); })
           .catch(function(){ m.innerHTML = 'Не получилось отправить. Позвоните нам: <a href="tel:' + TEL + '">' + PHONE + '</a>'; });
