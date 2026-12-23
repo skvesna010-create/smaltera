@@ -82,6 +82,20 @@ def cells(p, s):
         return out
     return re.sub(r'<table class="ptbl[^"]*">.*?</table>', table, s, flags=re.S)
 
+# ---------- под таблицами цен: в каких тарифах санузел под ключ не входит ----------
+def san(p, s):
+    s = re.sub(r'<!--seo:san-->.*?<!--/seo:san-->', '', s, flags=re.S)
+    if p in ('index.html', 'uslugi/remont-white-box.html', 'uslugi/remont-v-novostrojke.html', 'uslugi/kosmeticheskij-remont.html'): return s     # там условие уже написано рядом с ценой
+    for m in re.finditer(r'<table class="ptbl[^"]*">.*?</table></div>', s, re.S):
+        c = {html.unescape(re.sub(r'<small>.*?</small>|<[^>]+>', '', x)).strip().lower() for x in re.findall(r'<t[dh][^>]*>(.*?)</t[dh]>', m[0], re.S)}
+        n = bool(c & {'новостройка', 'новостройка с нуля', 'новостройка без отделки'}); k = bool(c & {'косметический', 'косметический ремонт'}); w = any(x.startswith('white box') for x in c); key = bool(c & {'под ключ', 'ремонт под ключ'})
+        if '₽' not in m[0] or not (n or k) or 'Санузел</b></td><td>' in m[0] or '>Санузел</td>' in m[0]: continue
+        names = [x for x, y in (('«Новостройка»', n), ('«Косметический»', k), ('White box', w)) if y]
+        t = (', '.join(names[:-1]) + ' и ' + names[-1] if len(names) > 1 else names[0]) + ' — без санузла под ключ: он считается отдельно, от 149\u00a0000\u00a0₽ за работы.' + (' В «Под ключ» санузел уже включён.' if key else '')
+        s = s[:m.end()] + '<!--seo:san--><p class="fine">' + t + '</p><!--/seo:san-->' + s[m.end():]
+        break
+    return s
+
 # ---------- ссылки на объекты прямо в HTML ----------
 d = rd('assets/data.js'); SM = json.loads(d[d.index('{'):d.rindex('}') + 1])
 PROJ = [x for x in SM['projects'] if not x.get('demo') and x.get('service') != 'dizajn-proekt' and x.get('photos')]
@@ -188,6 +202,7 @@ for p in PAGES:
     m = re.search(r'<title>(.*?)</title>', s, re.S)
     if m and len(html.unescape(m[1])) > 70 and ' — цены на работы | ' in m[1]: s = meta(s, html.unescape(m[1]).replace(' — цены на работы | ', ' | '))
     for name, where, anchor, body in BLOCKS.get(p, []): s = block(p, s, name, where, anchor, body)
+    s = san(p, s)
     if BIG and p in BIG_AT: s = block(p, s, 'kvartira', *BIG_AT[p], big(p))
     # index.html и лишние ./ во внутренних ссылках
     s = re.sub(r'href="((?:\.\./)*)(?:\./)?index\.html(#[^"]*)?"', lambda m: f'href="{m[1] or "./"}{m[2] or ""}"', s)

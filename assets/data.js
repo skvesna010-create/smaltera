@@ -24,6 +24,8 @@ window.SM = {
  "gisWidget": "<iframe frameborder=\"0\" width=\"150px\" height=\"50px\" src=\"https://widget.2gis.ru/api/widget?org_id=70000001118789670&branch_id=70000001118789671&size=medium&theme=dark\"></iframe>",
  "calc": {
   "cosm": 4900,
+  "min_cosm": 120000,
+  "min_wbox": 150000,
   "cap": 13900,
   "design": 19900,
   "oldFlat": 1.18,
