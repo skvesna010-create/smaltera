@@ -120,12 +120,14 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
      1) в CRM «Домилия Про» (адрес в data.js → crm);
      2) на почту (data.js → leadEmail) через FormSubmit — как страховка, если CRM недоступна.
      Раньше письмо отправлялось только когда CRM не настроена, поэтому при сбое сервера заявка терялась. */
+  /* хвост #calc=… из адреса не передаём: там площадь из ссылки, а не та, что клиент видит сейчас */
+  function PAGE(){ return location.href.replace(/#calc=.*$/, ''); }
   function sendCRM(d){
     var url = SM.crm; if (!url) return Promise.resolve(false);
     var b = new URLSearchParams();
     if (d.name) b.append('name', d.name);
     b.append('phone', d.phone);
-    b.append('page', location.href);
+    b.append('page', PAGE());
     try { if (window.dmT && dmT.vid) b.append('dmvid', dmT.vid); } catch(e){}
     Object.keys(utm).forEach(function(k){ if (utm[k]) b.append(k, utm[k]); });
     var com = Object.keys(d.extra || {}).map(function(k){ return k + ': ' + d.extra[k]; });
@@ -137,7 +139,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   }
   function sendMail(d){
     var to = SM.leadEmail; if (!to) return Promise.resolve(false);
-    var body = { _subject:'Заявка с сайта Домилия: ' + d.src, _template:'table', _captcha:'false', 'Источник':d.src, 'Имя':d.name || '—', 'Телефон':d.phone, 'Страница':location.href };
+    var body = { _subject:'Заявка с сайта Домилия: ' + d.src, _template:'table', _captcha:'false', 'Источник':d.src, 'Имя':d.name || '—', 'Телефон':d.phone, 'Страница':PAGE() };
     Object.keys(d.extra || {}).forEach(function(k){ body[k] = d.extra[k]; });
     Object.keys(utm).forEach(function(k){ body[k] = utm[k]; });
     var req = fetch('https://formsubmit.co/ajax/' + encodeURIComponent(to), { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body:JSON.stringify(body), keepalive:true })
@@ -222,8 +224,8 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   function rnd(n){ return Math.round(n / 1000) * 1000; }
   function m2(a){ return String(a).replace('.', ',') + ' м²'; }
   function weeks(w){ var m = w % 100, l = w % 10; if (m > 10 && m < 20) return w + ' недель'; if (l === 1) return w + ' неделя'; if (l > 1 && l < 5) return w + ' недели'; return w + ' недель'; }
-  /* «3,96» и «3.96» → 3.96; точность — сотые доли м² */
-  function parseArea(v){ var n = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? Math.round(n * 100) / 100 : NaN; }
+  /* «3,96» и «3.96» → 3.96. Проверяем всю строку: «3,9,6», «56abc», «3,» и три знака после запятой — ошибка, а не «примерно 3,9» */
+  function parseArea(v){ v = String(v == null ? '' : v).trim(); return /^\d{1,4}([.,]\d{1,2})?$/.test(v) ? parseFloat(v.replace(',', '.')) : NaN; }
   function price(t, a){
     var raw = t.fix || t.rate * a, sum = t.fix || Math.max(raw, t.min);
     return { type:t.name, area:a, rate:t.rate || 0, sum:Math.round(sum), minUsed:!t.fix && raw < t.min, min:t.min || 0, over:!!(t.upto && a > t.upto),
@@ -237,6 +239,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   }
   var FINE = 'Материалы не входят в стоимость работ. Расчёт предварительный: точную смету составим после бесплатного замера и закрепим в договоре.';
   function calc(){
+    if (st.bad){ resBox.innerHTML = '<div class="c-ind"><b>Расчёта пока нет</b><span>Введите площадь цифрами, от 1 до 2000 м², и стоимость появится здесь.</span></div>'; return null; }
     var r = result();
     if (r.ind){
       resBox.innerHTML = '<div class="c-ind"><b>Смету составим индивидуально</b><span>Для коммерческих помещений и домов цена зависит от проекта, инженерных систем и материалов. Инженер приедет на бесплатный замер и пришлёт смету за 1–2 дня.</span></div>';
@@ -266,25 +269,32 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   function calcText(r){ return r.type + ', ' + m2(r.area) + ': ' + (r.ind ? 'смета индивидуально' : calcSum(r)); }
   /* уходит в CRM и письмо вместе с заявкой */
   function calcSummary(){
-    var r = calc(), o = { 'Что ремонтируем':r.type, 'Площадь':m2(r.area) + (st.own[st.t.cls] === true ? '' : ' (из примера на сайте)') };
+    var r = calc(), o = { 'Что ремонтируем':st.t.name, 'Площадь':r ? m2(r.area) + (st.own[st.t.cls] === true ? '' : ' (из примера на сайте)') : 'не указана' };
     if (st.t.cls === 'flat'){ if (st.house) o['Жильё'] = HOUSES[st.house]; if (st.layout) o['Планировка'] = LAYOUTS[st.layout][0]; }
-    o['Расчёт на сайте'] = calcSum(r); return o;
+    o['Расчёт на сайте'] = r ? calcSum(r) : 'нет, клиент не указал площадь'; return o;
   }
   /* «Обсудить расчёт в MAX»: MAX не умеет подставлять текст по ссылке, поэтому копируем расчёт и открываем чат */
   var maxCalc = $('[data-max-calc]');
   if (maxCalc && MAX){
     maxCalc.href = MAX; maxCalc.hidden = false;
     maxCalc.addEventListener('click', function(){
-      var t = 'Здравствуйте! Посчитал на сайте: ' + calcText(calc()) + '. Хочу записаться на замер.';
+      var r = calc(), t = r ? 'Здравствуйте! Посчитал на сайте: ' + calcText(r) + '. Хочу записаться на замер.' : 'Здравствуйте! Хочу обсудить ремонт: ' + st.t.name + '.';
+      $('#cHint').textContent = r ? 'Расчёт скопирован — вставьте его в чат' : 'Вопрос скопирован — вставьте его в чат';
       try { navigator.clipboard.writeText(t).then(function(){ var hn = $('#cHint'); hn.hidden = false; setTimeout(function(){ hn.hidden = true; }, 6000); }); } catch(e){}
       goal('messenger');
     });
   }
-  function badArea(on){ areaErr.hidden = !on; areaIn.setAttribute('aria-invalid', on ? 'true' : 'false'); }
+  /* площадь введена с ошибкой: прежнюю сумму не показываем, не скачиваем, не копируем, не сохраняем и не отправляем */
+  function badArea(on){
+    st.bad = on; areaErr.hidden = !on; areaIn.setAttribute('aria-invalid', on ? 'true' : 'false');
+    $('#cDl').disabled = on; if (maxCalc) maxCalc.textContent = on ? 'Задать вопрос в MAX' : 'Обсудить расчёт в MAX';
+    if (!on) return;
+    $('#cHint').hidden = true; delete st.mem[st.t.cls]; st.own[st.t.cls] = false; st.area = 50; calc();
+  }
   function setArea(v, from){
     v = parseArea(v);
     if (!(v >= 1 && v <= 2000)){ badArea(true); return; }
-    badArea(false); st.area = v; st.mem[st.t.cls] = v;
+    st.area = v; badArea(false); st.mem[st.t.cls] = v;
     if (from) st.own[st.t.cls] = true;
     if (from !== 'in') areaIn.value = String(v).replace('.', ',');
     if (from !== 'rng') rng.value = Math.min(v, +rng.max);
@@ -292,11 +302,12 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   }
   function setType(id){
     var t = typeOf(id); if (!t || t.hid) return;
-    var was = st.t.cls, own = st.own[t.cls]; st.mem[was] = st.area; st.t = t; sel.value = id;
+    var was = st.t.cls, own = st.own[t.cls], bad = st.bad; if (!bad) st.mem[was] = st.area; st.t = t; sel.value = id;
     var flat = t.cls === 'flat'; $$('[data-flat]').forEach(function(x){ x.hidden = !flat; });
     if (t.house && !st.house) st.house = t.house;
     hs.value = st.house; ls.value = st.layout;
     rng.max = t.cls === 'room' ? 30 : (t.ind ? 500 : 200); rng.min = t.cls === 'room' ? 1 : 15; rng.step = t.cls === 'room' ? 0.1 : 1;
+    if (bad && t.cls === was){ setArea(areaIn.value); return; }   /* вид сменили, а площадь всё ещё с ошибкой */
     setArea(own ? st.mem[t.cls] : t.area || (t.cls === was ? st.area : st.mem.flat || 50));
   }
   function setLayout(k){ st.layout = LAYOUTS[k] ? k : ''; ls.value = st.layout; if (st.layout && st.own.flat !== true) setArea(LAYOUTS[st.layout][1]); }
@@ -317,8 +328,9 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
      a=<площадь> меняет только площадь. Выбор хранится в sessionStorage этой вкладки (вид, площадь, жильё, планировка — без личных данных). */
   var KEEP = 'dm_calc';
   function load(){ try { var s = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); return s && typeOf(s.t) && !typeOf(s.t).hid ? s : null; } catch(e){ return null; } }
-  function save(){ st.mem[st.t.cls] = st.area; try { sessionStorage.setItem(KEEP, JSON.stringify({ t:st.t.id, mem:st.mem, own:st.own, h:st.house, l:st.layout, hash:location.hash })); } catch(e){} }
+  function save(){ if (!st.bad) st.mem[st.t.cls] = st.area; try { sessionStorage.setItem(KEEP, JSON.stringify({ t:st.t.id, mem:st.mem, own:st.own, h:st.house, l:st.layout, hash:location.hash })); } catch(e){} }
   function restore(s){
+    st.bad = false; st.area = 50;
     st.own = {}; st.house = HOUSES[s.h] ? s.h : ''; st.layout = ''; setType(s.t); st.house = HOUSES[s.h] ? s.h : ''; hs.value = st.house;
     st.layout = LAYOUTS[s.l] ? s.l : ''; ls.value = st.layout; st.own = s.own || {}; st.mem = s.mem || {};
     var a = parseArea(st.mem[st.t.cls]); if (a >= 1 && a <= 2000) setArea(a);
@@ -328,6 +340,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     var q = {}; h.slice(1).split('&').forEach(function(p){ var i = p.indexOf('='); if (i > 0) q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
     var s = load(), a = parseArea(q.a), okA = a >= 1 && a <= 2000, my = q.calc === 'my', id = my ? q.t || 'flat' : q.calc, t = typeOf(id);
     if (!t || t.hid) return false;
+    st.bad = false;
     if (my && s && typeOf(s.t).cls === t.cls){ restore(s); if (okA){ st.own[t.cls] = true; setArea(a); } save(); return true; }
     /* другой раздел (квартира или помещение) или новый вид ремонта: площадь, которую клиент ввёл сам, не теряем */
     st.own = s && s.own || {}; st.mem = s && s.mem || {}; st.house = q.h && HOUSES[q.h] ? q.h : ''; st.layout = '';
@@ -346,7 +359,8 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
 
   /* «Скачать расчёт» — файл, который открывается в любом браузере и печатается */
   $('#cDl').addEventListener('click', function(){
-    var r = calc(), d = new Date().toLocaleDateString('ru-RU');
+    var r = calc(); if (!r) return;
+    var d = new Date().toLocaleDateString('ru-RU');
     var rows = [['Что ремонтируем', r.type], ['Площадь', m2(r.area)]];
     if (st.t.cls === 'flat'){ if (st.house) rows.push(['Жильё', HOUSES[st.house]]); if (st.layout) rows.push(['Планировка', LAYOUTS[st.layout][0]]); }
     if (r.ind) rows.push(['Стоимость', 'смета составляется индивидуально после замера']);
