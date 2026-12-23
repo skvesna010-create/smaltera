@@ -266,7 +266,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   function calcText(r){ return r.type + ', ' + m2(r.area) + ': ' + (r.ind ? 'смета индивидуально' : calcSum(r)); }
   /* уходит в CRM и письмо вместе с заявкой */
   function calcSummary(){
-    var r = calc(), o = { 'Что ремонтируем':r.type, 'Площадь':m2(r.area) + (st.own[st.t.cls] ? '' : ' (пример, клиент не менял)') };
+    var r = calc(), o = { 'Что ремонтируем':r.type, 'Площадь':m2(r.area) + (st.own[st.t.cls] === true ? '' : ' (из примера на сайте)') };
     if (st.t.cls === 'flat'){ if (st.house) o['Жильё'] = HOUSES[st.house]; if (st.layout) o['Планировка'] = LAYOUTS[st.layout][0]; }
     o['Расчёт на сайте'] = calcSum(r); return o;
   }
@@ -299,31 +299,50 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     rng.max = t.cls === 'room' ? 30 : (t.ind ? 500 : 200); rng.min = t.cls === 'room' ? 1 : 15; rng.step = t.cls === 'room' ? 0.1 : 1;
     setArea(own ? st.mem[t.cls] : t.area || (t.cls === was ? st.area : st.mem.flat || 50));
   }
-  function setLayout(k){ st.layout = LAYOUTS[k] ? k : ''; ls.value = st.layout; if (st.layout && !st.own.flat) setArea(LAYOUTS[st.layout][1]); }
-  sel.addEventListener('change', function(){ setType(sel.value); goal('calc'); });
-  hs.addEventListener('change', function(){ st.house = hs.value; goal('calc'); });
-  ls.addEventListener('change', function(){ setLayout(ls.value); goal('calc'); });
-  areaIn.addEventListener('input', function(){ setArea(areaIn.value, 'in'); });
+  function setLayout(k){ st.layout = LAYOUTS[k] ? k : ''; ls.value = st.layout; if (st.layout && st.own.flat !== true) setArea(LAYOUTS[st.layout][1]); }
+  sel.addEventListener('change', function(){ setType(sel.value); goal('calc'); save(); });
+  hs.addEventListener('change', function(){ st.house = hs.value; goal('calc'); save(); });
+  ls.addEventListener('change', function(){ setLayout(ls.value); goal('calc'); save(); });
+  areaIn.addEventListener('input', function(){ setArea(areaIn.value, 'in'); save(); });
   areaIn.addEventListener('change', function(){ goal('calc'); });
-  rng.addEventListener('input', function(){ setArea(rng.value, 'rng'); });
+  rng.addEventListener('input', function(){ setArea(rng.value, 'rng'); save(); });
   rng.addEventListener('change', function(){ goal('calc'); });
-  resBox.addEventListener('click', function(e){ var b = e.target.closest('[data-pick]'); if (b){ setType(b.getAttribute('data-pick')); goal('calc'); } });
+  resBox.addEventListener('click', function(e){ var b = e.target.closest('[data-pick]'); if (b){ setType(b.getAttribute('data-pick')); goal('calc'); save(); } });
 
   /* ---------- Предвыбор по ссылке ----------
      #calc=<вид>&a=<площадь>&l=<планировка>&h=<жильё>, например /#calc=turnkey&l=2k&a=56
      Якорь не уходит на сервер: дублей страниц нет, UTM и yclid не затрагиваются. Цели Метрики отсюда не вызываются.
-     Старые ссылки /#quiz и /#calc работают как раньше. */
+     Старые ссылки /#quiz и /#calc работают как раньше.
+     #calc=my — вернуться к своему расчёту: берём сохранённый выбор клиента. t=<вид> — что открыть, если выбора ещё нет;
+     a=<площадь> меняет только площадь. Выбор хранится в sessionStorage этой вкладки (вид, площадь, жильё, планировка — без личных данных). */
+  var KEEP = 'dm_calc';
+  function load(){ try { var s = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); return s && typeOf(s.t) && !typeOf(s.t).hid ? s : null; } catch(e){ return null; } }
+  function save(){ st.mem[st.t.cls] = st.area; try { sessionStorage.setItem(KEEP, JSON.stringify({ t:st.t.id, mem:st.mem, own:st.own, h:st.house, l:st.layout, hash:location.hash })); } catch(e){} }
+  function restore(s){
+    st.own = {}; st.house = HOUSES[s.h] ? s.h : ''; st.layout = ''; setType(s.t); st.house = HOUSES[s.h] ? s.h : ''; hs.value = st.house;
+    st.layout = LAYOUTS[s.l] ? s.l : ''; ls.value = st.layout; st.own = s.own || {}; st.mem = s.mem || {};
+    var a = parseArea(st.mem[st.t.cls]); if (a >= 1 && a <= 2000) setArea(a);
+  }
   function fromHash(){
     var h = location.hash; if (h.indexOf('#calc=') !== 0) return false;
     var q = {}; h.slice(1).split('&').forEach(function(p){ var i = p.indexOf('='); if (i > 0) q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
-    var t = typeOf(q.calc); if (!t || t.hid) return false;
-    st.own = {}; st.mem = {}; st.house = q.h && HOUSES[q.h] ? q.h : ''; st.layout = '';
-    setType(q.calc); setLayout(q.l || '');
-    var a = parseArea(q.a); if (a >= 1 && a <= 2000) setArea(a);
-    return true;
+    var s = load(), a = parseArea(q.a), okA = a >= 1 && a <= 2000, my = q.calc === 'my', id = my ? q.t || 'flat' : q.calc, t = typeOf(id);
+    if (!t || t.hid) return false;
+    if (my && s && typeOf(s.t).cls === t.cls){ restore(s); if (okA){ st.own[t.cls] = true; setArea(a); } save(); return true; }
+    /* другой раздел (квартира или помещение) или новый вид ремонта: площадь, которую клиент ввёл сам, не теряем */
+    st.own = s && s.own || {}; st.mem = s && s.mem || {}; st.house = q.h && HOUSES[q.h] ? q.h : ''; st.layout = '';
+    if (!q.h && !t.house && s && t.cls === 'flat') st.house = HOUSES[s.h] ? s.h : '';
+    var keep = !okA && st.own[t.cls] && !(q.l && s.l !== q.l) ? parseArea(st.mem[t.cls]) : NaN;
+    if (q.l && s && s.l !== q.l) st.own[t.cls] = false;
+    setType(id); setLayout(q.l || (t.cls === 'flat' && s && s.l) || '');
+    if (!okA && !(keep >= 1)) st.own[t.cls] = false;
+    if (okA){ st.own[t.cls] = 'link'; setArea(a); } else if (keep >= 1) setArea(keep);
+    save(); return true;
   }
   function toCalc(now){ var c = $('#quiz'); if (c) c.scrollIntoView({ block:'start', behavior:now ? 'instant' : 'auto' }); }
   window.addEventListener('hashchange', function(){ if (fromHash()) toCalc(); });
+  /* повторное нажатие на ту же ссылку: адрес не меняется и hashchange не срабатывает, поэтому открываем расчёт сами */
+  document.addEventListener('click', function(e){ var l = e.target.closest && e.target.closest('a[href*="#calc="]'); if (l && !e.defaultPrevented && l.href === location.href && fromHash()) toCalc(); });
 
   /* «Скачать расчёт» — файл, который открывается в любом браузере и печатается */
   $('#cDl').addEventListener('click', function(){
@@ -352,15 +371,21 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     goal('calc_download');
   });
   setType('turnkey');
-  if (fromHash()){ toCalc(true); window.addEventListener('load', function(){ toCalc(true); }); }
+  var saved = load(), nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+  /* «Назад» и обновление страницы: показываем то, что клиент выбрал, а не исходный расчёт из ссылки */
+  if (saved && (location.hash.indexOf('#calc=') !== 0 || ((nav === 'back_forward' || nav === 'reload') && saved.hash === location.hash))) restore(saved);
+  else if (fromHash()){ toCalc(true); window.addEventListener('load', function(){ toCalc(true); }); }
 
   /* ---------- Объекты (из админки) ---------- */
   function psrc(p){ var u = typeof p === 'string' ? p : (p && (p.src || p.url)) || ''; return /^\d+$/.test(u) ? '/img/' + u + '.jpg' : u; }
   var PD = (SM.projects || []).filter(function(p){ return p.service === 'dizajn-proekt' && p.photos && p.photos.length; });
   var P = (SM.projects || []).filter(function(p){ return !p.demo && p.service !== 'dizajn-proekt' && p.photos && p.photos.length; });
-  P.sort(function(a, b){ return (a.demo ? 1 : 0) - (b.demo ? 1 : 0); });
+  /* сначала целые квартиры, потом отдельные помещения; объект из большой карточки в сетке не повторяем */
+  function whole(p){ return p.service !== 'remont-vannoj' && +p.area >= 20 ? 0 : 1; }
+  P.sort(function(a, b){ return whole(a) - whole(b); });
+  var big = $('#objects [data-fobj]'); if (big) P = P.filter(function(p){ return p.id !== big.getAttribute('data-fobj'); });
   var grid = $('#objGrid');
-  if (!P.length) $('#objects').hidden = true;
+  if (!P.length){ if (big) grid.hidden = true; else $('#objects').hidden = true; }
   else {
     grid.innerHTML = P.slice(0, 6).map(function(p){
       var ph = p.photos[0], meta = [p.type, p.district].filter(Boolean).join(' · '), sub = [p.area ? String(p.area).replace('.', ',') + ' м²' : '', p.days ? p.days + ' дней' : ''].filter(Boolean).join(' · ');

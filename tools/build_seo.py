@@ -154,7 +154,7 @@ for S in (SANUZEL, TUALET, *SERV):
             f'<section class="sv-hero">\n  <div>\n    <h1>{e(S["h1"])}</h1>\n    <p class="lead">{e(S["lead"])}</p>\n    <div class="chips">{chips}</div>\n'
             '    <div class="row"><a class="btn" href="../#quiz">Рассчитать стоимость</a><button type="button" class="btn ghost" data-lead="Бесплатный замер">Вызвать замерщика</button></div>\n  </div>\n'
             f'  {img}\n</section>\n'
-            + price + ('\n<div data-sm="portfolio" data-service="remont-vannoj"></div>\n' if S in (SANUZEL, TUALET) else '\n<div data-sm="portfolio"></div>\n') + cta('../') + '\n'
+            + price + ('\n<div data-sm="portfolio" data-service="remont-vannoj"' + (' data-first="remont-sanuzla-pod-klyuch"' if S is SANUZEL else '') + '></div>\n' if S in (SANUZEL, TUALET) else '\n<div data-sm="portfolio"></div>\n') + cta('../') + '\n'
             f'<section class="blk"><h2>Что входит в работы</h2><p class="sub">Перечень уточняем на замере. В смете будет каждая позиция с ценой.</p><div class="incl">{incl}</div></section>\n'
             + why_html('Что продумываем заранее', S['tips']) + '\n' + GUAR.format(p='../') + '\n'
             + faq_html('Частые вопросы', S['faq']))

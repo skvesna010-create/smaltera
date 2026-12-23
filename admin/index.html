@@ -1044,10 +1044,11 @@ function objStaticHtml(p){
   var o = '<p>' + escA([p.type, p.district, p.area && String(p.area).replace('.', ',') + ' м²', p.days && 'срок ' + p.days + ' дн.', p.price && 'стоимость работ ' + p.price].filter(Boolean).join(', ')) + '</p>';
   if (p.task) o += sec('Задача', '<p>' + escA(p.task) + '</p>');
   if ((p.done || []).length) o += sec('Что мы сделали', li(p.done));
-  if ((p.smeta || []).length) o += sec('Смета по объекту', tb(['Работы', 'Сумма'], p.smeta, function(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽'; }));
+  if ((p.smeta || []).length){ var tot = p.smeta.reduce(function(a, r){ return a + (+r[1] || 0); }, 0);
+    o += sec('Смета по объекту', '<p class="sub">Стоимость работ. Материалы оплачивались отдельно.</p>' + tb(['Работы', 'Сумма'], p.smeta.concat([['Итого за работы', tot]]), function(v){ return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽'; })).replace('<section class="blk">', '<section class="blk" id="smeta">'); }
   if ((p.stages || []).length) o += sec('Как шёл ремонт', tb(['Этап', 'Срок'], p.stages, String));
   if ((p.materials || []).length) o += sec('Материалы', li(p.materials));
-  if (SV[p.service]) o += '<p><a href="../../uslugi/' + p.service + '.html">' + SV[p.service] + ': состав работ и цены</a></p>';
+  if (SV[p.service]) o += '<p><a href="../../uslugi/' + p.service + '.html">' + SV[p.service] + ': состав работ и цены</a> · <a href="../../#calc=my&amp;t=' + (p.service === 'remont-vannoj' ? 'bath' : 'flat') + '">Рассчитать свой вариант</a></p>';
   return o;
 }
 function objPageHtml(tpl, p){

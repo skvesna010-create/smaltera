@@ -259,7 +259,10 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   function renderPortfolio(box){
     var only = box.dataset.only, all = (SM.projects || []).filter(function(p){ return only === 'design' ? isDesign(p) : !isDesign(p); }), list = all;
     if (box.dataset.exclude) list = list.filter(function(p){ return p.id !== box.dataset.exclude; });
-    if (box.dataset.service){ var s = box.dataset.service; list = list.filter(function(p){ return p.service === s; }).concat(list.filter(function(p){ return p.service !== s; })); }
+    /* порядок: названный объект, затем объекты этой услуги, затем целые квартиры, затем отдельные помещения */
+    var sv = box.dataset.service || '', fst = box.dataset.first || '';
+    function rank(p){ return p.id === fst ? 0 : sv && p.service === sv ? 1 : p.service !== 'remont-vannoj' && +p.area >= 20 ? 2 : 3; }
+    list = list.map(function(p, i){ return [rank(p), i, p]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }).map(function(x){ return x[2]; });
     if (!list.length){ box.hidden = true; var hs = box.closest('[data-hide-empty]'); if (hs) hs.hidden = true; return; }
     var wrap = el('div', 'pf');
     var inn = el('div', 'pf-in'), head = el('div', 'pf-head'), hl = el('div');
@@ -324,6 +327,9 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     var h1 = document.querySelector('.pg-hero h1'), lead = document.querySelector('.pg-hero .lead');
     if (!p){ h1.textContent = 'Объект не найден'; lead.innerHTML = 'Возможно, ссылка устарела. <a href="' + ROOT + 'obekty.html">Посмотреть все объекты</a>'; return; }
     document.body.classList.add('has-ob2');
+    /* расчёт открывается с выбором клиента; площадь объекта подставляет только кнопка «Взять площадь» */
+    var MY = ROOT + '#calc=my&t=' + (p.service === 'remont-vannoj' ? 'bath' : 'flat');
+    document.querySelectorAll('a[href$="#quiz"]').forEach(function(a){ a.href = MY; });
     var price = num(p.price), perM = p.area ? price / p.area : 0;
     (function(){ var t = String(p.title || '').trim(), ar = p.area ? String(p.area).replace('.', ',') + ' м²' : '', tt = t + ' — ' + [p.type, ar, p.price].filter(Boolean).join(', ') + ' | Домилия';
       if (tt.length > 70) tt = t + (ar ? ', ' + ar : '') + ' | Домилия';
@@ -384,7 +390,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
 
     /* смета */
     if (p.smeta && p.smeta.length){
-      var s2 = sec(box, 'Смета по объекту', 'Из чего сложилась стоимость работ. Материалы оплачивались отдельно.');
+      var s2 = sec(box, 'Смета по объекту', 'Из чего сложилась стоимость работ. Материалы оплачивались отдельно.'); s2.id = 'smeta'; s2.style.scrollMarginTop = '90px';
       var tw = el('div', 'tw'), t = el('table', 'ptbl ob2-smeta'), tot = 0, mx = 0;
       p.smeta.forEach(function(r){ tot += r[1]; mx = Math.max(mx, r[1]); });
       var hr = el('tr'); hr.appendChild(el('th', null, 'Работы')); hr.appendChild(el('th', null, 'Сумма')); t.appendChild(hr);
@@ -392,6 +398,8 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
       var tt = el('tr', 'tot'); tt.appendChild(el('td', null, 'Итого за работы')); tt.appendChild(el('td', null, rub(tot))); t.appendChild(tt);
       tw.appendChild(t); s2.appendChild(tw);
       var f = el('p', 'fine'); f.innerHTML = 'Хотите такую же подробную смету на свою квартиру? <a href="#" data-lead="Смета на мою квартиру">Закажите бесплатный замер</a>'; s2.appendChild(f);
+      var SV = { 'remont-pod-klyuch':'Ремонт под ключ', 'kapitalnyj-remont':'Капитальный ремонт', 'remont-v-novostrojke':'Ремонт в новостройке', 'dizajnerskij-remont':'Дизайнерский ремонт', 'kosmeticheskij-remont':'Косметический ремонт', 'remont-vannoj':'Ремонт ванной под ключ' }[p.service];
+      if (SV){ var bk = el('p', 'fine'), ba = el('a', null, SV + ': состав работ и цены'), bc = el('a', null, 'Рассчитать свой вариант'); ba.href = ROOT + 'uslugi/' + p.service + '.html'; bc.href = MY; bk.appendChild(ba); bk.appendChild(document.createTextNode(' · ')); bk.appendChild(bc); s2.appendChild(bk); }
     }
 
     /* этапы */
@@ -416,12 +424,11 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
       var lab = el('label'), lv = el('span'); lab.appendChild(el('span', null, 'Площадь вашей квартиры')); lab.appendChild(lv); l.appendChild(lab);
       var r = el('input'); r.type = 'range'; r.min = p.service === 'remont-vannoj' ? 2 : 20; r.max = p.service === 'remont-vannoj' ? 15 : 150; r.step = p.service === 'remont-vannoj' ? 0.01 : 1; r.value = p.area; r.setAttribute('aria-label', 'Площадь, м²'); l.appendChild(r);
       var lim = el('div', 'lim'); lim.appendChild(el('span', null, r.min + ' м²')); lim.appendChild(el('span', null, r.max + ' м²')); l.appendChild(lim);
-      l.appendChild(el('p', 'fine', 'Расчёт по цене этого объекта. Точную сумму закрепим в договоре после бесплатного замера.'));
+      l.appendChild(el('p', 'fine', 'Считаем по фактической цене этого объекта: ≈ ' + rub(perM) + ' за м². Это не ставка из прайса: базовый расчёт «от» для вашей площади — в калькуляторе. Точную сумму закрепим в договоре после бесплатного замера.'));
       var res = el('div', 'ob2-res'); res.appendChild(el('small', null, p.type + ', работы')); var rv = el('b'); res.appendChild(rv);
-      var rb = el('a', 'btn', 'Получить точную смету'); res.appendChild(rb);
-      var CS = { 'remont-vannoj':'bath', 'remont-v-novostrojke':'newb', 'remont-pod-klyuch':'turnkey', 'kapitalnyj-remont':'capital', 'dizajnerskij-remont':'design', 'kosmeticheskij-remont':'cosm' }[p.service] || 'flat';
-      document.querySelectorAll('a[href$="#quiz"]').forEach(function(a){ a.href = ROOT + '#calc=' + CS + '&a=' + p.area; });   /* шапка и кнопки: расчёт под этот объект */
-      function rc(){ lv.textContent = r.value.replace('.', ',') + ' м²'; rv.textContent = '≈ ' + rub(Math.round(perM * r.value / 1000) * 1000); rb.href = ROOT + '#calc=' + CS + '&a=' + r.value; }
+      var rb = el('a', 'btn', ''); res.appendChild(rb);
+      var my = el('a', 'btn ghost', p.service === 'remont-vannoj' ? 'Рассчитать мою ванную' : 'Рассчитать мою квартиру'); my.href = MY; res.appendChild(my);
+      function rc(){ lv.textContent = r.value.replace('.', ',') + ' м²'; rv.textContent = '≈ ' + rub(Math.round(perM * r.value / 1000) * 1000); rb.textContent = 'Взять площадь ' + r.value.replace('.', ',') + ' м²'; rb.href = MY + '&a=' + r.value; }
       r.addEventListener('input', rc); rc();
       cw.appendChild(l); cw.appendChild(res); s5.appendChild(cw);
     }
@@ -467,6 +474,8 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     else { var ctas = main.querySelectorAll('section.cta'), last = ctas[ctas.length - 1]; if (last) main.insertBefore(sec, last); else main.appendChild(sec); }
   })();
   document.querySelectorAll('[data-sm]').forEach(function(b){ var f = R[b.dataset.sm]; if (f){ b.textContent = ''; f(b); } });   /* внутри блоков в HTML лежат простые ссылки для поиска — их заменяют карточки */
+  /* смету рисует скрипт, поэтому к якорю #smeta докручиваем после отрисовки */
+  if (location.hash === '#smeta'){ var toS = function(){ var e = document.getElementById('smeta'); if (e) e.scrollIntoView({ block:'start', behavior:'instant' }); }; toS(); window.addEventListener('load', toS); }
   var n = document.querySelector('[data-sm-notice]');
   if (n) n.remove();
 })();
