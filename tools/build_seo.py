@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Собирает SEO-страницы: ремонт по районам, санузел, туалет, статьи блога.
 Запуск из корня сайта: python3 tools/build_seo.py
-Тексты — tools/seo_content.py. Шапка и подвал берутся из готовых страниц-образцов."""
+Тексты — tools/seo_content.py. Шапка и подвал берутся из готовых страниц-образцов.
+После этого скрипта запустите tools/seo_apply.py (метатеги, блоки, ссылки в калькулятор, микроразметка), затем tools/minify.py."""
 import json, os, re, html, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -45,7 +46,7 @@ def why_html(title, items):
     return f'<section class="blk"><h2>{e(title)}</h2><div class="why">' + ''.join(f'<div><b>{e(a)}</b><span>{b}</span></div>' for a, b in items) + '</div></section>'
 
 def cta(pre=''):
-    return (f'<section class="cta"><h3>Узнайте точную стоимость за минуту</h3><p>Ответьте на 5 вопросов в калькуляторе или вызовите замерщика бесплатно. '
+    return (f'<section class="cta"><h3>Узнайте точную стоимость за минуту</h3><p>Выберите вид ремонта и площадь в калькуляторе или вызовите замерщика бесплатно. '
             f'Замер и смета ни к чему не обязывают.</p><div class="row"><a class="btn" href="{pre}./#quiz">Рассчитать стоимость</a>'
             f'<a class="btn ghost" href="tel:+79920014388">+7 (992) 001-43-88</a></div></section>')
 
@@ -76,7 +77,7 @@ def others(cur):
 for d in DISTRICTS:
     url = f'{SITE}remont-kvartir-{d["slug"]}.html'
     h1 = f'Ремонт квартир {d["loc"]} Екатеринбурга'
-    title = f'Ремонт квартир {d["loc"]} Екатеринбурга — цены 2026 | Домилия'
+    title = f'Ремонт квартир {d["loc"]} Екатеринбурга — цены на работы | Домилия'
     desc = (f'Ремонт квартир {d["loc"]} Екатеринбурга ({", ".join(m for m in d["micro"] if "(" not in m)[:80]}): '
             f'цены за работы от {rub(P[min(d["focus"], key=lambda k: P[k])])}/м², бесплатный замер, цена в договоре, гарантия 3 года.')
     ld = [crumbs_ld([('Главная', SITE), ('Ремонт по районам', SITE + HUB), (d['name'], url)]), faq_ld(d['faq']),
@@ -110,7 +111,7 @@ body = (f'<div class="crumbs"><a href="./">Главная</a> / Ремонт п�
         'Выберите свой район, чтобы посмотреть цены и на что мы обращаем внимание.</p></div></section>\n'
         f'<section class="blk" style="border:0;padding-top:0"><div class="dgrid">{cards}</div></section>\n'
         '<div data-sm="portfolio"></div>\n' + cta() + '\n' + GUAR.format(p='') + '\n' + faq_html('Вопросы о выезде и ценах', hubfaq))
-save(HUB, main_(head(tpl, h1 + ' — цены 2026 | Домилия', desc, url, h1, ld), body))
+save(HUB, main_(head(tpl, h1 + ' — цены на работы | Домилия', desc, url, h1, ld), body))
 
 # ---------- евротрёшка ----------
 url = SITE + 'remont-evrotreshki.html'

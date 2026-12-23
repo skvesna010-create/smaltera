@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""SEO-правки поверх готовых страниц: метатеги, H1, блоки, ссылки в калькулятор, микроразметка, sitemap.
+Запуск из корня сайта: python3 tools/seo_apply.py   (повторный запуск ничего не портит)
+После tools/build_seo.py запускать обязательно: та собирает часть страниц заново. Затем — tools/minify.py.
+Метатеги и тексты — tools/seo_pages.py. Блоки на страницах стоят между <!--seo:имя--> и <!--/seo:имя-->."""
+import glob, html, json, os, re, subprocess, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED
+SITE = 'https://domilia.ru/'
+ea = lambda t: html.escape(t, quote=True)
+e = lambda t: html.escape(t, quote=False)
+rd = lambda p: open(p, encoding='utf-8').read()
+PAGES = [p for p in sorted(glob.glob('*.html') + glob.glob('uslugi/*.html') + glob.glob('blog/*.html')) if p != 'obekt.html']   # шаблон объектов трогаем только общими заменами
+warn = []
+
+def rep(p, s, old, new, done=None):
+    """Замена; пробел в образце совпадает и с неразрывным. done — признак, что замена уже сделана."""
+    if (done or new) in s: return s
+    rx = re.compile(re.sub(r'(?:\\ )', '(?:\\\\s|\u00a0|&nbsp;)', re.escape(old.replace('&nbsp;', ' ').replace('\n', ' '))))
+    if not rx.search(s): warn.append(f'{p}: не найдено «{old[:70]}»'); return s
+    return rx.sub(lambda m: new, s)
+
+def meta(s, title=None, desc=None, h1=None):
+    if title:
+        s = re.sub(r'<title>.*?</title>', lambda m: f'<title>{e(title)}</title>', s, count=1, flags=re.S)
+        s = re.sub(r'(<meta property="og:title" content=")[^"]*', lambda m: m[1] + ea(title.split(' | ')[0]), s, count=1)
+    if desc:
+        s = re.sub(r'(<meta name="description" content=")[^"]*', lambda m: m[1] + ea(desc), s, count=1)
+        s = re.sub(r'(<meta property="og:description" content=")[^"]*', lambda m: m[1] + ea(desc), s, count=1)
+    if h1: s = re.sub(r'(<h1[^>]*>).*?</h1>', lambda m: m[1] + e(h1) + '</h1>', s, count=1, flags=re.S)
+    return s
+
+def block(p, s, name, where, anchor, body):
+    s = re.sub(rf'<!--seo:{name}-->.*?<!--/seo:{name}-->\n?', '', s, flags=re.S)
+    if anchor not in s: warn.append(f'{p}: нет места для блока {name}'); return s
+    # цена не должна рваться по строкам: неразрывные пробелы и запрет переноса после «/»
+    body = re.sub(r'(?<=\d) (?=\d{3}(?!\d))', '\u00a0', body).replace(' ₽', '\u00a0₽').replace('₽/м²', '₽/\u2060м²').replace(' м²', '\u00a0м²')
+    b = f'<!--seo:{name}-->{body}<!--/seo:{name}-->\n'
+    i = s.index(anchor)
+    return s[:i] + b + s[i:] if where == 'before' else s[:i + len(anchor)] + '\n' + b + s[i + len(anchor):]
+
+# ---------- суммы в таблицах ведут в калькулятор с тем же тарифом и площадью ----------
+CID = {'kosmeticheskij-remont': 'cosm', 'remont-v-novostrojke': 'newb', 'remont-pod-klyuch': 'turnkey', 'kapitalnyj-remont': 'capital', 'dizajnerskij-remont': 'design'}
+LAY = {'студия': 'st', '1-ком': '1k', '2-ком': '2k', '3-ком': '3k', 'евротр': 'e3'}
+def lnk(p, cid, lay, area, txt):
+    pre = '../' if '/' in p else './'
+    q = f'calc={cid}' + (f'&amp;l={lay}' if lay else '') + f'&amp;a={area}'
+    return f'<td><a href="{pre}#{q}">{txt}</a></td>'
+NUM = re.compile(r'\d+(?:,\d+)?(?=\s*м²)')
+def cells(p, s):
+    def table(m):
+        t = m[0]
+        if '#calc=' in t: return t
+        rows = re.findall(r'<tr[^>]*>.*?</tr>', t, re.S)
+        td = lambda r: re.findall(r'<t[dh][^>]*>.*?</t[dh]>', r, re.S)
+        tx = lambda c: html.unescape(re.sub(r'<[^>]+>', '', c)).strip()
+        hd = [tx(c) for c in td(rows[0])]
+        lay0 = LAYOUT_PAGES.get(p)
+        NAME = {'новостройка': 'newb', 'новостройка с нуля': 'newb', 'под ключ': 'turnkey', 'капитальный': 'capital', 'дизайнерский': 'design', 'косметический': 'cosm'}
+        out = t
+        for r in rows[1:]:
+            c = td(r); new = list(c); first = tx(c[0]).lower()
+            if lay0 and NUM.search(hd[1] if len(hd) > 1 else ''):        # строки — вид ремонта, столбцы — площадь
+                k = NAME.get(first)
+                if not k: continue
+                for i in range(1, len(c)):
+                    a = NUM.search(hd[i]) if i < len(hd) else None
+                    if a and '₽' in tx(c[i]): new[i] = lnk(p, k, lay0, a[0], re.sub(r'^<td[^>]*>|</td>$', '', c[i]))
+            else:                                                       # строки — квартира, столбцы — вид ремонта
+                a = NUM.search(first) or (NUM.search(tx(c[1])) if len(c) > 1 else None)
+                if not a or '–' in first: continue
+                lay = next((v for k, v in LAY.items() if first.startswith(k)), lay0 or '')
+                for i in range(1, len(c)):
+                    k = NAME.get(hd[i].lower()) if i < len(hd) else None
+                    if k and re.fullmatch(r'[\d\s\u00a0]+₽', tx(c[i])): new[i] = lnk(p, k, lay, a[0], re.sub(r'^<td[^>]*>|</td>$', '', c[i]))
+            if new != c:
+                r2 = r
+                for x, y in zip(c, new):
+                    if x != y: r2 = r2.replace(x, y, 1)
+                out = out.replace(r, r2, 1)
+        return out
+    return re.sub(r'<table class="ptbl[^"]*">.*?</table>', table, s, flags=re.S)
+
+# ---------- ссылки на объекты прямо в HTML ----------
+d = rd('assets/data.js'); SM = json.loads(d[d.index('{'):d.rindex('}') + 1])
+PROJ = [x for x in SM['projects'] if not x.get('demo') and x.get('service') != 'dizajn-proekt' and x.get('photos')]
+ar = lambda x: str(x['area']).replace('.', ',')
+def days(n): return f'{n} ' + ('день' if n % 10 == 1 and n % 100 != 11 else 'дня' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'дней')
+def objs(p, s):
+    pre = '../' if '/' in p else ''
+    def f(m):
+        if 'data-only="design"' in m[1]: return m[0]
+        a = ''.join(f'<a href="{pre}obekty/{x["id"]}/">{e(x["title"].strip())}, {ar(x)} м², {days(x["days"])}, работы {e(x["price"])}</a>' for x in PROJ)
+        return f'<div{m[1]}><p class="dchips">{a}</p></div>'
+    return re.sub(r'<div([^>]*data-sm="(?:portfolio|projects)"[^>]*)>(?:<p class="dchips">.*?</p>)?</div>', f, s, flags=re.S)
+def home_objs(s):
+    c = ''.join(f'<a class="ob" href="/obekty/{x["id"]}/"><span class="im"><img src="/{(x["photos"][0].get("sm") or x["photos"][0]["src"]).lstrip("/")}" alt="{ea(x["photos"][0].get("alt") or x["title"])}" loading="lazy"><i class="ob-n">{len(x["photos"])} фото</i></span>'
+                f'<small>{e(x["type"])} · {e(x["district"])}</small><h3>{e(x["title"].strip())}</h3><span class="row"><span>{ar(x)} м² · {days(x["days"])}</span><b>{e(x["price"])}</b></span></a>' for x in PROJ[:6])
+    return re.sub(r'<div class="obj-grid" id="objGrid">.*?</div>', lambda m: f'<div class="obj-grid" id="objGrid">{c}</div>', s, count=1, flags=re.S)
+
+# ---------- микроразметка ----------
+ORG = SITE + '#org'
+strip = lambda t: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', t))).strip()
+def walk(n, f):
+    if isinstance(n, dict): f(n); [walk(v, f) for v in n.values()]
+    elif isinstance(n, list): [walk(v, f) for v in n]
+def ld(p, s):
+    url = SITE + ('' if p == 'index.html' else p[:-10] if p.endswith('/index.html') else p)
+    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', s, re.S)
+    if m: G = json.loads(m[1]); G = G['@graph'] if '@graph' in G else [G]
+    else: G = []
+    h1 = strip(re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S)[1])
+    desc = html.unescape(re.search(r'name="description" content="([^"]*)', s)[1])
+    def org(n):
+        if n.get('@type') == 'HomeAndConstructionBusiness':
+            n['@id'] = ORG
+            if str(n.get('image', '')).startswith('/'): n['image'] = SITE + n['image'][1:]
+    walk(G, org)
+    if p == 'index.html':
+        o = next(x for x in G if x.get('@type') == 'HomeAndConstructionBusiness')
+        o['description'] = 'Ремонт квартир в Екатеринбурге: в новостройках и вторичном жилье, под ключ, капитальный, дизайнерский и косметический, ванные и санузлы. Цена в договоре, гарантия 3 года.'
+        o['logo'] = SITE + 'favicon-192.png'
+        o['sameAs'] = list(dict.fromkeys((o.get('sameAs') or []) + ['https://vk.com/domilia_ru', 'https://2gis.ru/ekaterinburg/firm/70000001118789671']))
+        if not any(x.get('@type') == 'WebSite' for x in G): G.append({'@type': 'WebSite', '@id': SITE + '#website', 'url': SITE, 'name': 'Домилия', 'inLanguage': 'ru-RU', 'publisher': {'@id': ORG}})
+    for n in G:
+        if n.get('@type') == 'Service':
+            n['name'] = h1; n['description'] = desc; n['url'] = url
+            if p in OFFERS: n['offers'] = {'@type': 'Offer', 'priceCurrency': 'RUB', 'priceSpecification': {'@type': 'UnitPriceSpecification', 'minPrice': OFFERS[p][0], 'priceCurrency': 'RUB', 'unitText': OFFERS[p][1]}}
+        if n.get('@type') == 'Article':
+            n['headline'] = h1; n['description'] = desc
+            if p in MODIFIED: n['dateModified'] = MODIFIED[p]
+    # хлебные крошки — ровно как на странице
+    c = re.search(r'<div class="crumbs">(.*?)</div>', s, re.S)
+    if c and p != 'index.html':
+        base = SITE + (p.rsplit('/', 1)[0] + '/' if '/' in p else '')
+        items = []
+        for h, t in re.findall(r'<a href="([^"]*)">(.*?)</a>', c[1]):
+            u = {'../': SITE, './': base}.get(h, SITE + h if '/' not in p else base + h); items.append((strip(t), u))
+        last = strip(re.sub(r'<a .*?</a>', '', c[1], flags=re.S)).strip('/ ').strip()
+        items.append((last or h1, url))
+        if len(items) >= 2 and items[-1][1] == items[-2][1]: items.pop()
+        G = [x for x in G if x.get('@type') != 'BreadcrumbList']
+        G.append({'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(items)]})
+    # FAQ — только видимые вопросы
+    fq = re.findall(r'<details[^>]*><summary>(.*?)</summary><p>(.*?)</p></details>', s[s.index('<main'):s.index('</main>')], re.S)
+    if fq:
+        G = [x for x in G if x.get('@type') != 'FAQPage']
+        G.append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': strip(q), 'acceptedAnswer': {'@type': 'Answer', 'text': strip(a)}} for q, a in fq]})
+    if p in ('uslugi/index.html', 'blog/index.html') and not any(x.get('@type') == 'ItemList' for x in G):
+        seen = []
+        for h in re.findall(r'<a class="card" href="([^"#]+\.html)"', s):
+            if h not in seen: seen.append(h)
+        G.append({'@type': 'ItemList', 'name': h1, 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'url': SITE + p.split('/')[0] + '/' + h.split('/')[-1]} for i, h in enumerate(seen)]})
+    if not G: return s
+    j = '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': G}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
+    return s[:m.start()] + j + s[m.end():] if m else s.replace('</head>', j + '\n</head>', 1)
+
+changed = []
+for p in PAGES:
+    s = o = rd(p)
+    if 'http-equiv="refresh"' in s: continue
+    for old, new in REPL.get('*', []): s = s.replace(old, new)
+    for r in REPL.get(p, []): s = rep(p, s, *r)
+    if p in META: s = meta(s, *META[p])
+    # длинные заголовки поисковик обрежет — убираем хвост про цены
+    m = re.search(r'<title>(.*?)</title>', s, re.S)
+    if m and len(html.unescape(m[1])) > 70 and ' — цены на работы | ' in m[1]: s = meta(s, html.unescape(m[1]).replace(' — цены на работы | ', ' | '))
+    for name, where, anchor, body in BLOCKS.get(p, []): s = block(p, s, name, where, anchor, body)
+    # index.html и лишние ./ во внутренних ссылках
+    s = re.sub(r'href="((?:\.\./)*)(?:\./)?index\.html(#[^"]*)?"', lambda m: f'href="{m[1] or "./"}{m[2] or ""}"', s)
+    s = s.replace('href=".././#', 'href="../#')
+    if p in PRESET:
+        q = ea(PRESET[p]); s = re.sub(r'href="((?:\.\.?/)*)#quiz"', lambda m: f'href="{m[1]}#{q}"', s)
+    s = cells(p, s); s = objs(p, s)
+    if p == 'index.html': s = home_objs(s)
+    if p not in ('404.html', 'spasibo.html', 'soglasie.html', 'privacy.html'): s = ld(p, s)
+    if s != o: open(p, 'w', encoding='utf-8').write(s); changed.append(p)
+s = o = rd('obekt.html')
+for old, new in REPL['*']: s = s.replace(old, new)
+if s != o: open('obekt.html', 'w', encoding='utf-8').write(s); changed.append('obekt.html — после этого запустите tools/build_objects.py')
+print('изменено страниц:', len(changed)); [print('  ', x) for x in changed]
+if warn: print('ВНИМАНИЕ:'); [print('  ', w) for w in warn]; sys.exit(1)
