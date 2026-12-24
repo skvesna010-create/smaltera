@@ -204,7 +204,12 @@ p{max-width:62ch}
 .calc2-r{grid-column:span 2;padding:clamp(24px,3.5vw,44px)}
 .c-in{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
 .c-in label{display:grid;gap:8px;font-size:14px;font-weight:700;color:var(--muted)}
-.c-in select,.c-in input[type=number]{width:100%;height:56px;padding:0 16px;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg);font-size:17px;font-weight:600;color:var(--ink)}
+.c-in select,.c-in input[type=text]{width:100%;height:56px;padding:0 16px;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg);font-size:17px;font-weight:600;color:var(--ink)}
+.c-in .c-wide{grid-column:1/-1}
+.c-in [hidden]{display:none}
+.c-err{color:#B3261E;font-weight:600}
+.c-cmp button{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--acc);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.c-cmp i{font-style:normal;font-size:13px;color:var(--muted);font-weight:400}
 .c-area{display:grid;gap:10px}
 .c-area input[type=range]{width:100%;accent-color:var(--acc)}
 .c-res{margin-top:22px;border:1px solid var(--line);border-radius:var(--rc);background:var(--bg)}
@@ -473,3 +478,9 @@ h1,h2,h3,h4,.ck,.ck *{font-family:var(--font)!important}
 .cmp-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .cmp-b .btn{flex:1 1 200px;justify-content:center;text-align:center}
 @media(max-width:860px){.cmp{grid-template-columns:1fr}}
+/* санузел к тарифу, где он считается отдельно */
+.c-san{display:grid;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg)}
+.c-san[hidden],.c-san [hidden]{display:none!important}
+.c-san .c-san-l{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.45;cursor:pointer}
+.c-san .c-san-l input{width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0;padding:0;accent-color:var(--acc)}
+.c-san-m{justify-self:start;padding:0;border:0;background:none;color:var(--acc);font:inherit;font-size:15px;font-weight:600;text-align:left;text-decoration:underline;cursor:pointer;min-height:32px}

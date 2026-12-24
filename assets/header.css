@@ -82,3 +82,20 @@ header.mn{background:rgba(242,243,244,.94)!important;backdrop-filter:saturate(1.
 .mn-svc span{justify-content:flex-start!important;padding-top:2px}
 .mn-svc img{height:76px!important}
 .ck,.ck *{font-family:Manrope,"Segoe UI",Roboto,Arial,sans-serif!important}
+/* большая карточка объекта: целая квартира со сметой */
+.fobj{display:grid;grid-template-columns:1.1fr 1fr;background:#fff;border:1px solid var(--line,#DDE0E3);border-radius:4px;overflow:hidden;margin-bottom:28px}
+.fobj-im{display:block;position:relative;min-height:320px;background:#E9EBED}
+.fobj-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fobj-t{padding:32px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.fobj-t small{color:#5C6166;font-size:14px;font-weight:600}
+.fobj-t h3{margin:0}.fobj-t h3 a{color:inherit;text-decoration:none}.fobj-t h3 a:hover{text-decoration:underline}
+.fobj-m{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.fobj-m span{background:#F2F3F4;border-radius:3px;padding:6px 11px;font-size:15px;font-weight:600}
+.fobj-p{margin:0;color:#5C6166;font-size:16px}
+.fobj-p b{display:block;color:#16181A;font-size:clamp(28px,3vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.fobj-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.fobj+.obj-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+@media (max-width:860px){.fobj{grid-template-columns:1fr}.fobj-im{min-height:0;aspect-ratio:4/3}.fobj-t{padding:22px 20px 24px}.fobj-b .btn{width:100%}}
+/* таблица с текстом (состав работ): на телефоне подпись над ячейкой, текст слева */
+@media (max-width:760px){html body .ptbl.txt.t-cards td[data-label]{display:block!important;text-align:left!important}html body .ptbl.txt.t-cards td[data-label]::before{display:block!important;text-align:left!important;max-width:none!important;margin:0 0 2px!important}}
+.mn-mob-svc{grid-template-columns:minmax(0,1fr)}.mn-mob-svc em{flex:none}

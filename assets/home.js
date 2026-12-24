@@ -120,12 +120,14 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
      1) в CRM «Домилия Про» (адрес в data.js → crm);
      2) на почту (data.js → leadEmail) через FormSubmit — как страховка, если CRM недоступна.
      Раньше письмо отправлялось только когда CRM не настроена, поэтому при сбое сервера заявка терялась. */
+  /* хвост #calc=… из адреса не передаём: там площадь из ссылки, а не та, что клиент видит сейчас */
+  function PAGE(){ return location.href.replace(/#calc=.*$/, ''); }
   function sendCRM(d){
     var url = SM.crm; if (!url) return Promise.resolve(false);
     var b = new URLSearchParams();
     if (d.name) b.append('name', d.name);
     b.append('phone', d.phone);
-    b.append('page', location.href);
+    b.append('page', PAGE());
     try { if (window.dmT && dmT.vid) b.append('dmvid', dmT.vid); } catch(e){}
     Object.keys(utm).forEach(function(k){ if (utm[k]) b.append(k, utm[k]); });
     var com = Object.keys(d.extra || {}).map(function(k){ return k + ': ' + d.extra[k]; });
@@ -137,7 +139,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   }
   function sendMail(d){
     var to = SM.leadEmail; if (!to) return Promise.resolve(false);
-    var body = { _subject:'Заявка с сайта Домилия: ' + d.src, _template:'table', _captcha:'false', 'Источник':d.src, 'Имя':d.name || '—', 'Телефон':d.phone, 'Страница':location.href };
+    var body = { _subject:'Заявка с сайта Домилия: ' + d.src, _template:'table', _captcha:'false', 'Источник':d.src, 'Имя':d.name || '—', 'Телефон':d.phone, 'Страница':PAGE() };
     Object.keys(d.extra || {}).forEach(function(k){ body[k] = d.extra[k]; });
     Object.keys(utm).forEach(function(k){ body[k] = utm[k]; });
     var req = fetch('https://formsubmit.co/ajax/' + encodeURIComponent(to), { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body:JSON.stringify(body), keepalive:true })
@@ -183,92 +185,237 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
 
   /* ---------- Калькулятор ----------
      Цены меняются в админке (data.js → calc). Ключи: cap (под ключ), capital, newb, design, cosm, bathM2,
-     минимальные заказы — min_<тип>, для ванной bathCap. Коттедж и коммерция считаются индивидуально. */
+     минимальные заказы — min_<тип> (у white box свой min_wbox, с косметическим не связан), для ванной bathCap.
+     san: in — санузел под ключ внутри ставки, opt — отдельно, прибавляется только по галочке клиента. Туалет, ванная с туалетом, кухня и комната — цены со страниц услуг. Коттедж и коммерция считаются индивидуально. */
   var C = SM.calc || {};
   function cv(k, d){ return C[k] != null && C[k] !== '' ? +C[k] : d; }
   var MAT = { econ:cv('matEcon', 6000), std:cv('matStd', 12000), prem:cv('matPrem', 25000) };
+  /* Каждый вид ремонта имеет постоянный id — по нему приходят ссылки со страниц (#calc=<id>).
+     cls: flat — квартира (есть жильё и планировка), room — отдельное помещение, ind — только индивидуальная смета.
+     cmp — тариф ещё не выбран: показываем сравнение видов ремонта, чтобы не навязывать «под ключ». */
+  var INC49 = 'Локальная подготовка стен, обои или окраска подготовленных стен, ламинат, натяжные потолки, плинтусы, двери';   /* косметический и white box: состав один, минимум разный */
   var TYPES = [
-    { id:'turnkey', name:'Квартира под ключ', rate:cv('cap', 13900), min:cv('min_turnkey', 300000), d:[38, 0.7], mat:'std', gift:false, inc:'Все черновые и чистовые работы, санузел, двери, свет, уборка' },
-    { id:'newb', name:'Новостройка без отделки / white box', rate:cv('newb', 9900), min:cv('min_newb', 270000), d:[30, 0.6], mat:'std', gift:false, inc:'Стяжка, штукатурка, электрика, сантехника, чистовая отделка' },
-    { id:'capital', name:'Капитальный ремонт квартиры (вторичка)', rate:cv('capital', 14900), min:cv('min_capital', 330000), d:[45, 0.8], mat:'std', gift:true, inc:'Демонтаж, новая проводка и трубы, выравнивание, чистовая отделка' },
-    { id:'design', name:'Дизайнерский ремонт', rate:cv('design', 19900), min:cv('min_design', 450000), d:[55, 1.0], mat:'prem', gift:true, inc:'Сложные потолки, скрытые двери, подсветка, авторский надзор' },
-    { id:'cosm', name:'Косметический ремонт', rate:cv('cosm', 4900), min:cv('min_cosm', 120000), d:[16, 0.4], mat:'econ', gift:false, inc:'Покраска или обои, напольные покрытия, потолки, двери' },
-    { id:'bath', name:'Ванная или санузел под ключ', rate:cv('bathM2', 39900), min:cv('bathCap', 149000), d:[14, 1.5], mat:'', gift:false, inc:'Демонтаж, гидроизоляция, разводка, плитка, инсталляция', small:true },
-    { id:'comm', name:'Коммерческое помещение', ind:true },
-    { id:'cottage', name:'Коттедж или дом', ind:true }
+    { id:'flat', cls:'flat', name:'Квартира: сравнить виды ремонта', cmp:['cosm', 'newb', 'turnkey', 'capital'] },
+    { id:'turnkey', cls:'flat', name:'Квартира под ключ', rate:cv('cap', 13900), min:cv('min_turnkey', 300000), d:[38, 0.7], mat:'std', gift:false, san:'in', inc:'Черновые и чистовые работы, санузел под ключ, подготовка стен под покраску, двери, уборка' },
+    { id:'newb', cls:'flat', house:'new', name:'Новостройка без отделки', rate:cv('newb', 9900), min:cv('min_newb', 270000), d:[30, 0.6], mat:'std', gift:false, san:'opt', inc:'Штукатурка, стяжка, электрика и сантехника по смете, обои, ламинат, натяжные потолки, двери, плинтусы, уборка', note:'Подготовка стен под покраску и укладка кварцвинила считаются отдельно.' },
+    { id:'wbox', cls:'flat', house:'wb', name:'White Box: чистовые работы', rate:cv('cosm', 4900), min:cv('min_wbox', 150000), wk:'от 5 недель', mat:'econ', gift:false, san:'opt', inc:INC49, note:'Чистовая отделка после застройщика. Штукатурка по маякам, стяжка, замена электрики и труб считаются отдельно.' },
+    { id:'vtor', cls:'flat', house:'old', name:'Вторичка: сравнить капитальный и косметический', cmp:['capital', 'cosm'] },
+    { id:'capital', cls:'flat', house:'old', name:'Капитальный ремонт квартиры (вторичка)', rate:cv('capital', 14900), min:cv('min_capital', 330000), d:[45, 0.8], mat:'std', gift:true, inc:'Демонтаж, новая проводка и трубы, выравнивание, чистовая отделка' },
+    { id:'design', cls:'flat', name:'Дизайнерский ремонт', rate:cv('design', 19900), min:cv('min_design', 450000), d:[55, 1.0], mat:'prem', gift:true, inc:'Сложные потолки, скрытые двери, подсветка, авторский надзор' },
+    { id:'cosm', cls:'flat', name:'Косметический ремонт', rate:cv('cosm', 4900), min:cv('min_cosm', 120000), d:[16, 0.4], mat:'econ', gift:false, san:'opt', inc:INC49, note:'Обновляем существующую отделку. Демонтаж старой отделки, штукатурка по маякам, стяжка, замена электрики и труб считаются отдельно.' },
+    { id:'bath', cls:'room', area:4, name:'Ванная или совмещённый санузел под ключ', rate:cv('bathM2', 39900), min:cv('bathCap', 149000), d:[14, 1.5], mat:'', gift:false, inc:'Демонтаж, гидроизоляция, разводка, плитка, инсталляция' },
+    { id:'toilet', cls:'room', area:1.5, name:'Отдельный туалет под ключ', fix:89000, upto:1.5, wk:'от 2 недель', mat:'', gift:false, inc:'Замена труб от стояка, инсталляция, плитка, короб с люком', note:'Цена для туалета 1–1,5 м². Для большей площади сумму назовём после замера.' },
+    { id:'tbath', cls:'room', area:4.5, name:'Ванная и отдельный туалет вместе', fix:229000, wk:'от 4 недель', mat:'', gift:false, inc:'Оба помещения: демонтаж, разводка, гидроизоляция, плитка, сантехника', note:'Это стартовая цена за оба помещения. Она зависит от площади и отделки, точную сумму назовём после замера.' },
+    { id:'kitchen', cls:'room', area:10, name:'Кухня под ключ', rate:cv('cap', 13900), min:120000, wk:'от 3 недель', mat:'std', gift:false, inc:'Электрика под технику, вода, выравнивание, фартук, пол, потолок', note:'Гарнитур и техника считаются отдельно.' },
+    { id:'room', cls:'room', area:15, name:'Одна комната: сравнить виды ремонта', cmp:['r_cosm', 'r_cap'] },
+    { id:'r_cosm', hid:true, cls:'room', name:'Комната, косметический ремонт', rate:cv('cosm', 4900), min:120000, wk:'от 2 недель', mat:'econ' },
+    { id:'r_cap', hid:true, cls:'room', name:'Комната, капитальный ремонт', rate:cv('capital', 14900), min:120000, wk:'от 4 недель', mat:'std' },
+    { id:'comm', cls:'ind', area:100, name:'Коммерческое помещение', ind:true },
+    { id:'cottage', cls:'ind', area:150, name:'Коттедж или дом', ind:true }
   ];
-  var sel = $('#cType'), areaIn = $('#cAreaIn'), rng = $('#cRange'), resBox = $('#cRes');
-  sel.innerHTML = TYPES.map(function(t){ return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join('');
-  var st = { t:TYPES[0], area:50 };
+  /* Капитальный ремонт вторички с демонтажем: утверждённые минимальные сроки, та же таблица на /uslugi/remont-vtorichki.html.
+     Для других площадей срока нет — пишем «уточним после замера», цену показываем. Студия и евротрёшка считаются по-прежнему. */
+  var CAPW = { '1k':[31, 38, 12, 'однокомнатной'], '2k':[44, 56, 14, 'двухкомнатной'], '3k':[58, 75, 16, 'трёхкомнатной'] }, LATER = 'уточним после замера';
+  function capTerm(a){
+    if (st.house === 'new' || st.house === 'wb') return { term:LATER };
+    var k = st.layout; if (k && !CAPW[k]) return null;
+    if (!k) k = Object.keys(CAPW).filter(function(x){ return a >= CAPW[x][0] && a <= CAPW[x][1]; })[0];
+    var c = CAPW[k]; if (!c || a < c[0] || a > c[1]) return { term:LATER };
+    return { term:'от ' + weeks(c[2]), who:st.layout ? '' : 'для типовой ' + c[3] + ', ' + c[0] + '–' + c[1] + '\u00a0м²' };
+  }
+  function termText(r){ return r.term === LATER ? 'срок уточним после замера' : r.term + (r.who ? ' ' + r.who : ''); }
+  var HOUSES = { '':'Не указано', 'new':'Новостройка без отделки', wb:'Новостройка с white box', old:'Вторичка' };
+  var LAYOUTS = { '':['Не указана', 0], st:['Студия', 28], '1k':['Однокомнатная', 38], '2k':['Двухкомнатная', 56], '3k':['Трёхкомнатная', 75], e3:['Евротрёшка', 60] };
+  function typeOf(id){ return TYPES.filter(function(t){ return t.id === id; })[0]; }
+  var sel = $('#cType'), areaIn = $('#cAreaIn'), rng = $('#cRange'), resBox = $('#cRes'), hs = $('#cHouse'), ls = $('#cLayout'), areaErr = $('#cAreaErr');
+  sel.innerHTML = TYPES.filter(function(t){ return !t.hid; }).map(function(t){ return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join('');
+  hs.innerHTML = Object.keys(HOUSES).map(function(k){ return '<option value="' + k + '">' + HOUSES[k] + '</option>'; }).join('');
+  ls.innerHTML = Object.keys(LAYOUTS).map(function(k){ return '<option value="' + k + '">' + LAYOUTS[k][0] + '</option>'; }).join('');
+  /* площадь помним отдельно для квартиры и для помещения, чтобы 56 м² квартиры не превратились в ванную */
+  var st = { t:typeOf('turnkey'), area:50, own:{}, mem:{}, house:'', layout:'', san:false, sanV:'', sanBad:false };   /* san — клиент сам добавил санузел, sanV — его площадь, как введена; пусто — клиент её не знает, считаем минимум.
+     sanBad — площадь была введена с ошибкой до перезагрузки или перехода: пустое поле тогда не означает «посчитать по минимуму» */
   function rub(n){ return Math.round(n).toLocaleString('ru-RU') + ' ₽'; }
   function rnd(n){ return Math.round(n / 1000) * 1000; }
+  function m2(a){ return String(a).replace('.', ',') + ' м²'; }
   function weeks(w){ var m = w % 100, l = w % 10; if (m > 10 && m < 20) return w + ' недель'; if (l === 1) return w + ' неделя'; if (l > 1 && l < 5) return w + ' недели'; return w + ' недель'; }
+  /* «3,96» и «3.96» → 3.96. Проверяем всю строку: «3,9,6», «56abc», «3,» и три знака после запятой — ошибка, а не «примерно 3,9» */
+  function parseArea(v){ v = String(v == null ? '' : v).trim(); return /^\d{1,4}([.,]\d{1,2})?$/.test(v) ? parseFloat(v.replace(',', '.')) : NaN; }
+  /* санузел под ключ к тарифу, где он не входит: площадь помещения × ставка или минимум; из площади квартиры не вычитаем */
+  function sanWrong(){ var v = String(st.sanV).trim(), a = parseArea(v); return st.san && (v ? !(a >= 1 && a <= 50) : st.sanBad); }
+  function sanCalc(){
+    if (st.t.san !== 'opt' || !st.san) return null; if (sanWrong()) return { bad:true };
+    var min = cv('bathCap', 149000), v = String(st.sanV).trim(), a = parseArea(v); if (!v) return { sum:min, a:0 };
+    return { sum:Math.round(Math.max(a * cv('bathM2', 39900), min)), a:a };
+  }
+  function sanName(s){ return s.a ? 'Санузел под ключ, ' + m2(s.a) : 'Санузел по минимальной цене'; }
+  function price(t, a){
+    var raw = t.fix || t.rate * a, sum = t.fix || Math.max(raw, t.min);
+    return { type:t.name, area:a, rate:t.rate || 0, sum:Math.round(sum), raw:Math.round(raw), minUsed:!t.fix && raw < t.min, min:t.min || 0, over:!!(t.upto && a > t.upto),
+      term:t.wk || '≈ ' + weeks(Math.max(2, Math.round((t.d[0] + t.d[1] * a) / 7))), mat:t.mat ? rnd(MAT[t.mat] * a) : 0, gift:t.gift, inc:t.inc, note:t.note || '', san:t.san || '' };
+  }
   function result(){
     var t = st.t, a = st.area;
     if (t.ind) return { ind:true, type:t.name, area:a };
-    var raw = t.rate * a, sum = Math.max(raw, t.min), minUsed = raw < t.min;
-    var w = Math.max(2, Math.round((t.d[0] + t.d[1] * a) / 7));
-    return { type:t.name, area:a, rate:t.rate, sum:rnd(sum), minUsed:minUsed, min:t.min, weeks:w, mat:t.mat ? rnd(MAT[t.mat] * a) : 0, gift:t.gift, inc:t.inc };
+    if (t.cmp) return { cmp:t.cmp.map(function(id){ var x = typeOf(id), r = price(x, a); r.id = id; r.pick = !x.hid; return r; }), type:t.name, area:a };
+    var r = price(t, a), s = sanCalc(), w = t.id === 'capital' && capTerm(a); if (w){ r.term = w.term; r.who = w.who || ''; }
+    r.base = r.sum; if (s){ if (s.bad) return null; r.bath = s; r.sum += s.sum; }
+    return r;
   }
+  var FINE = 'Материалы, доставка, разгрузка и подъём не входят в стоимость работ. Расчёт предварительный: точную смету составим после бесплатного замера и закрепим в договоре.';
   function calc(){
-    var r = result();
+    if (st.bad){ resBox.innerHTML = '<div class="c-ind"><b>Расчёта пока нет</b><span>Введите площадь цифрами, от 1 до 2000 м², и стоимость появится здесь.</span></div>'; return null; }
+    var r = result(), box = $('#cSan'), s = sanCalc(), sb = !!(s && s.bad);
+    box.hidden = st.t.san !== 'opt'; $('#cSanA').hidden = !st.san; $('#cSanErr').hidden = $('#cSanMin').hidden = !sb; $('#cSanIn').setAttribute('aria-invalid', sb ? 'true' : 'false'); actions(!r);
+    if (!r){ resBox.innerHTML = '<div class="c-ind"><b>Расчёта пока нет</b><span>Введите площадь санузла или выберите расчёт по минимальной цене.</span></div>'; return null; }
     if (r.ind){
       resBox.innerHTML = '<div class="c-ind"><b>Смету составим индивидуально</b><span>Для коммерческих помещений и домов цена зависит от проекта, инженерных систем и материалов. Инженер приедет на бесплатный замер и пришлёт смету за 1–2 дня.</span></div>';
+    } else if (r.cmp){
+      resBox.innerHTML = '<div class="c-ind"><b>Стоимость работ для ' + m2(r.area) + '</b><span>Выберите вид ремонта, чтобы увидеть срок, состав работ и ориентир по материалам.</span></div><div class="c-rows c-cmp">'
+        + r.cmp.map(function(x){ var n = esc(x.type) + (x.minUsed ? ' <i>минимальный заказ</i>' : '') + (x.san ? ' <i>' + (x.san === 'in' ? 'с санузлом' : 'без санузла') + '</i>' : ''); return '<div>' + (x.pick ? '<button type="button" data-pick="' + x.id + '">' + n + '</button>' : '<span>' + n + '</span>') + '<b>от ' + rub(x.sum) + '</b></div>'; }).join('')
+        + '</div><div class="c-note">' + FINE + '</div>';
     } else {
-      resBox.innerHTML = '<div class="c-top"><div><small>Стоимость работ, ' + esc(r.type.toLowerCase()) + ' · ' + r.area + ' м²</small><b>от ' + rub(r.sum) + '</b></div><div class="c-days"><small>Срок</small><b>≈ ' + weeks(r.weeks) + '</b></div></div>'
+      resBox.innerHTML = '<div class="c-top"><div><small>Стоимость работ, ' + esc(r.type.charAt(0).toLowerCase() + r.type.slice(1)) + ' · ' + m2(r.area) + (r.bath ? ', с санузлом' : r.san === 'opt' ? ', без санузла' : r.san === 'in' ? ', санузел включён' : '') + '</small><b>от ' + rub(r.sum) + '</b></div><div class="c-days"><small>Срок</small><b>' + r.term + '</b>' + (r.who ? '<small>' + r.who + '</small>' : '') + '</div></div>'
         + '<div class="c-rows">'
-        + '<div><span>Ставка за работы</span><b>от ' + rub(r.rate) + '/м²</b></div>'
+        + (r.bath ? '<div><span>Работы по тарифу</span><b>от ' + rub(r.base) + '</b></div><div><span>' + sanName(r.bath) + '</span><b>от ' + rub(r.bath.sum) + '</b></div>' : '')
+        + (r.rate ? '<div><span>Ставка за работы</span><b>от ' + rub(r.rate) + '/м²</b></div>' : '')
+        + (r.rate && r.min && !r.minUsed ? '<div><span>Минимальный заказ</span><b>' + rub(r.min) + '</b></div>' : '')
         + '<div><span>Что входит</span><b>' + esc(r.inc) + '</b></div>'
         + (r.mat ? '<div><span>Материалы, ориентировочно</span><b>от ' + rub(r.mat) + '</b></div>' : '<div><span>Материалы</span><b>по вашему выбору, считаем отдельно</b></div>')
         + (r.gift ? '<div><span>Дизайн-проект</span><b>в подарок</b></div>' : '')
         + '</div>'
-        + (r.minUsed ? '<div class="c-note warn">Учтён минимальный заказ ' + rub(r.min) + ' — при такой площади считаем по нему.</div>' : '')
-        + '<div class="c-note">Материалы не входят в стоимость работ. Расчёт предварительный: точную смету составим после бесплатного замера и закрепим в договоре.</div>';
+        + (r.minUsed ? '<div class="c-note warn">' + minText(r) + '</div>' : '')
+        + (r.note ? '<div class="c-note' + (r.over ? ' warn' : '') + '">' + esc(r.note) + '</div>' : '')
+        + '<div class="c-note">' + FINE + '</div>';
     }
     return r;
   }
-  function calcText(r){
-    if (r.ind) return r.type + ', ' + r.area + ' м² — смета индивидуально';
-    return r.type + ', ' + r.area + ' м²: от ' + rub(r.sum) + ' за работы, срок около ' + weeks(r.weeks) + (r.minUsed ? ' (учтён минимальный заказ)' : '');
+  function minText(r){ return 'По площади — ' + rub(r.raw) + '. Действует минимальный заказ ' + rub(r.min) + '.'; }
+  function calcSum(r){
+    if (r.ind) return 'индивидуально';
+    if (r.cmp) return r.cmp.map(function(x){ return x.type + (x.san === 'opt' ? ' без санузла' : x.san === 'in' ? ' с санузлом' : '') + ' от ' + rub(x.sum); }).join('; ');
+    return 'от ' + rub(r.sum) + (r.bath ? ' (работы по тарифу от ' + rub(r.base) + ' + ' + sanName(r.bath).toLowerCase() + ' от ' + rub(r.bath.sum) + ')' : r.san === 'opt' ? ' без санузла' : r.san === 'in' ? ', санузел включён' : '') + ', ' + termText(r) + (r.minUsed ? ' (учтён минимальный заказ)' : '');
   }
-  function calcSummary(){ var r = calc(); return { 'Что ремонтируем':r.type, 'Площадь':r.area + ' м²', 'Расчёт на сайте':r.ind ? 'индивидуально' : 'от ' + rub(r.sum) + ', ≈ ' + weeks(r.weeks) }; }
+  function calcText(r){ return r.type + ', ' + m2(r.area) + ': ' + (r.ind ? 'смета индивидуально' : calcSum(r)); }
+  /* уходит в CRM и письмо вместе с заявкой */
+  function calcSummary(){
+    var r = calc(), o = { 'Что ремонтируем':st.t.name, 'Площадь':r ? m2(r.area) + (st.own[st.t.cls] === true ? '' : ' (из примера на сайте)') : st.bad ? 'не указана' : m2(st.area) };
+    if (st.t.san) o['Санузел'] = st.t.san === 'in' ? 'входит в тариф' : !st.san ? 'не добавлен' : r && r.bath ? sanName(r.bath) + ', от ' + rub(r.bath.sum) : 'добавлен, площадь указана с ошибкой';
+    if (st.t.cls === 'flat'){ if (st.house) o['Жильё'] = HOUSES[st.house]; if (st.layout) o['Планировка'] = LAYOUTS[st.layout][0]; }
+    o['Расчёт на сайте'] = r ? calcSum(r) : st.bad ? 'нет, клиент не указал площадь' : 'нет, площадь санузла с ошибкой'; return o;
+  }
   /* «Обсудить расчёт в MAX»: MAX не умеет подставлять текст по ссылке, поэтому копируем расчёт и открываем чат */
   var maxCalc = $('[data-max-calc]');
   if (maxCalc && MAX){
     maxCalc.href = MAX; maxCalc.hidden = false;
     maxCalc.addEventListener('click', function(){
-      var t = 'Здравствуйте! Посчитал на сайте: ' + calcText(calc()) + '. Хочу записаться на замер.';
+      var r = calc(), t = r ? 'Здравствуйте! Посчитал на сайте: ' + calcText(r) + '. Хочу записаться на замер.' : 'Здравствуйте! Хочу обсудить ремонт: ' + st.t.name + '.';
+      $('#cHint').textContent = r ? 'Расчёт скопирован — вставьте его в чат' : 'Вопрос скопирован — вставьте его в чат';
       try { navigator.clipboard.writeText(t).then(function(){ var hn = $('#cHint'); hn.hidden = false; setTimeout(function(){ hn.hidden = true; }, 6000); }); } catch(e){}
       goal('messenger');
     });
   }
+  /* площадь введена с ошибкой: прежнюю сумму не показываем, не скачиваем, не копируем, не сохраняем и не отправляем */
+  function actions(off){ $('#cDl').disabled = off; if (maxCalc) maxCalc.textContent = off ? 'Задать вопрос в MAX' : 'Обсудить расчёт в MAX'; }
+  function setSan(on, v, wrong){ st.san = !!on; st.sanV = v == null ? '' : String(v); st.sanBad = !!on && !!wrong; $('#cSanOn').checked = st.san; if ($('#cSanIn').value !== st.sanV) $('#cSanIn').value = st.sanV; calc(); }
+  function badArea(on){
+    st.bad = on; areaErr.hidden = !on; areaIn.setAttribute('aria-invalid', on ? 'true' : 'false');
+    actions(on); if (!on) return;
+    $('#cHint').hidden = true; delete st.mem[st.t.cls]; st.own[st.t.cls] = false; st.area = 50; calc();
+  }
   function setArea(v, from){
-    v = Math.round(+v || 0); if (v < 1) return;
-    st.area = Math.min(v, 2000);
-    if (from !== 'in') areaIn.value = st.area;
-    if (from !== 'rng') rng.value = Math.min(st.area, +rng.max);
+    v = parseArea(v);
+    if (!(v >= 1 && v <= 2000)){ badArea(true); return; }
+    st.area = v; badArea(false); st.mem[st.t.cls] = v;
+    if (from) st.own[st.t.cls] = true;
+    if (from !== 'in') areaIn.value = String(v).replace('.', ',');
+    if (from !== 'rng') rng.value = Math.min(v, +rng.max);
     calc();
   }
-  sel.addEventListener('change', function(){
-    st.t = TYPES.filter(function(t){ return t.id === sel.value; })[0];
-    if (st.t.small && st.area > 30) setArea(6); else if (!st.t.small && st.area < 15) setArea(50);
-    rng.max = st.t.small ? 30 : (st.t.ind ? 500 : 200);
-    calc(); goal('calc');
-  });
-  areaIn.addEventListener('input', function(){ setArea(areaIn.value, 'in'); });
-  rng.addEventListener('input', function(){ setArea(rng.value, 'rng'); });
+  function setType(id){
+    var t = typeOf(id); if (!t || t.hid) return;
+    var was = st.t.cls, own = st.own[t.cls], bad = st.bad; if (!bad) st.mem[was] = st.area; st.t = t; sel.value = id;
+    var flat = t.cls === 'flat'; $$('[data-flat]').forEach(function(x){ x.hidden = !flat; });
+    if (t.house) st.house = t.house;   /* вид ремонта сам задаёт жильё: «white box» с пометкой «без отделки» сбивал бы с толку */
+    hs.value = st.house; ls.value = st.layout;
+    rng.max = t.cls === 'room' ? 30 : (t.ind ? 500 : 200); rng.min = t.cls === 'room' ? 1 : 15; rng.step = t.cls === 'room' ? 0.1 : 1;
+    if (bad && t.cls === was){ setArea(areaIn.value); return; }   /* вид сменили, а площадь всё ещё с ошибкой */
+    setArea(own ? st.mem[t.cls] : t.area || (t.cls === was ? st.area : st.mem.flat || 50));
+  }
+  function setLayout(k){ st.layout = LAYOUTS[k] ? k : ''; ls.value = st.layout; if (st.layout && st.own.flat !== true) setArea(LAYOUTS[st.layout][1]); }
+  sel.addEventListener('change', function(){ setType(sel.value); goal('calc'); save(); });
+  hs.addEventListener('change', function(){ st.house = hs.value; calc(); goal('calc'); save(); });
+  ls.addEventListener('change', function(){ setLayout(ls.value); goal('calc'); save(); });
+  $('#cSanOn').addEventListener('change', function(){ setSan(this.checked, st.sanV); goal('calc'); save(); });
+  $('#cSanIn').addEventListener('input', function(){ setSan(true, this.value); save(); });
+  $('#cSanMin').addEventListener('click', function(){ setSan(true, ''); save(); $('#cSanIn').focus(); });
+  areaIn.addEventListener('input', function(){ setArea(areaIn.value, 'in'); save(); });
+  areaIn.addEventListener('change', function(){ goal('calc'); });
+  rng.addEventListener('input', function(){ setArea(rng.value, 'rng'); save(); });
   rng.addEventListener('change', function(){ goal('calc'); });
+  resBox.addEventListener('click', function(e){ var b = e.target.closest('[data-pick]'); if (b){ setType(b.getAttribute('data-pick')); goal('calc'); save(); } });
+
+  /* ---------- Предвыбор по ссылке ----------
+     #calc=<вид>&a=<площадь>&l=<планировка>&h=<жильё>, например /#calc=turnkey&l=2k&a=56
+     Якорь не уходит на сервер: дублей страниц нет, UTM и yclid не затрагиваются. Цели Метрики отсюда не вызываются.
+     Старые ссылки /#quiz и /#calc работают как раньше.
+     #calc=my — вернуться к своему расчёту: берём сохранённый выбор клиента. t=<вид> — что открыть, если выбора ещё нет;
+     a=<площадь> меняет только площадь. Выбор хранится в sessionStorage этой вкладки (вид, площадь, жильё, планировка — без личных данных). */
+  var KEEP = 'dm_calc';
+  function load(){ try { var s = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); return s && typeOf(s.t) && !typeOf(s.t).hid ? s : null; } catch(e){ return null; } }
+  function save(){ if (!st.bad) st.mem[st.t.cls] = st.area; try { sessionStorage.setItem(KEEP, JSON.stringify({ t:st.t.id, mem:st.mem, own:st.own, h:st.house, l:st.layout, san:st.san, sanV:st.san && !sanWrong() ? st.sanV : '', sanBad:!!sanWrong(), hash:location.hash })); } catch(e){} }
+  function restore(s){
+    st.bad = false; st.area = 50;
+    st.own = {}; st.house = HOUSES[s.h] ? s.h : ''; st.layout = ''; setType(s.t); st.house = HOUSES[s.h] ? s.h : ''; hs.value = st.house;
+    st.layout = LAYOUTS[s.l] ? s.l : ''; ls.value = st.layout; st.own = s.own || {}; st.mem = s.mem || {};
+    var a = parseArea(st.mem[st.t.cls]); if (a >= 1 && a <= 2000) setArea(a);
+    setSan(s.san, s.sanV, s.sanBad);
+  }
+  function fromHash(){
+    var h = location.hash; if (h.indexOf('#calc=') !== 0) return false;
+    var q = {}; h.slice(1).split('&').forEach(function(p){ var i = p.indexOf('='); if (i > 0) q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1)); });
+    var s = load(), a = parseArea(q.a), okA = a >= 1 && a <= 2000, my = q.calc === 'my', id = my ? q.t || 'flat' : q.calc, t = typeOf(id);
+    if (!t || t.hid) return false;
+    st.bad = false;
+    if (my && s && typeOf(s.t).cls === t.cls){ restore(s); if (okA){ st.own[t.cls] = true; setArea(a); } save(); return true; }
+    /* другой раздел (квартира или помещение) или новый вид ремонта: площадь, которую клиент ввёл сам, не теряем */
+    st.own = s && s.own || {}; st.mem = s && s.mem || {}; st.house = q.h && HOUSES[q.h] ? q.h : ''; st.layout = '';
+    if (!q.h && !t.house && s && t.cls === 'flat') st.house = HOUSES[s.h] ? s.h : '';
+    var keep = !okA && st.own[t.cls] && !(q.l && s.l !== q.l) ? parseArea(st.mem[t.cls]) : NaN;
+    if (q.l && s && s.l !== q.l) st.own[t.cls] = false;
+    setType(id); setLayout(q.l || (t.cls === 'flat' && s && s.l) || '');
+    if (!okA && !(keep >= 1)) st.own[t.cls] = false;
+    if (okA){ st.own[t.cls] = 'link'; setArea(a); } else if (keep >= 1) setArea(keep);
+    /* s=min или s=<площадь> — санузел добавлен; ссылка с готовой площадью без s — расчёт без санузла */
+    if (q.s) setSan(true, q.s === 'min' ? '' : q.s.replace('.', ',')); else setSan(!okA && s && s.san, s && s.sanV, s && s.sanBad);
+    save(); return true;
+  }
+  function toCalc(now){ var c = $('#quiz'); if (c) c.scrollIntoView({ block:'start', behavior:now ? 'instant' : 'auto' }); }
+  window.addEventListener('hashchange', function(){ if (fromHash()) toCalc(); });
+  /* повторное нажатие на ту же ссылку: адрес не меняется и hashchange не срабатывает, поэтому открываем расчёт сами */
+  document.addEventListener('click', function(e){ var l = e.target.closest && e.target.closest('a[href*="#calc="]'); if (l && !e.defaultPrevented && l.href === location.href && fromHash()) toCalc(); });
 
   /* «Скачать расчёт» — файл, который открывается в любом браузере и печатается */
   $('#cDl').addEventListener('click', function(){
-    var r = calc(), d = new Date().toLocaleDateString('ru-RU');
-    var rows = r.ind ? [['Что ремонтируем', r.type], ['Площадь', r.area + ' м²'], ['Стоимость', 'смета составляется индивидуально после замера']]
-      : [['Что ремонтируем', r.type], ['Площадь', r.area + ' м²'], ['Ставка за работы', 'от ' + rub(r.rate) + '/м²'], ['Стоимость работ', 'от ' + rub(r.sum)], ['Срок', 'около ' + weeks(r.weeks)], ['Что входит', r.inc], ['Материалы', r.mat ? 'ориентировочно от ' + rub(r.mat) : 'по вашему выбору, считаются отдельно']]
-        .concat(r.gift ? [['Дизайн-проект', 'в подарок']] : []).concat(r.minUsed ? [['Примечание', 'учтён минимальный заказ ' + rub(r.min)]] : []);
+    var r = calc(); if (!r) return;
+    var d = new Date().toLocaleDateString('ru-RU');
+    var rows = [['Что ремонтируем', r.type], ['Площадь', m2(r.area)]];
+    if (st.t.cls === 'flat'){ if (st.house) rows.push(['Жильё', HOUSES[st.house]]); if (st.layout) rows.push(['Планировка', LAYOUTS[st.layout][0]]); }
+    if (r.ind) rows.push(['Стоимость', 'смета составляется индивидуально после замера']);
+    else if (r.cmp) r.cmp.forEach(function(x){ rows.push([x.type + (x.san === 'opt' ? ', без санузла' : x.san === 'in' ? ', с санузлом' : ''), 'от ' + rub(x.sum) + (x.minUsed ? ' (минимальный заказ)' : '')]); });
+    else {
+      if (r.rate) rows.push(['Ставка за работы', 'от ' + rub(r.rate) + '/м²']);
+      if (r.rate && r.min && !r.minUsed) rows.push(['Минимальный заказ', rub(r.min)]);
+      if (r.bath) rows.push(['Работы по тарифу', 'от ' + rub(r.base)], [sanName(r.bath), 'от ' + rub(r.bath.sum)]);
+      else if (r.san) rows.push(['Санузел под ключ', r.san === 'in' ? 'входит в стоимость' : 'не входит, отдельно от ' + rub(cv('bathCap', 149000))]);
+      rows.push(['Стоимость работ', 'от ' + rub(r.sum)], ['Срок', r.term + (r.who ? ' ' + r.who : '')], ['Что входит', r.inc], ['Материалы', r.mat ? 'ориентировочно от ' + rub(r.mat) : 'по вашему выбору, считаются отдельно']);
+      if (r.gift) rows.push(['Дизайн-проект', 'в подарок']);
+      if (r.minUsed) rows.push(['Минимальный заказ', minText(r)]);
+      if (r.note) rows.push(['Важно', r.note]);
+    }
     var html = '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Расчёт ремонта — Домилия</title>'
       + '<style>body{font:16px/1.5 Arial,sans-serif;color:#141618;max-width:720px;margin:32px auto;padding:0 20px}h1{font-size:24px;margin:0 0 4px}.m{color:#5A6064;font-size:14px}table{width:100%;border-collapse:collapse;margin:24px 0}td{padding:10px 0;border-bottom:1px solid #E2E5E6;vertical-align:top}td:first-child{color:#5A6064;width:42%}.t{font-size:28px;font-weight:700;color:#007A55}.n{font-size:13px;color:#5A6064}.c{margin-top:24px;padding:16px;background:#E6F4EE}</style></head><body>'
       + '<h1>Предварительный расчёт ремонта</h1><div class="m">Домилия · ремонт квартир в Екатеринбурге · ' + esc(d) + '</div>'
-      + (r.ind ? '' : '<p class="t">от ' + esc(rub(r.sum)) + '</p>')
+      + (r.ind || r.cmp ? '' : '<p class="t">от ' + esc(rub(r.sum)) + '</p>')
       + '<table>' + rows.map(function(x){ return '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td></tr>'; }).join('') + '</table>'
       + '<p class="n">Материалы не входят в стоимость работ. Расчёт предварительный и не является публичной офертой: точную смету инженер составит после бесплатного замера, цена фиксируется в договоре. Оплата по этапам после приёмки, гарантия 3 года.</p>'
       + '<div class="c">Записаться на бесплатный замер: <b>' + esc(PHONE) + '</b>, ежедневно 9:00–21:00 · domilia.ru</div></body></html>';
@@ -277,15 +424,22 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     setTimeout(function(){ URL.revokeObjectURL(u); }, 2000);
     goal('calc_download');
   });
-  calc();
+  setType('turnkey');
+  var saved = load(), nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+  /* «Назад» и обновление страницы: показываем то, что клиент выбрал, а не исходный расчёт из ссылки */
+  if (saved && (location.hash.indexOf('#calc=') !== 0 || ((nav === 'back_forward' || nav === 'reload') && saved.hash === location.hash))) restore(saved);
+  else if (fromHash()){ toCalc(true); window.addEventListener('load', function(){ toCalc(true); }); }
 
   /* ---------- Объекты (из админки) ---------- */
   function psrc(p){ var u = typeof p === 'string' ? p : (p && (p.src || p.url)) || ''; return /^\d+$/.test(u) ? '/img/' + u + '.jpg' : u; }
   var PD = (SM.projects || []).filter(function(p){ return p.service === 'dizajn-proekt' && p.photos && p.photos.length; });
   var P = (SM.projects || []).filter(function(p){ return !p.demo && p.service !== 'dizajn-proekt' && p.photos && p.photos.length; });
-  P.sort(function(a, b){ return (a.demo ? 1 : 0) - (b.demo ? 1 : 0); });
+  /* сначала целые квартиры, потом отдельные помещения; объект из большой карточки в сетке не повторяем */
+  function whole(p){ return p.service !== 'remont-vannoj' && +p.area >= 20 ? 0 : 1; }
+  P.sort(function(a, b){ return whole(a) - whole(b); });
+  var big = $('#objects [data-fobj]'); if (big) P = P.filter(function(p){ return p.id !== big.getAttribute('data-fobj'); });
   var grid = $('#objGrid');
-  if (!P.length) $('#objects').hidden = true;
+  if (!P.length){ if (big) grid.hidden = true; else $('#objects').hidden = true; }
   else {
     grid.innerHTML = P.slice(0, 6).map(function(p){
       var ph = p.photos[0], meta = [p.type, p.district].filter(Boolean).join(' · '), sub = [p.area ? String(p.area).replace('.', ',') + ' м²' : '', p.days ? p.days + ' дней' : ''].filter(Boolean).join(' · ');
