@@ -83,7 +83,9 @@ try { (function(){ var q = new URLSearchParams(location.search), u = JSON.parse(
     var ck = document.createElement('div'); ck.className = 'ck';
     ck.innerHTML = '<span>Используем cookie и Яндекс Метрику. <a href="' + root + '">Подробнее</a></span><button type="button">Понятно</button>';
     ck.querySelector('button').addEventListener('click', function(){ try { localStorage.setItem('sm-ck', '1'); } catch(e){} ck.remove(); });
-    document.body.appendChild(ck);
+    /* страница цен: на узком экране уведомление стоит в потоке перед расчётом и не закрывает его кнопки */
+    var pc = document.getElementById('pcCalc'), mn = pc && pc.closest('main');
+    if (mn){ ck.classList.add('ck-in'); mn.insertBefore(ck, mn.firstChild); } else document.body.appendChild(ck);
   }
   /* таблицы на телефоне превращаются в карточки: подписываем ячейки названиями колонок */
   document.querySelectorAll('table.ptbl, table.tbl').forEach(function(t){

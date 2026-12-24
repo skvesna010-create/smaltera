@@ -189,3 +189,5 @@ h1 .h1-sub{font-size:clamp(15px,1.3vw,19px)!important;line-height:1.4;letter-spa
 /* «О компании»: два столбца, без длинной простыни */
 #mnAbout.mn-drop.mn-small{width:560px!important;max-width:calc(100vw - 40px);display:grid;grid-template-columns:1fr 1fr;padding:8px!important}
 @media (max-width:1100px){.mn-drop.mn-small.mn-objw{width:520px!important}.mn-obj{grid-template-columns:1fr}.mn-obj-r{border-left:0;padding-left:0;border-top:1px solid #EEF0F0;padding-top:6px}}
+@media (max-width:900px){.ck.ck-in{position:static;max-width:none;margin:12px 0 0;box-shadow:none}}
+@media (min-width:901px){.ck.ck-in{left:auto;right:16px}}

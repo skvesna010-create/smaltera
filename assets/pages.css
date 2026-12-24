@@ -175,3 +175,5 @@ a.rv-work:hover{color:var(--acc)}
 article .tw{margin:18px 0}
 @media(max-width:1000px){.dgrid,.calc.c4{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.dgrid,.calc.c4{grid-template-columns:1fr}}
+.rates{max-width:820px;margin:0 0 28px;font-size:17px}
+.ob-rn{margin:0 0 20px}
