@@ -69,6 +69,12 @@ RATE = {'newb': ('newb', 'min_newb'), 'wbox': ('cosm', 'min_wbox'), 'cosm': ('co
 def work(t, a): return max(cv(RATE[t][0]) * a, cv(RATE[t][1]))
 def bath(a): return max(cv('bathM2') * a, cv('bathCap'))
 def rub(n): return f'{n:,}'.replace(',', ' ') + ' ₽'
+# цены услуг в меню (компьютер и телефон): ставки — те же, что в калькуляторе, остальное — из OFFERS.
+# Руками в страницах их не меняем: seo_apply.py подставляет эти значения в шапку каждой страницы при любой сборке
+MENU = {k.split('/')[-1][:-5]: v for k, v in OFFERS.items()}
+MENU.update({'remont-pod-klyuch': (cv('cap'), 'м²'), 'kapitalnyj-remont': (cv('capital'), 'м²'), 'remont-vtorichki': (cv('capital'), 'м²'), 'remont-v-novostrojke': (cv('newb'), 'м²'),
+             'dizajnerskij-remont': (cv('design'), 'м²'), 'kosmeticheskij-remont': (cv('cosm'), 'м²'), 'remont-white-box': (cv('cosm'), 'м²'), 'remont-vannoj': (cv('bathCap'), ''), 'remont-sanuzla': (cv('bathCap'), '')})
+def menu_price(slug): n, u = MENU[slug]; return 'от ' + rub(n) + ('/м²' if u == 'м²' else '')
 def ot(n): return 'от\u00a0' + rub(n)
 # материалы: уровень и округление до тысячи — как в калькуляторе
 def mat(k, a): return int(cv(k) * a / 1000 + .5) * 1000
