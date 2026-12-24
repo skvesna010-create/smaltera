@@ -75,7 +75,6 @@ header.mn{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.97);back
 @media (max-width:1240px){.mn-link,.mn-btn{padding:0 9px;font-size:14.5px}.mn-bar{gap:16px}}
 @media (max-width:1140px){.mn-nav{display:none}.mn-burger{display:block}.mn-r{margin-left:auto}}
 @media (max-width:620px){.mn-top{display:none}.mn-r .mn-cta,.mn-phone small{display:none}.mn-phone{font-size:15px}.mn-bar{min-height:64px}.mn-logo svg{width:34px;height:34px}.mn-logo b{font-size:15px}}
-@media (max-width:400px){.mn-phone{display:none}}
 footer.mf{background:#141618;color:#9EA6AA;font-family:Montserrat,Arial,sans-serif;font-size:15px;padding:56px 0 30px;margin:0;border-radius:0}
 .mf-grid{display:grid;grid-template-columns:1.3fr 1.1fr 1fr 1fr 1fr;gap:28px}
 .mf .mn-logo{color:#fff}.mf .mn-logo small{color:#9EA6AA}
