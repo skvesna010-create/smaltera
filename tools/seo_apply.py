@@ -155,6 +155,9 @@ def big(p):
          f'<p class="fobj-p"><b data-f="price">{e(x["price"])}</b> за работы. Материалы отдельно.</p>'
          f'<div class="fobj-b"><a class="{b1}" href="{u}#smeta" data-f="smeta">Посмотреть смету из {n} {"раздела" if n % 10 == 1 and n % 100 != 11 else "разделов"}</a><a class="{b2}" href="{"" if home else pre}#calc=my&amp;t=flat">Рассчитать мою квартиру</a></div></div></div>')
     return c if home else '<section class="blk"><h2>Пример: сколько стоил ремонт целой квартиры</h2><p class="sub">Посмотрите, сколько стоили работы и сколько времени занял ремонт. В смете видно, за что платил заказчик.</p>' + c + '</section>'
+def hero():
+    """Первый экран главной: смета готовой квартиры и расчёт — до формы. Площадь и адрес — из карточки объекта, сумму здесь не повторяем."""
+    return f'<p class="hero-links"><a href="/obekty/{BIG["id"]}/#smeta">Смета квартиры {ar(BIG)} м²</a><a class="hl-calc" href="#calc">Рассчитать свой ремонт</a></p>'
 def feature(p):
     """Местный объект первым: фото и цифры из карточки, ссылка сразу на смету."""
     h2, _, oid, h3, text, btn, extra = FEATURE[p]; x = next(q for q in PROJ if q['id'] == oid); u = f'obekty/{oid}/'
@@ -290,6 +293,7 @@ for p in PAGES:
     if p == 'kontakty.html': s = block(p, s, 'ofis', 'before', '<div class="box"><small>Где работаем</small>', office.CARD)
     s = foot(p, s); s = san(p, s); s = menu(p, s)
     if p in FEATURE: s = block(p, s, 'obekt', 'before', '<div data-sm="portfolio"', feature(p))
+    if BIG and p == 'index.html': s = block(p, s, 'smeta', 'before', '<form class="f qf" data-lead="Форма на первом экране">', hero())
     if BIG and p in BIG_AT: s = block(p, s, 'kvartira', *BIG_AT[p], big(p))
     # index.html и лишние ./ во внутренних ссылках
     s = re.sub(r'href="((?:\.\./)*)(?:\./)?index\.html(#[^"]*)?"', lambda m: f'href="{m[1] or "./"}{m[2] or ""}"', s)
