@@ -66,11 +66,44 @@ def _rd(p):
 _d = _rd('assets/data.js'); _C = json.loads(_d[_d.index('{'):_d.rindex('}') + 1])['calc']
 _DEF = {k: int(v) for k, v in re.findall(r"cv\('(\w+)', (\d+)\)", _rd('assets/home.js'))}
 def cv(k): return int(_C[k]) if _C.get(k) not in (None, '') else _DEF[k]
-RATE = {'newb': ('newb', 'min_newb'), 'wbox': ('cosm', 'min_wbox'), 'cosm': ('cosm', 'min_cosm'), 'capital': ('capital', 'min_capital')}
+RATE = {'newb': ('newb', 'min_newb'), 'wbox': ('cosm', 'min_wbox'), 'cosm': ('cosm', 'min_cosm'), 'capital': ('capital', 'min_capital'), 'turnkey': ('cap', 'min_turnkey')}
 def work(t, a): return max(cv(RATE[t][0]) * a, cv(RATE[t][1]))
 def bath(a): return max(cv('bathM2') * a, cv('bathCap'))
 def rub(n): return f'{n:,}'.replace(',', ' ') + ' ₽'
 def ot(n): return 'от\u00a0' + rub(n)
+# материалы: уровень и округление до тысячи — как в калькуляторе
+def mat(k, a): return int(cv(k) * a / 1000 + .5) * 1000
+# сроки читаем из assets/home.js: d — формула, least — минимум с площади, CAPW — утверждённые сроки капитального по планировке
+_J = _rd('assets/home.js')
+TERM = {m[1]: (float(m[2]), float(m[3]), (int(m[4]), int(m[5])) if m[4] else None) for m in re.finditer(r"\{ id:'(\w+)'[^\n]*? d:\[([\d.]+), ([\d.]+)\](?:, least:\[(\d+), (\d+)\])?", _J)}
+CAPW = {m[1]: tuple(map(int, m.groups()[1:])) for m in re.finditer(r"'(\w+)':\[(\d+), (\d+), (\d+), '", _J[_J.index('var CAPW'):_J.index('LATER =')])}
+def term(t, l, a):
+    """(«от» или «≈», недели) для тарифа, планировки и площади. То же, что term() и capTerm() в калькуляторе."""
+    if t == 'capital' and l in CAPW:
+        lo, hi, w = CAPW[l]
+        if not lo <= a <= hi: raise ValueError(f'нет утверждённого срока: {l}, {a} м²')
+        return 'от', w
+    b, k, least = TERM[t]; w = max(2, int((b + k * a) / 7 + .5))
+    return ('от', least[1]) if least and a >= least[0] and w < least[1] else ('≈', w)
+def term_cell(t, l, a):
+    s, w = term(t, l, a); one = w % 10 == 1 and w % 100 != 11; few = w % 10 in (2, 3, 4) and w % 100 not in (12, 13, 14)
+    return f'{s}\u00a0{w}\u00a0' + ('недель' if not (one or few and s == '≈') else 'недели' if few or s == 'от' else 'неделя')
+def term_text(t, l, a):
+    s, w = term(t, l, a); return f'{"около" if s == "≈" else "от"} {w} ' + ('недели' if w % 10 == 1 and w % 100 != 11 else 'недель')
+# планировки: площадь, для которой на странице приведён срок, и ответ о сроках
+FLAT_TERM = {'remont-studii.html': ('st', 28), 'remont-odnokomnatnoj-kvartiry.html': ('1k', 38), 'remont-dvuhkomnatnoj-kvartiry.html': ('2k', 56), 'remont-trehkomnatnoj-kvartiry.html': ('3k', 75), 'remont-evrotreshki.html': ('e3', 60)}
+_KEY = 'Точный график согласуем после замера.'
+def _ans(p, first, rest):
+    l, a = FLAT_TERM[p]; f = lambda t: term_text(t, l, a)
+    return first.format(a=a, cosm=f('cosm'), newb=f('newb'), key=f('turnkey')) + ' ' + rest.format(cap=f('capital'), des=f('design')) + ' ' + _KEY
+_CK = ' {a} м² косметический ремонт занимает {cosm}, ремонт под ключ — {key}.'; _CAP = 'На капитальный ремонт вторички с демонтажем закладывайте {cap}.'
+FAQ_TERM = {p: (q, _ans(p, x, y)) for p, q, x, y in (
+ ('remont-studii.html', 'Сколько длится ремонт студии?', 'Для студии' + _CK, 'На дизайнерский ремонт закладывайте {des}.'),
+ ('remont-odnokomnatnoj-kvartiry.html', 'Сколько длится ремонт однушки?', 'Для однокомнатной квартиры' + _CK, _CAP),
+ ('remont-dvuhkomnatnoj-kvartiry.html', 'Сколько длится ремонт двушки?', 'Для двухкомнатной квартиры' + _CK, _CAP),
+ ('remont-trehkomnatnoj-kvartiry.html', 'Сколько длится ремонт трёшки?', 'Для трёхкомнатной квартиры' + _CK, _CAP),
+ ('remont-evrotreshki.html', 'Сколько длится ремонт евротрёшки?', 'Для евротрёшки {a} м² ремонт новостройки без отделки занимает {newb}, ремонт под ключ — {key}.', 'На капитальный ремонт закладывайте {cap}.'))}
+
 def to_calc(t, h, l, a, s=None): return f'../#calc={t}&amp;h={h}&amp;l={l}&amp;a={a}' + (f'&amp;s={s}' if s else '')
 def card(t, h, l, a, term):
     """Ссылка на расчёт под сроком в ценовой карточке."""
@@ -101,8 +134,6 @@ REPL = {
   ('Для ванной указывайте площадь санузла.</p>', 'Для ванной указывайте площадь санузла, можно с сотыми: 3,96 м².</p>'),
   ('<a href="/dizajn-proekt.html">Дизайн-проект <b>в подарок</b></a><a href="/ceny.html">Натяжные', '<a href="/uslugi/remont-vtorichki.html">Косметический ремонт вторички <b>от 4 900 ₽/м²</b></a><a href="/uslugi/remont-sanuzla.html">Санузел <b>от 149 000 ₽</b></a><a href="/uslugi/remont-tualeta.html">Туалет <b>от 89 000 ₽</b></a><a href="/uslugi/remont-kuhni.html">Кухня <b>от 120 000 ₽</b></a><a href="/dizajn-proekt.html">Дизайн-проект <b>в подарок</b></a><a href="/ceny.html">Натяжные'),
  ],
- # новостройка: с 38 м² действует минимум от 9 недель, как в калькуляторе и карточке услуги
- 'remont-odnokomnatnoj-kvartiry.html': [('<td>от 8 недель</td>', '<td>от 9 недель</td>', '445 500 ₽</a></td><td>от 9 недель</td>')],
  'uslugi/remont-pod-klyuch.html': [FLAT1, term3('от 10 недель', 'от 12 недель'),
   ('<h2>Сколько стоит ремонт под ключ: готовые суммы по квартирам</h2>', '<h2>Цены по типу квартиры</h2>'),
   ('Точная сумма — в договоре после бесплатного замера. <a', 'Нажмите на сумму, чтобы открыть этот расчёт в калькуляторе. Точная сумма — в договоре после бесплатного замера. <a')],
@@ -168,6 +199,15 @@ def tbl(head, rows): return '<div class="tw"><table class="ptbl"><tr>' + ''.join
 def two(*b): return '<div class="two">' + ''.join(f'<div class="box"><h3>{h}</h3>{t}</div>' for h, t in b) + '</div>'
 def ul(*x): return '<ul>' + ''.join(f'<li>{i}</li>' for i in x) + '</ul>'
 fine = lambda t: f'<p class="fine">{t}</p>'
+def COMPARE(l, a):
+    """Косметический или под ключ: работы, срок и материалы из настроек калькулятора."""
+    w = lambda t: f'<a href="/#calc={t}&amp;l={l}&amp;a={a}">{ot(work(t, a))}</a>'
+    me, ms = mat('matEcon', a), mat('matStd', a)
+    return (tbl(['', 'Косметический', 'Под ключ'],
+     [['Работы', w('cosm'), w('turnkey')], ['Срок', term_cell('cosm', l, a), term_cell('turnkey', l, a)], ['Проводка и трубы', 'не меняем', 'новые'], ['Санузел', 'считается отдельно', 'входит в стоимость'],
+      ['Материалы, ориентир', f'{ot(me)} (эконом)', f'{ot(ms)} (стандарт)'], ['Работы и материалы, ориентир', ot(work('cosm', a) + me), ot(work('turnkey', a) + ms)],
+      ['Когда подходит', 'Коммуникации в порядке, нужно обновить отделку', 'Новостройка без отделки или нужен полный ремонт']])
+     + fine('Для косметического ремонта взяли материалы уровня «эконом», для ремонта под ключ — «стандарт». В косметическом варианте ремонт санузла под ключ оплачивается отдельно. В варианте под ключ он уже учтён. Доставка, разгрузка, подъём, мебель и техника в расчёт не входят.'))
 PF = '<div data-sm="portfolio"'
 O67 = 'obekty/kapitalnyj-remont-v-zhk-klubnyj-dom-na-o/'; OV = 'obekty/remont-vannoj-komnaty-na-botanike/'; OS = 'obekty/remont-sanuzla-pod-klyuch/'
 
@@ -265,17 +305,13 @@ BLOCKS = {
 
  'remont-odnokomnatnoj-kvartiry.html': [('sravnenie', 'before', PF,
   sec('Квартира 38 м²: косметический ремонт или под ключ', 'Два самых разных по объёму варианта для одной и той же площади.',
-   tbl(['', 'Косметический', 'Под ключ'],
-    [['Работы', '186 200 ₽', '528 200 ₽'], ['Срок', 'от 4 недель', 'от 9 недель'], ['Проводка и трубы', 'не меняем', 'новые'], ['Санузел', 'считается отдельно', 'входит в стоимость'],
-     ['Материалы, ориентир', 'от 228 000 ₽ (эконом)', 'от 456 000 ₽ (стандарт)'], ['Когда подходит', 'Коммуникации в порядке, нужно обновить отделку', 'Новостройка без отделки или нужен полный ремонт']])
-   + fine('Нажмите на сумму в таблице выше, чтобы открыть расчёт с этой площадью. Состав работ: <a href="uslugi/kosmeticheskij-remont.html">косметический</a> · <a href="uslugi/remont-pod-klyuch.html">под ключ</a> · <a href="uslugi/remont-sanuzla.html">отдельно санузел</a>. Получили две сметы? <a href="ceny.html#sravnenie-smet">Как их сравнить</a>')) + '\n')],
+   COMPARE('1k', 38)
+   + fine('Нажмите на стоимость работ, чтобы открыть калькулятор с выбранным видом ремонта и площадью. Состав работ: <a href="uslugi/kosmeticheskij-remont.html">косметический</a> · <a href="uslugi/remont-pod-klyuch.html">под ключ</a> · <a href="uslugi/remont-sanuzla.html">отдельно санузел</a>. Получили две сметы? <a href="ceny.html#sravnenie-smet">Как их сравнить</a>')) + '\n')],
 
  'remont-dvuhkomnatnoj-kvartiry.html': [('sravnenie', 'before', PF,
   sec('Квартира 56 м²: косметический ремонт или под ключ', 'Одна площадь, разный объём работ. Поэтому и цена отличается почти в три раза.',
-   tbl(['', 'Косметический', 'Под ключ'],
-    [['Работы', '274 400 ₽', '778 400 ₽'], ['Срок', 'от 5 недель', 'от 10 недель'], ['Проводка и трубы', 'не меняем', 'новые'], ['Санузел', 'считается отдельно', 'входит в стоимость'],
-     ['Материалы, ориентир', 'от 336 000 ₽ (эконом)', 'от 672 000 ₽ (стандарт)'], ['Когда подходит', 'Коммуникации в порядке, нужно обновить отделку', 'Новостройка без отделки или нужен полный ремонт']])
-   + fine('Нажмите на сумму в таблице выше, чтобы открыть расчёт с этой площадью. <a href="blog/skolko-stoit-remont-kvartiry-ekaterinburg.html">Как сложился бюджет для 56 м²</a> · <a href="uslugi/remont-pod-klyuch.html">Что входит в ремонт под ключ</a> · <a href="ceny.html#sravnenie-smet">Как сравнить две сметы</a>')) + '\n')],
+   COMPARE('2k', 56)
+   + fine('Нажмите на стоимость работ, чтобы открыть калькулятор с выбранным видом ремонта и площадью. <a href="blog/skolko-stoit-remont-kvartiry-ekaterinburg.html">Как сложился бюджет для 56 м²</a> · <a href="uslugi/remont-pod-klyuch.html">Что входит в ремонт под ключ</a> · <a href="ceny.html#sravnenie-smet">Как сравнить две сметы</a>')) + '\n')],
 
  'uslugi/kapitalnyj-remont.html': [('kogda', 'before', '<section class="blk"><h2>Сколько стоит капитальный ремонт</h2>',
   sec('Когда нужен капитальный ремонт', 'Если коммуникации исправны, полный демонтаж не нужен. Проверьте свою квартиру по этим признакам.',
