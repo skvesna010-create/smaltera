@@ -170,13 +170,17 @@ window.SM = {
      "src": "img/obekty/remont-vannoj-komnaty-na-botanike-nymo1.webp",
      "sm": "img/obekty/remont-vannoj-komnaty-na-botanike-nymo1-sm.webp",
      "alt": "Душевая зона с тропическим душем и акцентной стеной под дерево.",
-     "room": "Санузел"
+     "room": "Санузел",
+     "w": 1440,
+     "h": 1920
     },
     {
      "src": "img/obekty/remont-vannoj-komnaty-na-botanike-0ts5e.webp",
      "sm": "img/obekty/remont-vannoj-komnaty-na-botanike-0ts5e-sm.webp",
      "alt": "Ванная комната с линейным трапом, стеклянным ограждением и подвесной мебелью.",
-     "room": "Санузел"
+     "room": "Санузел",
+     "w": 1440,
+     "h": 1920
     }
    ]
   },
@@ -278,25 +282,33 @@ window.SM = {
      "src": "img/obekty/remont-sanuzla-pod-klyuch-hs5b8.webp",
      "sm": "img/obekty/remont-sanuzla-pod-klyuch-hs5b8-sm.webp",
      "alt": "Встроенное освещение над душевой и раскладка белой плитки с тёмными швами.",
-     "room": "Санузел"
+     "room": "Санузел",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/remont-sanuzla-pod-klyuch-6ivot.webp",
      "sm": "img/obekty/remont-sanuzla-pod-klyuch-6ivot-sm.webp",
      "alt": "\t\tУгловая душевая на подиуме. В основании виден линейный трап, встроенный в плитку под дерево.",
-     "room": "Санузел"
+     "room": "Санузел",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/remont-sanuzla-pod-klyuch-3eqyq.webp",
      "sm": "img/obekty/remont-sanuzla-pod-klyuch-3eqyq-sm.webp",
      "alt": "\tВид от входа. Рядом с душевой разместили подвесную тумбу с широкой раковиной и двумя ящиками.",
-     "room": "Санузел"
+     "room": "Санузел",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/remont-sanuzla-pod-klyuch-vurci.webp",
      "sm": "img/obekty/remont-sanuzla-pod-klyuch-vurci-sm.webp",
      "alt": "\t\tОбщая планировка санузла. Слева от душевой расположен унитаз, справа — раковина с зеркалом.",
-     "room": "Санузел"
+     "room": "Санузел",
+     "w": 1440,
+     "h": 1920
     }
    ]
   },
@@ -392,89 +404,120 @@ window.SM = {
    ],
    "photos": [
     {
+     "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-zlj44.webp",
+     "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-zlj44-sm.webp",
+     "alt": "Кухня-гостиная с обеденным столом у окна и подсветкой столешницы",
+     "room": "Кухня",
+     "w": 1920,
+     "h": 1440
+    },
+    {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-gramu.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-gramu-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 1",
-     "room": "Ванная"
+     "alt": "Подвесная тумба с раковиной рядом с ванной и стеклянным экраном",
+     "room": "Санузел",
+     "w": 1280,
+     "h": 1920
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-gvufe.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-gvufe-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 2",
-     "room": "Кухня"
-    },
-    {
-     "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-zlj44.webp",
-     "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-zlj44-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 3",
-     "room": "Кухня"
+     "alt": "Напольное покрытие с рисунком дерева перед кухонным гарнитуром",
+     "room": "Кухня",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-2bgkr.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-2bgkr-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 4",
-     "room": "Гостиная"
+     "alt": "Открытые двустворчатые двери с матовым стеклом и зона отдыха с тумбой",
+     "room": "Гостиная",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-qatp7.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-qatp7-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 5",
-     "room": "Санузел"
+     "alt": "Ванна с верхним душем и акцентной стеной из плитки под дерево",
+     "room": "Санузел",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-jr9wi.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-jr9wi-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 6",
-     "room": "Прихожая"
+     "alt": "Прихожая с точечным освещением и проходом в спальню",
+     "room": "Прихожая",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-tddqm.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-tddqm-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 7",
-     "room": "Гостиная"
+     "alt": "Стремянка и инструменты у стены с кондиционером во время работ в гостиной",
+     "room": "Гостиная",
+     "w": 1440,
+     "h": 1920
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-hdc0m.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-hdc0m-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 8",
-     "room": "Гостиная"
+     "alt": "Потолочный профиль и светильники в гостиной",
+     "room": "Гостиная",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-lgh01.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-lgh01-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 9",
-     "room": "Кухня"
+     "alt": "Потолочный светильник и два ряда точечных светильников над кухней-гостиной",
+     "room": "Кухня",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-bc82g.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-bc82g-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 10",
-     "room": "Прихожая"
+     "alt": "Вид из прихожей на кухню и боковую дверь с матовым стеклом",
+     "room": "Прихожая",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-94eo8.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-94eo8-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 11",
-     "room": "Прихожая"
+     "alt": "Проход из прихожей в гостиную с серым диваном у окна",
+     "room": "Прихожая",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-nixtw.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-nixtw-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 12",
-     "room": "Гостиная"
+     "alt": "Гостиная с серым диваном у большого окна и двустворчатой дверью",
+     "room": "Гостиная",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-ewuay.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-ewuay-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 13",
-     "room": "Спальня"
+     "alt": "Спальня с фактурной стеной за изголовьем и парными бра",
+     "room": "Спальня",
+     "w": 1920,
+     "h": 1440
     },
     {
      "src": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-v0mfh.webp",
      "sm": "img/obekty/kapitalnyj-remont-v-novostrojke-pod-klyu-v0mfh-sm.webp",
-     "alt": "Капитальный ремонт: капитальный ремонт в Новостройке под ключ, Центр — фото 14",
-     "room": "Спальня"
+     "alt": "Спальня на этапе черновой отделки с открытой проводкой и заделанными стыками перегородки",
+     "room": "Спальня",
+     "w": 1920,
+     "h": 859
     }
+   ],
+   "cats": [
+    "pod-klyuch"
    ]
   }
  ],

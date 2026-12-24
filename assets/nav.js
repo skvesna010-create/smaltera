@@ -128,7 +128,7 @@ try { (function(){ var q = new URLSearchParams(location.search), u = JSON.parse(
       ['vannye', 'Ванные и санузлы', 'Плитка, сантехника, душевые', ['remont-vannoj']], ['dizajnerskij', 'Дизайнерский ремонт', 'Строго по проекту', ['dizajnerskij-remont']], ['kosmeticheskij', 'Косметический ремонт', 'Стены, полы, потолки', ['kosmeticheskij-remont']]];
     var real = P.filter(function(p){ return p.service !== 'dizajn-proekt'; }), des = P.length - real.length;
     var L = '<a class="mn-sm" href="' + root + 'obekty.html"><b>Все объекты <em>' + real.length + '</em></b><small>Готовые квартиры, ванные и санузлы с фото</small></a>';
-    CATS.forEach(function(c){ var n = real.filter(function(p){ return c[3].indexOf(p.service) > -1; }).length; if (n) L += '<a class="mn-sm" href="' + root + 'obekty.html#' + c[0] + '"><b>' + c[1] + ' <em>' + n + '</em></b><small>' + c[2] + '</small></a>'; });
+    CATS.forEach(function(c){ var n = real.filter(function(p){ return c[3].indexOf(p.service) > -1 || (p.cats || []).indexOf(c[0]) > -1; }).length; if (n) L += '<a class="mn-sm" href="' + root + 'obekty.html#' + c[0] + '"><b>' + c[1] + ' <em>' + n + '</em></b><small>' + c[2] + '</small></a>'; });
     L += '<a class="mn-sm" href="' + root + 'dizajn-proekty.html"><b>Дизайн-проекты' + (des ? ' <em>' + des + '</em>' : '') + '</b><small>Визуализации и планировки</small></a>';
     var last = real.slice().reverse().filter(function(p){ return (p.photos || []).length; }).slice(0, 2);
     var R = last.map(function(p){ var ph = p.photos[0], src = typeof ph === 'object' ? (ph.sm || ph.src) : ph;
