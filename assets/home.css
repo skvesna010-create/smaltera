@@ -111,7 +111,7 @@ p{max-width:62ch}
 .hero-pic .tag b{font-size:17px}
 .hero-pic .tag em{font-style:normal;font-weight:800;color:var(--price);font-size:21px;white-space:nowrap}
 @media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero-pic{aspect-ratio:4/3;order:-1}}
-@media (max-width:520px){.qrow{flex-direction:column}.qrow input{height:52px}.qrow .btn{width:100%}.facts b{font-size:24px}}
+@media (max-width:520px){.qrow{flex-direction:column}.qrow input{flex:none;height:52px}.qrow .btn{width:100%}.facts b{font-size:24px}}
 
 /* формы */
 .f{display:grid;gap:12px}
