@@ -107,7 +107,7 @@ DISTRICTS = [
 NAMES = {'new': 'Новостройка с нуля', 'key': 'Под ключ', 'cap': 'Капитальный', 'des': 'Дизайнерский', 'cosm': 'Косметический'}
 LINKS = {'new': 'uslugi/remont-v-novostrojke.html', 'key': 'uslugi/remont-pod-klyuch.html', 'cap': 'uslugi/kapitalnyj-remont.html',
          'des': 'uslugi/dizajnerskij-remont.html', 'cosm': 'uslugi/kosmeticheskij-remont.html'}
-WEEKS = {'new': 'от 9 недель', 'key': 'от 10 недель', 'cap': 'от 12 недель<br><small>1-комн., 38 м²</small>', 'des': 'от 14 недель', 'cosm': 'от 5 недель'}
+WEEKS = {'new': 'от 9 недель', 'key': 'от 10 недель', 'cap': 'от 14 недель', 'des': 'от 14 недель', 'cosm': 'от 5 недель'}
 
 # --- санузел и туалет ---
 BATH_M2 = 39900

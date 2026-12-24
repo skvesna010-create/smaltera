@@ -16,7 +16,8 @@ warn = []
 
 def rep(p, s, old, new, done=None):
     """Замена; пробел в образце совпадает и с неразрывным. done — признак, что замена уже сделана."""
-    if (done or new) in s: return s
+    sp = lambda t: t.replace('&nbsp;', ' ').replace('\u00a0', ' ')     # неразрывные пробелы не должны мешать увидеть, что замена уже сделана
+    if sp(done or new) in sp(s): return s
     rx = re.compile(re.sub(r'(?:\\ )', '(?:\\\\s|\u00a0|&nbsp;)', re.escape(old.replace('&nbsp;', ' ').replace('\n', ' '))))
     if not rx.search(s): warn.append(f'{p}: не найдено «{old[:70]}»'); return s
     return rx.sub(lambda m: new, s)
