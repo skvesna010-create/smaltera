@@ -194,11 +194,11 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
      cls: flat — квартира (есть жильё и планировка), room — отдельное помещение, ind — только индивидуальная смета.
      cmp — тариф ещё не выбран: показываем сравнение видов ремонта, чтобы не навязывать «под ключ». */
   var INC49 = 'Локальная подготовка стен, обои или окраска подготовленных стен, ламинат, натяжные потолки, плинтусы, двери';   /* косметический и white box: состав один, минимум разный */
-  /* at — утверждённый минимальный срок для точной площади из примера на странице услуги; для остальных площадей срок считается по d */
+  /* least: [площадь, недели] — минимальный срок начиная с этой площади; когда расчёт по d даёт больше, показываем его */
   var TYPES = [
     { id:'flat', cls:'flat', name:'Квартира: сравнить виды ремонта', cmp:['cosm', 'newb', 'turnkey', 'capital'] },
     { id:'turnkey', cls:'flat', name:'Квартира под ключ', rate:cv('cap', 13900), min:cv('min_turnkey', 300000), d:[38, 0.7], mat:'std', gift:false, san:'in', inc:'Черновые и чистовые работы, санузел под ключ, подготовка стен под покраску, двери, уборка' },
-    { id:'newb', cls:'flat', house:'new', name:'Новостройка без отделки', rate:cv('newb', 9900), min:cv('min_newb', 270000), d:[30, 0.6], at:{ 38:'от 9 недель' }, mat:'std', gift:false, san:'opt', inc:'Штукатурка, стяжка, электрика и сантехника по смете, обои, ламинат, натяжные потолки, двери, плинтусы, уборка', note:'Подготовка стен под покраску и укладка кварцвинила считаются отдельно.' },
+    { id:'newb', cls:'flat', house:'new', name:'Новостройка без отделки', rate:cv('newb', 9900), min:cv('min_newb', 270000), d:[30, 0.6], least:[38, 9], mat:'std', gift:false, san:'opt', inc:'Штукатурка, стяжка, электрика и сантехника по смете, обои, ламинат, натяжные потолки, двери, плинтусы, уборка', note:'Подготовка стен под покраску и укладка кварцвинила считаются отдельно.' },
     { id:'wbox', cls:'flat', house:'wb', name:'White Box: чистовые работы', rate:cv('cosm', 4900), min:cv('min_wbox', 150000), wk:'от 5 недель', mat:'econ', gift:false, san:'opt', inc:INC49, note:'Чистовая отделка после застройщика. Штукатурка по маякам, стяжка, замена электрики и труб считаются отдельно.' },
     { id:'vtor', cls:'flat', house:'old', name:'Вторичка: сравнить капитальный и косметический', cmp:['capital', 'cosm'] },
     { id:'capital', cls:'flat', house:'old', name:'Капитальный ремонт квартиры (вторичка)', rate:cv('capital', 14900), min:cv('min_capital', 330000), d:[45, 0.8], mat:'std', gift:true, inc:'Демонтаж, новая проводка и трубы, выравнивание, чистовая отделка' },
@@ -249,10 +249,14 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     return { sum:Math.round(Math.max(a * cv('bathM2', 39900), min)), a:a };
   }
   function sanName(s){ return s.a ? 'Санузел под ключ, ' + m2(s.a) : 'Санузел по минимальной цене'; }
+  function term(t, a){
+    var w = Math.max(2, Math.round((t.d[0] + t.d[1] * a) / 7)), m = t.least;
+    return m && a >= m[0] && w < m[1] ? 'от ' + weeks(m[1]) : '≈ ' + weeks(w);
+  }
   function price(t, a){
     var raw = t.fix || t.rate * a, sum = t.fix || Math.max(raw, t.min);
     return { type:t.name, area:a, rate:t.rate || 0, sum:Math.round(sum), raw:Math.round(raw), minUsed:!t.fix && raw < t.min, min:t.min || 0, over:!!(t.upto && a > t.upto),
-      term:t.wk || t.at && t.at[a] || '≈ ' + weeks(Math.max(2, Math.round((t.d[0] + t.d[1] * a) / 7))), mat:t.mat ? rnd(MAT[t.mat] * a) : 0, gift:t.gift, inc:t.inc, note:t.note || '', san:t.san || '' };
+      term:t.wk || term(t, a), mat:t.mat ? rnd(MAT[t.mat] * a) : 0, gift:t.gift, inc:t.inc, note:t.note || '', san:t.san || '' };
   }
   function result(){
     var t = st.t, a = st.area;
