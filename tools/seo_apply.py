@@ -6,7 +6,7 @@
 import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, LIST_TITLE, FLAT_TERM, FAQ_TERM, CARD_TERM, CARD_FLAT, ROW_TERM, FAQ_KEY, ROW_NAME, term, term_cell, term_text
+from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, LIST_TITLE, MENU, menu_price, FLAT_TERM, FAQ_TERM, CARD_TERM, CARD_FLAT, ROW_TERM, FAQ_KEY, ROW_NAME, term, term_cell, term_text
 import office, rajony
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
@@ -249,6 +249,16 @@ def foot(p, s):
     if n != 1: warn.append(f'{p}: подвал с контактами — найдено {n}')
     return s
 
+# ---------- цены услуг в меню: одни и те же на всех страницах и в шаблоне объектов ----------
+MENU_LINK = re.compile(r'(<a (?:class="mn-svc" )?href="[^"]*uslugi/([\w-]+)\.html">(?:(?!</a>).)*?<em>)([^<]*₽[^<]*)(</em></a>)', re.S)
+def menu(p, s):
+    i, j = s.find('<header'), s.find('</header>')
+    if i < 0 or j < 0: return s
+    def f(m):
+        if m[2] not in MENU: warn.append(f'{p}: в меню нет цены для {m[2]}'); return m[0]
+        new = menu_price(m[2]); return m[0] if strip(m[3]) == new else m[1] + new.replace(' ', '\u00a0') + m[4]     # отличие только в виде пробелов не трогаем
+    return s[:i] + MENU_LINK.sub(f, s[i:j]) + s[j:]
+
 # ---------- районные страницы: вступление, подпись к таблице, пример, ответы ----------
 def district(p, s):
     r = rajony.PAGE[p]
@@ -278,7 +288,7 @@ for p in PAGES:
     if p in rajony.PAGE: s = district(p, s)
     if p in CARD_TERM or p in ('index.html', 'ceny.html'): s = price_terms(p, s)
     if p == 'kontakty.html': s = block(p, s, 'ofis', 'before', '<div class="box"><small>Где работаем</small>', office.CARD)
-    s = foot(p, s); s = san(p, s)
+    s = foot(p, s); s = san(p, s); s = menu(p, s)
     if p in FEATURE: s = block(p, s, 'obekt', 'before', '<div data-sm="portfolio"', feature(p))
     if BIG and p in BIG_AT: s = block(p, s, 'kvartira', *BIG_AT[p], big(p))
     # index.html и лишние ./ во внутренних ссылках
@@ -292,7 +302,7 @@ for p in PAGES:
     if s != o: open(p, 'w', encoding='utf-8').write(s); changed.append(p)
 s = o = rd('obekt.html')
 for old, new in REPL['*']: s = s.replace(old, new)
-s = foot('obekt.html', s)
+s = menu('obekt.html', foot('obekt.html', s))
 if s != o: open('obekt.html', 'w', encoding='utf-8').write(s); changed.append('obekt.html — после этого запустите tools/build_objects.py')
 print('изменено страниц:', len(changed)); [print('  ', x) for x in changed]
 if warn: print('ВНИМАНИЕ:'); [print('  ', w) for w in warn]; sys.exit(1)
