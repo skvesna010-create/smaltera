@@ -135,3 +135,13 @@ try { (function(){ var q = new URLSearchParams(location.search), u = JSON.parse(
     box.dataset.live = '1'; box.classList.add('mn-objw'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
+/* Большая карточка объекта [data-fobj]: собрана в HTML, а если цифры или фото поменяли в админке — берём свежие; объект удалён — убираем карточку */
+(function(){
+  function sync(){ var SM = window.SM || {}; if (!SM.projects) return;
+    document.querySelectorAll('[data-fobj]').forEach(function(c){
+      var p = SM.projects.filter(function(x){ return x && !x.demo && x.id === c.getAttribute('data-fobj'); })[0]; if (!p){ c.remove(); return; }
+      function set(k, v){ var e = c.querySelector('[data-f="' + k + '"]'); if (e && v) e.textContent = v; }
+      set('title', String(p.title || '').trim()); set('price', p.price); set('area', p.area && String(p.area).replace('.', ',') + ' м²'); set('days', p.days && p.days + ' ' + (p.days % 10 === 1 && p.days % 100 !== 11 ? 'день' : p.days % 10 >= 2 && p.days % 10 <= 4 && (p.days % 100 < 12 || p.days % 100 > 14) ? 'дня' : 'дней')); set('year', p.year && p.year + ' год');
+      var n = (p.smeta || []).length, l = c.querySelector('[data-f="smeta"]'); if (l && n) l.textContent = 'Посмотреть смету из ' + n + (n % 10 === 1 && n % 100 !== 11 ? ' раздела' : ' разделов'); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
+})();

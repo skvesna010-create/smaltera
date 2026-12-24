@@ -478,3 +478,9 @@ h1,h2,h3,h4,.ck,.ck *{font-family:var(--font)!important}
 .cmp-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .cmp-b .btn{flex:1 1 200px;justify-content:center;text-align:center}
 @media(max-width:860px){.cmp{grid-template-columns:1fr}}
+/* санузел к тарифу, где он считается отдельно */
+.c-san{display:grid;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg)}
+.c-san[hidden],.c-san [hidden]{display:none!important}
+.c-san .c-san-l{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.45;cursor:pointer}
+.c-san .c-san-l input{width:20px;height:20px;min-height:0;flex:none;margin:1px 0 0;padding:0;accent-color:var(--acc)}
+.c-san-m{justify-self:start;padding:0;border:0;background:none;color:var(--acc);font:inherit;font-size:15px;font-weight:600;text-align:left;text-decoration:underline;cursor:pointer;min-height:32px}
