@@ -98,3 +98,4 @@ header.mn{background:rgba(242,243,244,.94)!important;backdrop-filter:saturate(1.
 @media (max-width:860px){.fobj{grid-template-columns:1fr}.fobj-im{min-height:0;aspect-ratio:4/3}.fobj-t{padding:22px 20px 24px}.fobj-b .btn{width:100%}}
 /* таблица с текстом (состав работ): на телефоне подпись над ячейкой, текст слева */
 @media (max-width:760px){html body .ptbl.txt.t-cards td[data-label]{display:block!important;text-align:left!important}html body .ptbl.txt.t-cards td[data-label]::before{display:block!important;text-align:left!important;max-width:none!important;margin:0 0 2px!important}}
+.mn-mob-svc{grid-template-columns:minmax(0,1fr)}.mn-mob-svc em{flex:none}
