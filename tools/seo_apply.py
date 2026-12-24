@@ -6,7 +6,7 @@
 import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, LIST_TITLE, FLAT_TERM, FAQ_TERM, term_cell
+from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, LIST_TITLE, FLAT_TERM, FAQ_TERM, CARD_TERM, CARD_FLAT, ROW_TERM, FAQ_KEY, ROW_NAME, term, term_cell, term_text
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
@@ -95,6 +95,26 @@ def terms(p, s):
     q, ans = FAQ_TERM[p]
     s, n = re.subn(rf'(<summary>{re.escape(q)}</summary><p>).*?(</p>)', lambda x: x[1] + ans + x[2], s, flags=re.S)
     if n != 1: warn.append(f'{p}: ответ «{q}» — найдено {n}')
+    return s
+
+# ---------- сроки в ценовых карточках услуг и в таблицах цен на главной и в прайсе ----------
+def price_terms(p, s):
+    def sub(rx, f, s, what, need=1):
+        s, n = re.subn(rx, f, s, flags=re.S)
+        if n != need: warn.append(f'{p}: срок, {what} — найдено {n}')
+        return s
+    if p in CARD_TERM:
+        k = CARD_TERM[p]
+        for a, l in CARD_FLAT.items(): s = sub(rf'(<span>около {a}(?:\s|&nbsp;)м² · )[^<]*(</span>)', lambda m: m[1] + term_text(k, l, a) + m[2], s, f'карточка {a} м²')
+        s = sub(r'<span><b>(?:от|около) \d+ недель</b>срок[^<]*</span>', lambda m: f'<span><b>{term_text(k, "1k", 38)}</b>срок, 1-комн. 38 м²</span>', s, 'плашка')
+        if k == 'turnkey':
+            q, old, new = FAQ_KEY; s = sub(rf'(<summary>{re.escape(q)}</summary><p>)(?:{re.escape(old)}|{re.escape(new)})', lambda m: m[1] + new, s, 'ответ')
+    else:
+        for u, k in ROW_TERM.items():       # строка таблицы цен: ссылка на услугу, срок — в последней ячейке
+            s = sub(rf'(<tr[^>]*><td[^>]*>(?:<a href="uslugi/{u}\.html">|<b>{ROW_NAME[k]}</b><span>)(?:(?!</tr>).)*<td[^>]*>)[^<]*недел[^<]*(</td></tr>)', lambda m: m[1] + term_text(k, '2k', 56).replace(' недел', '\u00a0недел') + m[2], s, f'строка {u}')
+        if p == 'index.html':               # «Сколько длится ремонт»: числа без слова «недель», единица — в заголовке таблицы
+            for a, l in CARD_FLAT.items():
+                for k in ('cosm', 'turnkey', 'capital'): s = sub(rf'(<span>{a} м²</span></td>(?:(?!</tr>).)*<td data-l="{ROW_NAME[k]}">)[^<]*(</td>)', lambda m: m[1] + ' '.join(map(str, term(k, l, a))) + m[2], s, f'{ROW_NAME[k]}, {a} м²')
     return s
 
 # ---------- под таблицами цен: в каких тарифах санузел под ключ не входит ----------
@@ -229,6 +249,7 @@ for p in PAGES:
     if m and len(html.unescape(m[1])) > 70 and ' — цены на работы | ' in m[1]: s = meta(s, html.unescape(m[1]).replace(' — цены на работы | ', ' | '))
     for name, where, anchor, body in BLOCKS.get(p, []): s = block(p, s, name, where, anchor, body)
     if p in FLAT_TERM: s = terms(p, s)
+    if p in CARD_TERM or p in ('index.html', 'ceny.html'): s = price_terms(p, s)
     s = san(p, s)
     if p in FEATURE: s = block(p, s, 'obekt', 'before', '<div data-sm="portfolio"', feature(p))
     if BIG and p in BIG_AT: s = block(p, s, 'kvartira', *BIG_AT[p], big(p))

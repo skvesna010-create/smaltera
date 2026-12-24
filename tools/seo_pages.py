@@ -104,6 +104,13 @@ FAQ_TERM = {p: (q, _ans(p, x, y)) for p, q, x, y in (
  ('remont-trehkomnatnoj-kvartiry.html', 'Сколько длится ремонт трёшки?', 'Для трёхкомнатной квартиры' + _CK, _CAP),
  ('remont-evrotreshki.html', 'Сколько длится ремонт евротрёшки?', 'Для евротрёшки {a} м² ремонт новостройки без отделки занимает {newb}, ремонт под ключ — {key}.', 'На капитальный ремонт закладывайте {cap}.'))}
 
+# страницы услуг и общие таблицы цен: срок по тому же расчёту. Карточки — для 38, 56 и 75 м², таблицы — для 56 м²
+CARD_TERM = {'uslugi/remont-pod-klyuch.html': 'turnkey', 'uslugi/dizajnerskij-remont.html': 'design', 'uslugi/kapitalnyj-remont.html': 'capital'}
+CARD_FLAT = {38: '1k', 56: '2k', 75: '3k'}
+ROW_TERM = {'remont-pod-klyuch': 'turnkey', 'dizajnerskij-remont': 'design', 'kapitalnyj-remont': 'capital', 'kosmeticheskij-remont': 'cosm'}
+ROW_NAME = {'turnkey': 'Под ключ', 'design': 'Дизайнерский', 'capital': 'Капитальный', 'cosm': 'Косметический'}
+FAQ_KEY = ('Сколько длится ремонт под ключ двухкомнатной квартиры?', 'Обычно от 10 до 14 недель.', f'Для квартиры 56 м² — {term_text("turnkey", "2k", 56)}.')
+
 def to_calc(t, h, l, a, s=None): return f'../#calc={t}&amp;h={h}&amp;l={l}&amp;a={a}' + (f'&amp;s={s}' if s else '')
 def card(t, h, l, a, term):
     """Ссылка на расчёт под сроком в ценовой карточке."""
@@ -134,7 +141,7 @@ REPL = {
   ('Для ванной указывайте площадь санузла.</p>', 'Для ванной указывайте площадь санузла, можно с сотыми: 3,96 м².</p>'),
   ('<a href="/dizajn-proekt.html">Дизайн-проект <b>в подарок</b></a><a href="/ceny.html">Натяжные', '<a href="/uslugi/remont-vtorichki.html">Косметический ремонт вторички <b>от 4 900 ₽/м²</b></a><a href="/uslugi/remont-sanuzla.html">Санузел <b>от 149 000 ₽</b></a><a href="/uslugi/remont-tualeta.html">Туалет <b>от 89 000 ₽</b></a><a href="/uslugi/remont-kuhni.html">Кухня <b>от 120 000 ₽</b></a><a href="/dizajn-proekt.html">Дизайн-проект <b>в подарок</b></a><a href="/ceny.html">Натяжные'),
  ],
- 'uslugi/remont-pod-klyuch.html': [FLAT1, term3('от 10 недель', 'от 12 недель'),
+ 'uslugi/remont-pod-klyuch.html': [FLAT1,
   ('<h2>Сколько стоит ремонт под ключ: готовые суммы по квартирам</h2>', '<h2>Цены по типу квартиры</h2>'),
   ('Точная сумма — в договоре после бесплатного замера. <a', 'Нажмите на сумму, чтобы открыть этот расчёт в калькуляторе. Точная сумма — в договоре после бесплатного замера. <a')],
  # сроки капитального утверждены 24.12.2026: 38 м² — 12, 56 м² — 14, 75 м² — 16 недель
