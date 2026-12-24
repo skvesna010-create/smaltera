@@ -6,7 +6,7 @@
 import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, LIST_TITLE
+from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, LIST_TITLE, FLAT_TERM, FAQ_TERM, term_cell
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
@@ -82,6 +82,20 @@ def cells(p, s):
                 out = out.replace(r, r2, 1)
         return out
     return re.sub(r'<table class="ptbl[^"]*">.*?</table>', table, s, flags=re.S)
+
+# ---------- сроки на страницах планировок: колонка таблицы и ответ о сроках из одного расчёта ----------
+def terms(p, s):
+    l, a = FLAT_TERM[p]; m = re.search(r'<table class="ptbl mx">.*?</table>', s, re.S); t = m[0]
+    if '<th>Срок' in t:
+        t = re.sub(r'<th>Срок[^<]*</th>', f'<th>Срок для {a}\u00a0м²</th>', t)
+        for name, k in {'Косметический': 'cosm', 'Новостройка': 'newb', 'Под ключ': 'turnkey', 'Капитальный': 'capital', 'Дизайнерский': 'design'}.items():
+            t, n = re.subn(rf'(<b>{name}</b>(?:(?!</tr>).)*<td>)[^<]*(</td></tr>)', lambda x: x[1] + term_cell(k, l, a) + x[2], t, flags=re.S)
+            if n != 1: warn.append(f'{p}: срок «{name}» — строк {n}')
+        s = s[:m.start()] + t + s[m.end():]
+    q, ans = FAQ_TERM[p]
+    s, n = re.subn(rf'(<summary>{re.escape(q)}</summary><p>).*?(</p>)', lambda x: x[1] + ans + x[2], s, flags=re.S)
+    if n != 1: warn.append(f'{p}: ответ «{q}» — найдено {n}')
+    return s
 
 # ---------- под таблицами цен: в каких тарифах санузел под ключ не входит ----------
 def san(p, s):
@@ -214,6 +228,7 @@ for p in PAGES:
     m = re.search(r'<title>(.*?)</title>', s, re.S)
     if m and len(html.unescape(m[1])) > 70 and ' — цены на работы | ' in m[1]: s = meta(s, html.unescape(m[1]).replace(' — цены на работы | ', ' | '))
     for name, where, anchor, body in BLOCKS.get(p, []): s = block(p, s, name, where, anchor, body)
+    if p in FLAT_TERM: s = terms(p, s)
     s = san(p, s)
     if p in FEATURE: s = block(p, s, 'obekt', 'before', '<div data-sm="portfolio"', feature(p))
     if BIG and p in BIG_AT: s = block(p, s, 'kvartira', *BIG_AT[p], big(p))
