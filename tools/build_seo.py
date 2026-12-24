@@ -99,8 +99,7 @@ for d in DISTRICTS:
 url = SITE + HUB
 h1 = 'Ремонт квартир по районам Екатеринбурга'
 desc = 'Ремонт квартир во всех районах Екатеринбурга: Академический, Верх-Исетский, Железнодорожный, Кировский, Ленинский, Октябрьский, Орджоникидзевский, Чкаловский. Бесплатный замер, цена в договоре.'
-cards = ''.join(f'<a class="dcard" href="remont-kvartir-{d["slug"]}.html"><b>{e(d["name"])}</b><span>{e(", ".join(d["micro"]))}</span>'
-                f'<em>от {nb(rub(P[min(d["focus"], key=lambda k: P[k])]))}/м²</em></a>' for d in DISTRICTS)
+cards = ''.join(f'<a class="dcard" href="remont-kvartir-{d["slug"]}.html"><b>{e(d["name"])}</b><span>{e(", ".join(d["micro"]))}</span></a>' for d in DISTRICTS)
 hubfaq = [('В какие районы вы выезжаете?', 'Во все районы Екатеринбурга, включая Кольцово. Замер и смета бесплатно.'),
           ('Цена зависит от района?', 'Нет. Цена зависит от площади, состояния квартиры и выбранной отделки. Район влияет только на то, какие дома в нём чаще встречаются.'),
           ('Как быстро приедет замерщик?', 'Обычно в течение 1–2 дней в удобное вам время, включая выходные.')]
@@ -108,7 +107,7 @@ ld = [crumbs_ld([('Главная', SITE), ('Ремонт по районам', 
       {"@type": "Service", "name": h1, "areaServed": {"@type": "City", "name": "Екатеринбург"}, "provider": PROVIDER}]
 body = (f'<div class="crumbs"><a href="./">Главная</a> / Ремонт по районам</div>\n'
         f'<section class="pg-hero"><div><h1>{h1}</h1><p class="lead">Делаем ремонт во всех районах города. У каждого района свой жилой фонд: где-то больше новостроек, где-то хрущёвок и сталинок. '
-        'Выберите свой район, чтобы посмотреть цены и на что мы обращаем внимание.</p></div></section>\n'
+        'Выберите свой район, чтобы посмотреть, какие в нём дома и на что мы обращаем внимание при ремонте.</p></div></section>\n'
         f'<section class="blk" style="border:0;padding-top:0"><div class="dgrid">{cards}</div></section>\n'
         '<div data-sm="portfolio"></div>\n' + cta() + '\n' + GUAR.format(p='') + '\n' + faq_html('Вопросы о выезде и ценах', hubfaq))
 save(HUB, main_(head(tpl, h1 + ' — цены на работы | Домилия', desc, url, h1, ld), body))

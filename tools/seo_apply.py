@@ -6,7 +6,7 @@
 import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED
+from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, LIST_TITLE
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
@@ -120,16 +120,27 @@ def big(p):
          f'<p class="fobj-p"><b data-f="price">{e(x["price"])}</b> за работы. Материалы отдельно.</p>'
          f'<div class="fobj-b"><a class="{b1}" href="{u}#smeta" data-f="smeta">Посмотреть смету из {n} {"раздела" if n % 10 == 1 and n % 100 != 11 else "разделов"}</a><a class="{b2}" href="{"" if home else pre}#calc=my&amp;t=flat">Рассчитать мою квартиру</a></div></div></div>')
     return c if home else '<section class="blk"><h2>Пример: сколько стоил ремонт целой квартиры</h2><p class="sub">Посмотрите, сколько стоили работы и сколько времени занял ремонт. В смете видно, за что платил заказчик.</p>' + c + '</section>'
+def feature(p):
+    """Местный объект первым: фото и цифры из карточки, ссылка сразу на смету."""
+    h2, _, oid, h3, text, btn, extra = FEATURE[p]; x = next(q for q in PROJ if q['id'] == oid); u = f'obekty/{oid}/'
+    # общий план вместо детали; фото того же объекта, порядок фото в админке не меняем
+    ph = next((q for q in x['photos'] if COVER[0] in q['src'] or 'remont-sanuzla-pod-klyuch-vurci' in q['src']), x['photos'][0]); alt = COVER[1] if COVER[0] in ph['src'] else (ph.get('alt') or x['title']).strip()
+    v = dict(area=ar(x), days=days(x['days']), price=x['price'], trap=next((f'{n:,}'.replace(',', ' ') + ' ₽' for t, n in x['smeta'] if 'трап' in t), ''))
+    return (f'<section class="blk"><h2>{h2}</h2><div class="fobj" style="margin-top:24px"><a class="fobj-im" href="{u}" tabindex="-1" aria-hidden="true"><img src="/{ph["src"].lstrip("/")}" alt="{ea(alt)}" loading="lazy"></a>'
+            f'<div class="fobj-t"><h3><a href="{u}">{h3.format(**v)}</a></h3><p>{text.format(**v)}</p><div class="fobj-b"><a class="btn" href="{u}#smeta">{btn.format(**v)}</a></div>' + (f'<p>{extra}</p>' if extra else '') + '</div></div></section>')
 def objs(p, s):
     pre = '../' if '/' in p else ''
     def f(m):
         if 'data-only="design"' in m[1]: return m[0]
         g = lambda k: (re.search(k + r'="([^"]*)"', m[1]) or [0, ''])[1]
-        L = sorted((x for x in PROJ if not (BIG and p in BIG_AT and x is BIG)), key=lambda x: rank(x, g('data-service'), g('data-first')))
+        L = sorted((x for x in PROJ if not (BIG and p in BIG_AT and x is BIG) and not (p in FEATURE and x['id'] == FEATURE[p][2])), key=lambda x: rank(x, g('data-service'), g('data-first')))
         a = ''.join(f'<a href="{pre}obekty/{x["id"]}/">{e(x["title"].strip())}, {ar(x)} м², {days(x["days"])}, работы {e(x["price"])}</a>' for x in L)
         at = re.sub(r' data-exclude="[^"]*"', '', m[1]) + (f' data-exclude="{BIG["id"]}"' if BIG and p in BIG_AT else '')
-        return f'<div{at}><p class="dchips">{a}</p></div>'
-    return re.sub(r'<div([^>]*data-sm="(?:portfolio|projects)"[^>]*)>(?:<p class="dchips">.*?</p>)?</div>', f, s, flags=re.S)
+        h = ''
+        if p in LIST_TITLE:
+            at = re.sub(r' data-(?:title|text)="[^"]*"', '', at) + f' data-title="{ea(LIST_TITLE[p])}" data-text="Фото, сроки и стоимость работ. Нажмите на объект, чтобы посмотреть смету."' + (f' data-exclude="{FEATURE[p][2]}"' if p in FEATURE else ''); h = f'<h2>{LIST_TITLE[p]}</h2>'
+        return f'<div{at}>{h}<p class="dchips">{a}</p></div>'
+    return re.sub(r'<div([^>]*data-sm="(?:portfolio|projects)"[^>]*)>(?:<h2>[^<]*</h2>)?(?:<p class="dchips">.*?</p>)?</div>', f, s, flags=re.S)
 def home_objs(s):
     c = ''.join(f'<a class="ob" href="/obekty/{x["id"]}/"><span class="im"><img src="/{(x["photos"][0].get("sm") or x["photos"][0]["src"]).lstrip("/")}" alt="{ea(x["photos"][0].get("alt") or x["title"])}" loading="lazy"><i class="ob-n">{len(x["photos"])} фото</i></span>'
                 f'<small>{e(x["type"])} · {e(x["district"])}</small><h3>{e(x["title"].strip())}</h3><span class="row"><span>{ar(x)} м² · {days(x["days"])}</span><b>{e(x["price"])}</b></span></a>' for x in sorted((x for x in PROJ if x is not BIG), key=rank)[:6])
@@ -204,6 +215,7 @@ for p in PAGES:
     if m and len(html.unescape(m[1])) > 70 and ' — цены на работы | ' in m[1]: s = meta(s, html.unescape(m[1]).replace(' — цены на работы | ', ' | '))
     for name, where, anchor, body in BLOCKS.get(p, []): s = block(p, s, name, where, anchor, body)
     s = san(p, s)
+    if p in FEATURE: s = block(p, s, 'obekt', 'before', '<div data-sm="portfolio"', feature(p))
     if BIG and p in BIG_AT: s = block(p, s, 'kvartira', *BIG_AT[p], big(p))
     # index.html и лишние ./ во внутренних ссылках
     s = re.sub(r'href="((?:\.\./)*)(?:\./)?index\.html(#[^"]*)?"', lambda m: f'href="{m[1] or "./"}{m[2] or ""}"', s)
