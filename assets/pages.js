@@ -75,10 +75,10 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     a.appendChild(tx);
     return a;
   }
-  /* категории портфолио — по виду ремонта */
+  /* категории портфолио — по виду ремонта; объект может входить ещё в несколько: поле cats в data.js, например ["pod-klyuch"] */
   var CATS = [['pod-klyuch', 'Ремонт под ключ', ['remont-pod-klyuch']], ['kapitalnyj', 'Капитальный ремонт', ['kapitalnyj-remont']], ['novostrojki', 'В новостройках', ['remont-v-novostrojke']],
     ['vannye', 'Ванные и санузлы', ['remont-vannoj']], ['dizajnerskij', 'Дизайнерский ремонт', ['dizajnerskij-remont']], ['kosmeticheskij', 'Косметический', ['kosmeticheskij-remont']]];
-  function catOf(p){ for (var i = 0; i < CATS.length; i++) if (CATS[i][2].indexOf(p.service) > -1) return CATS[i]; return null; }
+  function inCat(p, c){ return c[2].indexOf(p.service) > -1 || (p.cats || []).indexOf(c[0]) > -1; }   /* одна проверка для кнопок, счётчиков и карточек */
   function isDesign(p){ return p.service === 'dizajn-proekt'; }
   function roomsOf(p){ var R = []; (p.photos || []).forEach(function(x){ var r = x && x.room; if (r && R.indexOf(r) < 0) R.push(r); }); return R; }
   function renderProjects(box){
@@ -94,19 +94,22 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     var grid = el('div', 'pj-grid'), PAGE = 12, shown = PAGE, curCat = '';
     var cards = list.map(function(p){ var c = projCard(p); grid.appendChild(c); return c; });
     var more = el('button', 'btn ghost pj-more', ''); more.type = 'button';
-    function apply(){ var n = 0, tot = 0; cards.forEach(function(c, k){ var ok = !curCat || (catOf(list[k]) || [])[0] === curCat; if (ok) tot++; c.hidden = !ok || ++n > shown; });
+    function apply(){ var n = 0, tot = 0, cat = CATS.filter(function(c){ return c[0] === curCat; })[0]; cards.forEach(function(c, k){ var ok = !cat || inCat(list[k], cat); if (ok) tot++; c.hidden = !ok || ++n > shown; });
       var left = tot - Math.min(tot, shown); more.hidden = left <= 0; more.textContent = 'Показать ещё ' + Math.min(left, PAGE) + ' из ' + left; }
     more.onclick = function(){ shown += PAGE; apply(); };
     if (box.dataset.filter && !design){
-      var chips = el('div', 'qnav pj-filter'), used = CATS.filter(function(c){ return list.some(function(p){ return catOf(p) === c; }); });
+      var chips = el('div', 'qnav pj-filter'), used = CATS.filter(function(c){ return list.some(function(p){ return inCat(p, c); }); });
+      function pick(id){ curCat = id; shown = PAGE; chips.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x.dataset.cat === id); x.setAttribute('aria-pressed', x.dataset.cat === id); }); apply(); }
       function chip(id, name, n){ var b = el('button', id === curCat ? 'on' : '', name + ' · ' + n); b.type = 'button'; b.dataset.cat = id;
-        b.onclick = function(){ curCat = id; shown = PAGE; chips.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x.dataset.cat === id); }); apply(); try { history.replaceState(null, '', id ? '#' + id : location.pathname); } catch(e){} };
+        b.setAttribute('aria-pressed', id === curCat);
+        b.onclick = function(){ pick(id); try { history.replaceState(null, '', id ? '#' + id : location.pathname + location.search); } catch(e){} };
         chips.appendChild(b); }
       var h0 = (location.hash || '').slice(1); if (used.some(function(c){ return c[0] === h0; })) curCat = h0;
-      chip('', 'Все', list.length); if (used.length > 1) used.forEach(function(c){ chip(c[0], c[1], list.filter(function(p){ return catOf(p) === c; }).length); });
+      chip('', 'Все', list.length); if (used.length > 1) used.forEach(function(c){ chip(c[0], c[1], list.filter(function(p){ return inCat(p, c); }).length); });
       var dn = all.filter(isDesign).length, dl = el('a', 'pj-dlink', 'Наши дизайн-проекты' + (dn ? ' · ' + dn : '') + ' →'); dl.href = ROOT + 'dizajn-proekty.html'; chips.appendChild(dl);
       box.appendChild(chips);
-      window.addEventListener('hashchange', function(){ var hh = (location.hash || '').slice(1); if (hh && !used.some(function(c){ return c[0] === hh; })) return; curCat = hh; shown = PAGE; chips.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x.dataset.cat === hh); }); apply(); });
+      window.addEventListener('hashchange', function(){ var hh = (location.hash || '').slice(1); if (hh && !CATS.some(function(c){ return c[0] === hh; })) return;   /* чужой якорь */
+        pick(used.some(function(c){ return c[0] === hh; }) ? hh : ''); });
     }
     box.appendChild(grid); box.appendChild(more); apply();
   }
@@ -325,7 +328,9 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     var id = box.dataset.id || new URLSearchParams(location.search).get('id');
     var p = id && byId(id);
     var h1 = document.querySelector('.pg-hero h1'), lead = document.querySelector('.pg-hero .lead');
+    if (!p && box.firstElementChild) return;   /* данных нет — оставляем готовый текст, фото и смету из HTML */
     if (!p){ h1.textContent = 'Объект не найден'; lead.innerHTML = 'Возможно, ссылка устарела. <a href="' + ROOT + 'obekty.html">Посмотреть все объекты</a>'; return; }
+    var was = box.querySelector('.ob2-main img'); box.textContent = '';   /* первый кадр из HTML переезжает в галерею, без повторной загрузки */
     document.body.classList.add('has-ob2');
     /* расчёт открывается с выбором клиента; площадь объекта подставляет только кнопка «Взять площадь» */
     var MY = ROOT + '#calc=my&t=' + (p.service === 'remont-vannoj' ? 'bath' : 'flat');
@@ -341,14 +346,14 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     var cr = document.querySelector('.crumbs .cur'); if (cr) cr.textContent = p.title;
 
     /* галерея по помещениям + карточка заказа */
-    var lay = el('div', 'ob2'), gal = el('div', 'ob2-gal'), main = el('div', 'ob2-main'), all = p.photos || [], cur = all, mi = img(PS(all[0]), PA(all[0], p.title)), gi = 0;
+    var lay = el('div', 'ob2'), gal = el('div', 'ob2-gal'), main = el('div', 'ob2-main'), all = p.photos || [], cur = all, mi = was && was.src === U(PS(all[0])) ? was : img(PS(all[0]), PA(all[0], p.title)), gi = 0;
     smGoal('object_view');
     main.appendChild(mi); if (p.demo) main.appendChild(badge());
     var cnt = el('span', 'ob2-count'), rl = el('span', 'ob2-room'); main.appendChild(cnt); main.appendChild(rl); main.appendChild(el('span', 'ob2-zoom', 'Нажмите, чтобы увеличить'));
     var th = el('div', 'ob2-th'), pb = el('button', 'ob2-nav p', '‹'), nb = el('button', 'ob2-nav n', '›'); pb.type = nb.type = 'button'; pb.setAttribute('aria-label', 'Предыдущее фото'); nb.setAttribute('aria-label', 'Следующее фото');
     pb.onclick = function(e){ e.stopPropagation(); show(gi - 1); }; nb.onclick = function(e){ e.stopPropagation(); show(gi + 1); };
     main.appendChild(pb); main.appendChild(nb);
-    function show(i){ if (!cur.length) return; gi = (i + cur.length) % cur.length; mi.src = U(PS(cur[gi])); mi.alt = PA(cur[gi], p.title); cnt.textContent = (gi + 1) + ' / ' + cur.length; rl.textContent = (cur[gi] && cur[gi].room) || ''; rl.hidden = !rl.textContent;
+    function show(i){ if (!cur.length) return; gi = (i + cur.length) % cur.length; var s = U(PS(cur[gi])); if (mi.src !== s) mi.src = s; mi.alt = PA(cur[gi], p.title); cnt.textContent = (gi + 1) + ' / ' + cur.length; rl.textContent = (cur[gi] && cur[gi].room) || ''; rl.hidden = !rl.textContent;
       th.querySelectorAll('button').forEach(function(b, k){ b.classList.toggle('on', k === gi); if (k === gi && th.scrollWidth > th.clientWidth) th.scrollLeft = b.offsetLeft - th.clientWidth / 2 + b.offsetWidth / 2; }); }
     function setList(L){ cur = L; th.innerHTML = ''; pb.hidden = nb.hidden = L.length < 2; th.hidden = L.length < 2;
       L.forEach(function(src, k){ var b = el('button'); b.type = 'button'; b.setAttribute('aria-label', 'Фото ' + (k + 1)); b.appendChild(img(PSM(src), '')); b.onclick = function(){ show(k); }; th.appendChild(b); }); show(0); }
@@ -473,7 +478,8 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     if (at) at.parentNode.insertBefore(sec, at.nextSibling);
     else { var ctas = main.querySelectorAll('section.cta'), last = ctas[ctas.length - 1]; if (last) main.insertBefore(sec, last); else main.appendChild(sec); }
   })();
-  document.querySelectorAll('[data-sm]').forEach(function(b){ var f = R[b.dataset.sm]; if (f){ b.textContent = ''; f(b); } });   /* внутри блоков в HTML лежат простые ссылки для поиска — их заменяют карточки */
+  document.querySelectorAll('[data-sm]').forEach(function(b){ var f = R[b.dataset.sm]; if (!f || (!window.SM && b.firstElementChild)) return;   /* data.js не загрузился — готовый HTML не трогаем */
+    if (f !== renderProject) b.textContent = ''; f(b); });   /* внутри блоков в HTML лежат простые ссылки для поиска — их заменяют карточки */
   /* смету рисует скрипт, поэтому к якорю #smeta докручиваем после отрисовки */
   if (location.hash === '#smeta'){ var toS = function(){ var e = document.getElementById('smeta'); if (e) e.scrollIntoView({ block:'start', behavior:'instant' }); }; toS(); window.addEventListener('load', toS); }
   var n = document.querySelector('[data-sm-notice]');

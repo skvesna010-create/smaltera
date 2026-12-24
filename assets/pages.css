@@ -181,3 +181,4 @@ article .tw{margin:18px 0}
 .of-l{display:grid;gap:4px;justify-items:start}
 .of-l a{padding:6px 0;font-weight:600}
 @media (max-width:620px){.ct .box b.big{font-size:25px;line-height:1.25}}
+#smeta{scroll-margin-top:90px}
