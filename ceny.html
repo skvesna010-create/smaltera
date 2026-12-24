@@ -90,7 +90,7 @@ function wrong(){return ZO.checked&&(ZI.value.trim()?!num(ZI,50):!!lost);}
 function san(){if(!opt()||!ZO.checked)return null;if(wrong())return{bad:1};if(!ZI.value.trim())return{sum:BC,a:0};var a=num(ZI,50);return a?{sum:Math.max(a*BM,BC),a:a}:{bad:1};}
 function sq(a){return String(a).replace('.',',')+' м²';}
 /* выбор хранится в этой вкладке и открывается в калькуляторе на главной; личных данных в нём нет. При ошибке прежнюю площадь забываем */
-function keep(){var a=area(),s=rd(),c=cls();s.t=T.value.split('|')[0];s.mem=s.mem||{};s.own=s.own||{};if(a){s.mem[c]=a;s.own[c]=own[c]?true:(s.own[c]||'link');}else{delete s.mem[c];s.own[c]=false;}if(opt()){s.san=ZO.checked;s.sanBad=wrong();s.sanV=ZO.checked&&!s.sanBad?ZI.value.trim():'';}s.hash='';try{sessionStorage.setItem(K,JSON.stringify(s));}catch(e){}}
+function keep(){var a=area(),s=rd(),c=cls(),t=T.value.split('|')[0],H={newb:'new',wbox:'wb',capital:'old'};if(s.t!==t&&H[t])s.h=H[t];s.t=t;s.mem=s.mem||{};s.own=s.own||{};if(a){s.mem[c]=a;s.own[c]=own[c]?true:(s.own[c]||'link');}else{delete s.mem[c];s.own[c]=false;}if(opt()){s.san=ZO.checked;s.sanBad=wrong();s.sanV=ZO.checked&&!s.sanBad?ZI.value.trim():'';}s.hash='';try{sessionStorage.setItem(K,JSON.stringify(s));}catch(e){}}
 function link(e,h){if(e){if(h)e.setAttribute('href',h);else e.removeAttribute('href');}}
 function upd(){var p=T.value.split('|'),a=area(),z=san(),zb=!!(z&&z.bad),ok=!!a&&!zb;was=cls();
 E.hidden=!!a;A.setAttribute('aria-invalid',a?'false':'true');Z.hidden=!opt();ZA.hidden=!ZO.checked;ZE.hidden=ZM.hidden=!zb;ZI.setAttribute('aria-invalid',zb?'true':'false');
