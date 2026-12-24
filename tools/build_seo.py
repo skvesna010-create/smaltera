@@ -7,6 +7,7 @@ import json, os, re, html, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from seo_content import *
+import office
 
 SITE = 'https://domilia.ru/'
 TODAY = '2026-12-11'
@@ -16,7 +17,7 @@ rub = lambda n: f'{round(n):,}'.replace(',', ' ') + ' ₽'
 nb = lambda s: s.replace(' ₽', '&nbsp;₽')
 PHONE = '+7-992-001-43-88'
 PROVIDER = {"@type": "HomeAndConstructionBusiness", "name": "Домилия", "url": SITE, "telephone": PHONE,
-            "address": {"@type": "PostalAddress", "addressLocality": "Екатеринбург", "addressCountry": "RU"}}
+            "address": office.ADDRESS, "hasMap": office.GIS}
 
 def head(h, title, desc, url, og_title, ld, og_type=None):
     h = re.sub(r'<title>.*?</title>', f'<title>{e(title)}</title>', h, flags=re.S)

@@ -7,6 +7,7 @@ import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, LIST_TITLE, FLAT_TERM, FAQ_TERM, term_cell
+import office
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
@@ -175,7 +176,9 @@ def ld(p, s):
     desc = html.unescape(re.search(r'name="description" content="([^"]*)', s)[1])
     def org(n):
         if n.get('@type') == 'HomeAndConstructionBusiness':
-            n['@id'] = ORG
+            n['@id'] = ORG; n['address'] = dict(office.ADDRESS); n['hasMap'] = office.GIS
+            # 9:00–21:00 — время звонков, поэтому часы у телефона, а не у офиса
+            if any(n.pop(k, None) for k in ('openingHours', 'openingHoursSpecification')) or 'contactPoint' in n: n['contactPoint'] = json.loads(json.dumps(office.CONTACT))
             if str(n.get('image', '')).startswith('/'): n['image'] = SITE + n['image'][1:]
     walk(G, org)
     if p == 'index.html':
@@ -217,6 +220,15 @@ def ld(p, s):
     j = '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': G}, ensure_ascii=False).replace('</', '<\\/') + '</script>'
     return s[:m.start()] + j + s[m.end():] if m else s.replace('</head>', j + '\n</head>', 1)
 
+# ---------- подвал: адрес офиса и время звонков, одинаково на главной и внутренних страницах ----------
+def foot(p, s):
+    if '<h4>Контакты</h4>' not in s: return s
+    pre = '/' if p in ('index.html', '404.html') else '../' if '/' in p else ''
+    s, n = re.subn(r'(<h4>Контакты</h4><a [^>]*>[^<]*</a>)(?:<span>Екатеринбург</span><span>Ежедневно 9:00–21:00</span>|<span>Екатеринбург<br>ежедневно 9:00–21:00</span>|<a href="[^"]*#office">[^<]*</a><span>Звонки[^<]*</span>)',
+                   lambda m: f'{m[1]}<a href="{pre}kontakty.html#office">{office.SHORT}</a><span>{office.CALLS}</span>', s)
+    if n != 1: warn.append(f'{p}: подвал с контактами — найдено {n}')
+    return s
+
 changed = []
 for p in PAGES:
     s = o = rd(p)
@@ -229,7 +241,8 @@ for p in PAGES:
     if m and len(html.unescape(m[1])) > 70 and ' — цены на работы | ' in m[1]: s = meta(s, html.unescape(m[1]).replace(' — цены на работы | ', ' | '))
     for name, where, anchor, body in BLOCKS.get(p, []): s = block(p, s, name, where, anchor, body)
     if p in FLAT_TERM: s = terms(p, s)
-    s = san(p, s)
+    if p == 'kontakty.html': s = block(p, s, 'ofis', 'before', '<div class="box"><small>Где работаем</small>', office.CARD)
+    s = foot(p, s); s = san(p, s)
     if p in FEATURE: s = block(p, s, 'obekt', 'before', '<div data-sm="portfolio"', feature(p))
     if BIG and p in BIG_AT: s = block(p, s, 'kvartira', *BIG_AT[p], big(p))
     # index.html и лишние ./ во внутренних ссылках
@@ -243,6 +256,7 @@ for p in PAGES:
     if s != o: open(p, 'w', encoding='utf-8').write(s); changed.append(p)
 s = o = rd('obekt.html')
 for old, new in REPL['*']: s = s.replace(old, new)
+s = foot('obekt.html', s)
 if s != o: open('obekt.html', 'w', encoding='utf-8').write(s); changed.append('obekt.html — после этого запустите tools/build_objects.py')
 print('изменено страниц:', len(changed)); [print('  ', x) for x in changed]
 if warn: print('ВНИМАНИЕ:'); [print('  ', w) for w in warn]; sys.exit(1)
