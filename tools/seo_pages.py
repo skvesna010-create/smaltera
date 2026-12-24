@@ -30,7 +30,6 @@ META = {
   'Разбираем пример для квартиры 56 м². Как учесть черновые и чистовые материалы, проверить стоимость санузла и сравнить две сметы с разным составом работ.', 'Из чего складывается бюджет ремонта квартиры'),
  'obekty.html': ('Наши объекты — фото, сметы и сроки ремонта в Екатеринбурге' + D,
   'Квартира 67 м² в центре, ванная 3,6 м² на Ботанике и санузел 3,96 м² в Пионерском: фото, сроки, стоимость работ и смета по позициям.', None),
- 'remont-kvartir-akademicheskij.html': (None, 'Ремонт квартир в Академическом районе Екатеринбурга: новостройки без отделки и white box. Работы от 9 900 ₽/м², бесплатный замер, цена в договоре, гарантия 3 года.', None),
  'kak-my-rabotaem.html': ('Этапы ремонта квартиры: с чего начать и что за чем' + D, None, None),
 }
 
@@ -256,7 +255,23 @@ FEATURE = {
 }
 LIST_TITLE = {f'remont-kvartir-{x}.html': 'Работы в Екатеринбурге' for x in ('akademicheskij', 'verh-isetskij', 'zheleznodorozhnyj', 'leninskij', 'oktyabrskij', 'ordzhonikidzevskij')} | {k: v[1] for k, v in FEATURE.items()}
 
+# Академический: два состояния новостройки. Ставки, минимумы и суммы — из настроек калькулятора
+AKAD = 'remont-kvartir-akademicheskij.html'
+META[AKAD] = (None, f'Ремонт квартир в Академическом районе Екатеринбурга. Чистовая отделка White Box от {rub(cv("cosm"))}/м², ремонт с нуля от {rub(cv("newb"))}/м². Материалы и санузел отдельно.', None)
+REPL[AKAD] = [('<p class="sub">Стоимость работ для типичных квартир района. Материалы считаются отдельно. Точную сумму закрепим в договоре после бесплатного замера.</p>',
+  f'<p class="sub">Ремонт с нуля в квартире без отделки — {ot(cv("newb"))}/м². Если подготовленные застройщиком стены и пол готовы к чистовой отделке, подойдёт <a href="uslugi/remont-white-box.html">White Box</a> — {ot(cv("cosm"))}/м². Материалы и санузел в обоих вариантах оплачиваются отдельно.</p>')]
+def _akad(a=38, l='1k', b=3.6):
+    bt = f'{b}'.replace('.', ','); byarea = round(cv('bathM2') * b); san = bath(b)
+    def one(name, what, t, h, link):
+        u = to_calc(t, h, l, a, b).replace('../', './', 1)
+        return f'<div><small>{name}</small><b>{ot(work(t, a) + san)}</b><span>{ot(work(t, a))} за {what} + {rub(san)} за санузел</span><a href="{u}">{link}</a></div>'
+    return ex(f'Однушка {a} м² с санузлом {bt} м²',
+      '<p>Расчётный пример: сколько стоят работы в одной и той же квартире при разной подготовке от застройщика.</p><div class="calc c2">'
+      + one('White Box', 'чистовые работы', 'wbox', 'wb', 'Рассчитать White Box с санузлом') + one('Квартира без отделки', 'работы', 'newb', 'new', 'Рассчитать без отделки с санузлом') + '</div>'
+      + (f'<p>Для санузла {bt} м² действует минимум {rub(san)}: по площади вышло бы {bt} × {rub(cv("bathM2"))} = {rub(byarea)}. ' if byarea < san else '<p>') + 'Материалы оплачиваются отдельно. Точную смету составим после бесплатного замера.</p>')
+
 BLOCKS = {
+ AKAD: [('primer', 'before', '</section>\n<div data-sm="portfolio"', _akad())],
  'remont-kvartir-po-rajonam.html': [('stavki', 'before', '<section class="blk" style="border:0;padding-top:0"><div class="dgrid">',
   '<p class="rates">Во всех районах Екатеринбурга действуют одинаковые ставки за работы. '
   f'<a href="uslugi/kosmeticheskij-remont.html">Косметический ремонт</a> — от {rub(cv("cosm"))}/м², <a href="uslugi/remont-v-novostrojke.html">ремонт новостройки без отделки</a> — от {rub(cv("newb"))}/м², '
