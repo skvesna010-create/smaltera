@@ -111,10 +111,10 @@ def price_terms(p, s):
             q, old, new = FAQ_KEY; s = sub(rf'(<summary>{re.escape(q)}</summary><p>)(?:{re.escape(old)}|{re.escape(new)})', lambda m: m[1] + new, s, 'ответ')
     else:
         for u, k in ROW_TERM.items():       # строка таблицы цен: ссылка на услугу, срок — в последней ячейке
-            s = sub(rf'(<tr[^>]*><td[^>]*>(?:<a href="uslugi/{u}\.html">|<b>{ROW_NAME[k]}</b><span>)(?:(?!</tr>).)*<td[^>]*>)[^<]*недел[^<]*(</td></tr>)', lambda m: m[1] + term_cell(k, '2k', 56) + m[2], s, f'строка {u}')
+            s = sub(rf'(<tr[^>]*><td[^>]*>(?:<a href="uslugi/{u}\.html">|<b>{ROW_NAME[k]}</b><span>)(?:(?!</tr>).)*<td[^>]*>)[^<]*недел[^<]*(</td></tr>)', lambda m: m[1] + term_text(k, '2k', 56).replace(' недел', '\u00a0недел') + m[2], s, f'строка {u}')
         if p == 'index.html':               # «Сколько длится ремонт»: числа без слова «недель», единица — в заголовке таблицы
             for a, l in CARD_FLAT.items():
-                for k in ('turnkey', 'capital'): s = sub(rf'(<span>{a} м²</span></td>(?:(?!</tr>).)*<td data-l="{ROW_NAME[k]}">)[^<]*(</td>)', lambda m: m[1] + ' '.join(map(str, term(k, l, a))) + m[2], s, f'{ROW_NAME[k]}, {a} м²')
+                for k in ('cosm', 'turnkey', 'capital'): s = sub(rf'(<span>{a} м²</span></td>(?:(?!</tr>).)*<td data-l="{ROW_NAME[k]}">)[^<]*(</td>)', lambda m: m[1] + ' '.join(map(str, term(k, l, a))) + m[2], s, f'{ROW_NAME[k]}, {a} м²')
     return s
 
 # ---------- под таблицами цен: в каких тарифах санузел под ключ не входит ----------

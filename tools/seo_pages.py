@@ -107,8 +107,8 @@ FAQ_TERM = {p: (q, _ans(p, x, y)) for p, q, x, y in (
 # страницы услуг и общие таблицы цен: срок по тому же расчёту. Карточки — для 38, 56 и 75 м², таблицы — для 56 м²
 CARD_TERM = {'uslugi/remont-pod-klyuch.html': 'turnkey', 'uslugi/dizajnerskij-remont.html': 'design', 'uslugi/kapitalnyj-remont.html': 'capital'}
 CARD_FLAT = {38: '1k', 56: '2k', 75: '3k'}
-ROW_TERM = {'remont-pod-klyuch': 'turnkey', 'dizajnerskij-remont': 'design', 'kapitalnyj-remont': 'capital'}
-ROW_NAME = {'turnkey': 'Под ключ', 'design': 'Дизайнерский', 'capital': 'Капитальный'}
+ROW_TERM = {'remont-pod-klyuch': 'turnkey', 'dizajnerskij-remont': 'design', 'kapitalnyj-remont': 'capital', 'kosmeticheskij-remont': 'cosm'}
+ROW_NAME = {'turnkey': 'Под ключ', 'design': 'Дизайнерский', 'capital': 'Капитальный', 'cosm': 'Косметический'}
 FAQ_KEY = ('Сколько длится ремонт под ключ двухкомнатной квартиры?', 'Обычно от 10 до 14 недель.', f'Для квартиры 56 м² — {term_text("turnkey", "2k", 56)}.')
 
 def to_calc(t, h, l, a, s=None): return f'../#calc={t}&amp;h={h}&amp;l={l}&amp;a={a}' + (f'&amp;s={s}' if s else '')
