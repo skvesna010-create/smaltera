@@ -7,7 +7,9 @@ import json, os, re, html, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from seo_content import *
-import office
+import office, rajony
+from seo_pages import PRESET
+rajony.merge(DISTRICTS)
 
 SITE = 'https://domilia.ru/'
 TODAY = '2026-12-11'
@@ -17,7 +19,12 @@ rub = lambda n: f'{round(n):,}'.replace(',', ' ') + ' ₽'
 nb = lambda s: s.replace(' ₽', '&nbsp;₽')
 PHONE = '+7-992-001-43-88'
 PROVIDER = {"@type": "HomeAndConstructionBusiness", "name": "Домилия", "url": SITE, "telephone": PHONE,
-            "address": office.ADDRESS, "hasMap": office.GIS}
+            "address": office.ADDRESS, "@id": SITE + "#org", "hasMap": office.GIS}
+
+def sample(p):
+    """Страница-образец. Её готовый расчёт (#calc=…) меняем обратно на #quiz: seo_apply.py поставит каждой странице свой."""
+    h = open(p, encoding='utf-8').read(); k = PRESET.get(p)
+    return h.replace('#' + ea(k) + '"', '#quiz"') if k else h
 
 def head(h, title, desc, url, og_title, ld, og_type=None):
     h = re.sub(r'<title>.*?</title>', f'<title>{e(title)}</title>', h, flags=re.S)
@@ -60,7 +67,7 @@ def save(path, h):
     open(path, 'w', encoding='utf-8').write(h); written.append(path)
 
 # ---------- районы ----------
-tpl = open('remont-studii.html', encoding='utf-8').read()
+tpl = sample('remont-studii.html')
 FLATS = [('1-комн., 38 м²', 38), ('2-комн., 56 м²', 56), ('3-комн., 75 м²', 75)]
 HUB = 'remont-kvartir-po-rajonam.html'
 
@@ -81,10 +88,11 @@ for d in DISTRICTS:
     title = f'Ремонт квартир {d["loc"]} Екатеринбурга — цены на работы | Домилия'
     desc = (f'Ремонт квартир {d["loc"]} Екатеринбурга ({", ".join(m for m in d["micro"] if "(" not in m)[:80]}): '
             f'цены за работы от {rub(P[min(d["focus"], key=lambda k: P[k])])}/м², бесплатный замер, цена в договоре, гарантия 3 года.')
+    desc = d.get('desc') or desc
     ld = [crumbs_ld([('Главная', SITE), ('Ремонт по районам', SITE + HUB), (d['name'], url)]), faq_ld(d['faq']),
           {"@type": "Service", "name": h1, "areaServed": {"@type": "AdministrativeArea", "name": d['name'] + ', Екатеринбург'}, "provider": PROVIDER}]
     body = (f'<div class="crumbs"><a href="./">Главная</a> / <a href="{HUB}">Ремонт по районам</a> / {e(d["name"])}</div>\n'
-            f'<section class="pg-hero"><div><h1>{e(h1)}</h1><p class="lead">{e(d["lead"])}</p>'
+            f'<section class="pg-hero"><div><h1>{e(h1)}</h1><p class="lead">{d.get("lead_html") or e(d["lead"])}</p>'
             '<div class="chips dchips">' + ''.join(f'<span>{e(m)}</span>' for m in d['micro']) + '</div></div></section>\n'
             f'<section class="blk" style="border:0;padding-top:0"><h2>Сколько стоит ремонт квартиры {e(d["loc"])}</h2>'
             '<p class="sub">Стоимость работ для типичных квартир района. Материалы считаются отдельно. Точную сумму закрепим в договоре после бесплатного замера.</p>'
@@ -128,7 +136,7 @@ body = ('<div class="crumbs"><a href="./">Главная</a> / Ремонт ев
 save('remont-evrotreshki.html', main_(head(tpl, EVRO['title'], EVRO['desc'], url, EVRO['h1'], ld), body))
 
 # ---------- санузел и туалет ----------
-stpl = open('uslugi/remont-vannoj.html', encoding='utf-8').read()
+stpl = sample('uslugi/remont-vannoj.html')
 hero_img = re.search(r'<div class="sv-img">.*?</div>', stpl, re.S).group(0)
 for S in (SANUZEL, TUALET, *SERV):
     url = f'{SITE}uslugi/{S["slug"]}.html'
@@ -163,7 +171,7 @@ for S in (SANUZEL, TUALET, *SERV):
     save(f'uslugi/{S["slug"]}.html', main_(head(stpl, S['title'], S['desc'], url, S['h1'], ld), body))
 
 # ---------- статьи ----------
-btpl = open('blog/remont-vannoj-oshibki.html', encoding='utf-8').read()
+btpl = sample('blog/remont-vannoj-oshibki.html')
 more = re.search(r'<section class="more">.*?</section>', btpl, re.S).group(0)
 bcta = re.search(r'<div class="cta">.*?</div></div>', btpl, re.S).group(0)
 def block(t, v):

@@ -7,7 +7,7 @@ import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, LIST_TITLE, FLAT_TERM, FAQ_TERM, CARD_TERM, CARD_FLAT, ROW_TERM, FAQ_KEY, ROW_NAME, term, term_cell, term_text
-import office
+import office, rajony
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
@@ -249,6 +249,20 @@ def foot(p, s):
     if n != 1: warn.append(f'{p}: подвал с контактами — найдено {n}')
     return s
 
+# ---------- районные страницы: вступление, подпись к таблице, пример, ответы ----------
+def district(p, s):
+    r = rajony.PAGE[p]
+    def put(rx, new, what):
+        nonlocal s
+        s, n = re.subn(rx, lambda m: m[1] + new + m[2], s, flags=re.S)
+        if n != 1: warn.append(f'{p}: {what} — найдено {n}')
+    put(r'(<p class="lead">).*?(</p>)', r['lead'], 'вступление')
+    put(r'(<p class="sub">).*?(</p>)', rajony.SUB, 'подпись к таблице')
+    for q, t in r['faq'].items(): put(rf'(<summary>{re.escape(ea(q))}</summary><p>).*?(</p>)', t, f'вопрос «{q}»')
+    for q, t in r['tips'].items(): put(rf'(<div><b>{re.escape(q)}</b><span>).*?(</span></div>)', t, f'пункт «{q}»')
+    if 'block' in r: s = block(p, s, 'primer', 'before', '</section>\n<div data-sm="portfolio"', r['block'])
+    return meta(s, None, r['desc'], None)
+
 changed = []
 for p in PAGES:
     s = o = rd(p)
@@ -261,6 +275,7 @@ for p in PAGES:
     if m and len(html.unescape(m[1])) > 70 and ' — цены на работы | ' in m[1]: s = meta(s, html.unescape(m[1]).replace(' — цены на работы | ', ' | '))
     for name, where, anchor, body in BLOCKS.get(p, []): s = block(p, s, name, where, anchor, body)
     if p in FLAT_TERM: s = terms(p, s)
+    if p in rajony.PAGE: s = district(p, s)
     if p in CARD_TERM or p in ('index.html', 'ceny.html'): s = price_terms(p, s)
     if p == 'kontakty.html': s = block(p, s, 'ofis', 'before', '<div class="box"><small>Где работаем</small>', office.CARD)
     s = foot(p, s); s = san(p, s)
