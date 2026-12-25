@@ -1108,7 +1108,7 @@ function objPageHtml(tpl, p){
     .replace(/<meta name="robots" content="[^"]*">/, p.demo ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow">')
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>')
     .replace('<span class="cur">Объект</span>', '<span class="cur">' + escA(p.title) + '</span>')
-    .replace('<h1>Объект</h1>', '<h1>' + escA(p.title) + '</h1>')
+    .replace('<h1>Объект</h1>', '<h1>' + escA(String(p.title || '').replace(/(\d) м²/g, '$1\u00a0м²')) + '</h1>')
     .replace('<p class="lead"></p>', '<p class="lead"><span class="ob2-sub">' + objFacts(p).map(function(x){ return '<span>' + escA(x) + '</span>'; }).join('') + '</span></p>')
     .replace('<div data-sm="project">', (RN && !D ? '<p class="ob-rn"><a href="../../remont-kvartir-' + RN[0] + '.html">Ремонт квартир ' + RN[1] + ' Екатеринбурга</a></p>' : '') + '<div data-sm="project" data-id="' + escA(p.id) + '">' + (p.demo ? '' : objStaticHtml(p)));
   if (D) t = t.replace('href="../../obekty.html">Объекты</a>', 'href="../../dizajn-proekty.html">Дизайн-проекты</a>');
