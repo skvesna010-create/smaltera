@@ -318,6 +318,11 @@ window.SM = {
    "service": "remont-v-novostrojke",
    "type": "Ремонт в новостройке",
    "district": "Центр",
+   "rajon": [
+    "verh-isetskij",
+    "Верх-Исетский район"
+   ],
+   "address": "Октябрьская площадь, 7",
    "area": 67,
    "days": 62,
    "price": "1 468 000 ₽",
