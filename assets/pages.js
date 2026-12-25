@@ -406,7 +406,8 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
       document.title = p.seoTitle || tt; })();   /* поисковики обрезают заголовки длиннее ~70 знаков */
     h1.textContent = String(p.title || '').replace(/(\d) м²/g, '$1\u00a0м²');   /* площадь не рвём по строкам */
     lead.textContent = '';
-    var EST = !!p.estimate, sub = el('div', 'ob2-sub'); [p.type, p.district, p.area && String(p.area).replace('.', ',') + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней'), p.year].forEach(function(t){ if (t) sub.appendChild(el('span', null, String(t))); }); lead.appendChild(sub);
+    var EST = !!p.estimate, sub = el('div', 'ob2-sub'); [p.type, p.district, p.address, p.area && String(p.area).replace('.', ',') + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней'), p.year].forEach(function(t){ if (!t) return; var c = el('span', null, String(t)); sub.appendChild(c);
+      if (t === p.district && p.rajon){ c.appendChild(document.createTextNode(', ')); var ra = el('a', null, p.rajon[1]); ra.href = ROOT + 'remont-kvartir-' + p.rajon[0] + '.html'; c.appendChild(ra); } }); lead.appendChild(sub);   /* район города — ссылкой на его страницу */
     var cr = document.querySelector('.crumbs .cur'); if (cr) cr.textContent = p.title;
 
     /* галерея по помещениям + карточка заказа */

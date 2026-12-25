@@ -1086,7 +1086,7 @@ function objCover(p){ var x = (p.photos || [])[0]; if (!x) return null; if (type
   var r = x.w && x.h ? x.h / x.w : 1, f = r > 1.6 || r < .5;   /* высокий кадр и панораму показываем целиком — как fit() в pages.js */
   return { cls:(r > 1.6 ? ' tall' : '') + (f ? ' fit' : ''), bg:f ? ' style="--bg:url(/' + escA(String(x.sm || x.src).replace(/^\//, '')) + ')"' : '', src:String(x.src || '').replace(/^\//, ''), alt:String(x.alt || p.title || '').trim(), w:x.w, h:x.h }; }
 function objFacts(p){ var d = +p.days, m = d % 10, c = d % 100, w = m === 1 && c !== 11 ? 'день' : m >= 2 && m <= 4 && (c < 12 || c > 14) ? 'дня' : 'дней';
-  return [p.type, p.district, p.area && String(p.area).replace('.', ',') + ' м²', d && d + ' ' + w, p.year].filter(Boolean); }
+  return [p.type, p.district, p.address, p.area && String(p.area).replace('.', ',') + ' м²', d && d + ' ' + w, p.year].filter(Boolean); }
 function objPageHtml(tpl, p){
   var D = p.service === 'dizajn-proekt', url = 'https://domilia.ru/obekty/' + p.id + '/', ph = objCover(p), img = ph ? 'https://domilia.ru/' + ph.src : 'https://domilia.ru/og.jpg';
   var T0 = String(p.title).trim(), city = /екатеринбург/i.test(T0) ? '' : ' в Екатеринбурге', ar = p.area ? ', ' + String(p.area).replace('.', ',') + ' м²' : '';
@@ -1109,7 +1109,7 @@ function objPageHtml(tpl, p){
     .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '<\/script>')
     .replace('<span class="cur">Объект</span>', '<span class="cur">' + escA(p.title) + '</span>')
     .replace('<h1>Объект</h1>', '<h1>' + escA(String(p.title || '').replace(/(\d) м²/g, '$1\u00a0м²')) + '</h1>')
-    .replace('<p class="lead"></p>', '<p class="lead"><span class="ob2-sub">' + objFacts(p).map(function(x){ return '<span>' + escA(x) + '</span>'; }).join('') + '</span></p>')
+    .replace('<p class="lead"></p>', '<p class="lead"><span class="ob2-sub">' + objFacts(p).map(function(x){ return '<span>' + escA(x) + (x === p.district && p.rajon ? ', <a href="../../remont-kvartir-' + escA(p.rajon[0]) + '.html">' + escA(p.rajon[1]) + '</a>' : '') + '</span>'; }).join('') + '</span></p>')
     .replace('<div data-sm="project">', (RN && !D ? '<p class="ob-rn"><a href="../../remont-kvartir-' + RN[0] + '.html">Ремонт квартир ' + RN[1] + ' Екатеринбурга</a></p>' : '') + '<div data-sm="project" data-id="' + escA(p.id) + '">' + (p.demo ? '' : objStaticHtml(p)));
   if (D) t = t.replace('href="../../obekty.html">Объекты</a>', 'href="../../dizajn-proekty.html">Дизайн-проекты</a>');
   return t;
