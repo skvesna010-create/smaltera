@@ -457,20 +457,18 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   }
 
   /* ---------- Рейтинг и отзывы с Яндекс Карт и 2ГИС (всё из админки) ----------
-     rating.value / rating.count — общий рейтинг; yandexMaps и gis — ссылки на карточки.
+     Оценку показывают только официальные виджеты площадок: число из админки и среднее по своим карточкам за рейтинг карт не выдаём.
      Если в ссылке Яндекс Карт есть номер организации, показываем официальный бейдж Яндекса с рейтингом. */
-  /* рейтинг: количество — не меньше, чем отзывов в админке; если оценка не указана — средняя по отзывам */
-  (function(){ var rv = (SM.reviews || []).filter(function(r){ return r && r.text && !r.demo; }), R = SM.rating = SM.rating || {};
-    if (rv.length > (+R.count || 0)) R.count = String(rv.length);
-    if (!R.value && rv.length){ var s = rv.reduce(function(a, r){ return a + (+r.stars || 5); }, 0) / rv.length; R.value = String(Math.round(s * 10) / 10).replace('.', ','); } })();
-  var RT = SM.rating || {}, YM_URL = SM.yandexMaps || '', GIS_URL = SM.gis || '';
+  var YM_URL = SM.yandexMaps || '', GIS_URL = SM.gis || '';
   var orgId = (String(SM.yaWidget || '').match(/rating-badge\/(\d{5,})/) || [])[1] || (YM_URL.match(/\/org\/(?:[^\/]+\/)?(\d{5,})/) || [])[1] || '';
   if (!YM_URL && orgId) YM_URL = 'https://yandex.ru/maps/org/' + orgId + '/';
   /* 2ГИС: из кода виджета (iframe) берём номер организации и филиала */
   var GW = String(SM.gisWidget || '') + ' ' + GIS_URL;
   var gisOrg = (GW.match(/org_id=(\d{5,})/) || [])[1] || '', gisBr = (GW.match(/branch_id=(\d{5,})/) || [])[1] || (GIS_URL.match(/\/firm\/(\d{5,})/) || [])[1] || '';
   if (!GIS_URL && gisBr) GIS_URL = 'https://2gis.ru/ekaterinburg/firm/' + gisBr;
-  function stars(n){ var k = Math.max(0, Math.min(5, Math.round(+n || 5))); return '★★★★★'.slice(0, k) + '<i>' + '★★★★★'.slice(0, 5 - k) + '</i>'; }
+  GIS_URL = GIS_URL.replace(/(\/firm\/\d+)\/?$/, '$1/tab/reviews');   /* сразу список отзывов */
+  /* нет оценки — нет и звёзд */
+  function stars(n){ var k = Math.min(5, Math.round(+n || 0)); return k > 0 ? '<span class="st" role="img" aria-label="Оценка ' + k + ' из 5">' + '★★★★★'.slice(0, k) + '<i>' + '★★★★★'.slice(0, 5 - k) + '</i></span>' : ''; }
   function plural(n, a, b, c){ n = Math.abs(+n) % 100; var l = n % 10; return n > 10 && n < 20 ? c : l === 1 ? a : l > 1 && l < 5 ? b : c; }
   function rateBadges(){
     var h = '';
@@ -481,26 +479,28 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     return h;
   }
   var heroRate = $('#heroRate');
-  if (heroRate && (RT.value || YM_URL || GIS_URL)){
-    heroRate.innerHTML = (RT.value ? '<div class="hr-score"><b>' + esc(String(RT.value).replace('.', ',')) + '</b><span><em>' + stars(RT.value) + '</em><small>' + (RT.count ? esc(RT.count) + ' ' + plural(RT.count, 'отзыв', 'отзыва', 'отзывов') + ' на картах' : 'рейтинг на картах') + '</small></span></div>' : '') + '<div class="hr-badges">' + rateBadges() + '</div>';
+  if (heroRate && (YM_URL || GIS_URL)){
+    heroRate.innerHTML = '<div class="hr-badges">' + rateBadges() + '</div>';
     heroRate.hidden = false;
   }
   $('#rates').innerHTML = rateBadges();
 
   /* Отзывы: только настоящие (без пометки «пример»), с фото и источником */
-  var SRC = { yandex:'Яндекс Карты', gis:'2ГИС', '2gis':'2ГИС', avito:'Авито', google:'Google' };
+  var SRC = { yandex:'Яндекс Карты', gis:'2ГИС', '2gis':'2ГИС', avito:'Авито', google:'Google' }, SRC_URL = { yandex:YM_URL, gis:GIS_URL, '2gis':GIS_URL };
+  function srcTag(k){ return !SRC[k] ? '' : SRC_URL[k] ? '<a class="src-tag" href="' + esc(SRC_URL[k]) + '" target="_blank" rel="noopener" aria-label="Источник: ' + SRC[k] + ', открыть отзывы">' + SRC[k] + '</a>' : '<span class="src-tag">' + SRC[k] + '</span>'; }
   var R = (SM.reviews || []).filter(function(r){ return !r.demo && r.text; });
   if (R.length){
+    var rn = $('#revNote'); if (rn) rn.textContent = 'На сайте ' + (R.length % 10 === 1 && R.length % 100 !== 11 ? 'опубликован ' : 'опубликовано ') + R.length + ' ' + plural(R.length, 'отзыв', 'отзыва', 'отзывов') + '.' + (R.every(function(r){ return SRC[r.source]; }) ? (R.length > 1 ? ' Источник указан в каждой карточке.' : ' Источник указан в карточке.') : '');
     $('#reviews').hidden = false; var rl = $('[data-rev-link]'); if (rl) rl.hidden = false;
     $('#revGrid').innerHTML = R.slice(0, 6).map(function(r){
-      var p = r.project && (SM.projects || []).filter(function(x){ return x.id === r.project; })[0];
+      var p = r.project && (SM.projects || []).filter(function(x){ return !x.demo && x.id === r.project; })[0];
       var ph = r.photo ? psrc(typeof r.photo === 'object' ? (r.photo.sm || r.photo.src) : r.photo) : '';
       return '<article class="rev">'
-        + '<div class="who"><span class="ava">' + esc((r.name || '?').trim().charAt(0).toUpperCase()) + '</span><div><b>' + esc(r.name) + '</b><small>' + esc(r.place || '') + '</small></div>' + (SRC[r.source] ? '<span class="src-tag">' + SRC[r.source] + '</span>' : '') + '</div>'
-        + '<span class="st">' + stars(r.stars) + '</span>'
+        + '<div class="who"><span class="ava">' + esc((r.name || '?').trim().charAt(0).toUpperCase()) + '</span><div><b>' + esc(r.name) + '</b><small>' + esc(r.place || '') + '</small></div>' + srcTag(r.source) + '</div>'
+        + stars(r.stars)
         + '<p>' + esc(r.text) + '</p>'
-        + (ph ? '<span class="rv-ph"><img src="' + esc(ph) + '" alt="Фото объекта из отзыва" loading="lazy"></span>' : '')
-        + '<span class="src">' + (p ? '<a href="/obekty/' + encodeURIComponent(p.id) + '/">' + esc(r.work || p.title) + '</a>' : esc(r.work || '')) + (r.date ? ((p || r.work) ? ' · ' : '') + esc(r.date) : '') + '</span></article>';
+        + (ph ? '<span class="rv-ph"><img src="' + esc(ph) + '" alt="Фото из отзыва" loading="lazy"></span>' : '')
+        + '<span class="src">' + [esc(r.work || ''), esc(r.date || '')].filter(Boolean).join(' · ') + (p ? '<a class="rv-obj" href="/obekty/' + encodeURIComponent(p.id) + '/">Объект: ' + esc(p.title) + '</a>' : '') + '</span></article>';
     }).join('');
   }
 
