@@ -164,16 +164,17 @@ def big(p):
          f'<p class="fobj-p"><b data-f="price">{e(x["price"])}</b> за работы. Материалы отдельно.</p>'
          f'<div class="fobj-b"><a class="{b1}" href="{u}#smeta" data-f="smeta">Посмотреть смету из {n} {"раздела" if n % 10 == 1 and n % 100 != 11 else "разделов"}</a><a class="{b2}" href="{"" if home else pre}#calc=my&amp;t=flat">Рассчитать мою квартиру</a></div></div></div>')
     return c if home else '<section class="blk"><h2>Пример: сколько стоил ремонт целой квартиры</h2><p class="sub">Посмотрите, сколько стоили работы и сколько времени занял ремонт. В смете видно, за что платил заказчик.</p>' + c + '</section>'
-EST_AT = ('obekty.html', 'uslugi/remont-v-novostrojke.html')
+EST_AT = {'uslugi/remont-v-novostrojke.html': '', 'remont-dvuhkomnatnoj-kvartiry.html': 'двухкомнатн'}   # страница → какие квартиры показать (часть названия; пусто — все)
+def est(p): return [x for x in EST if EST_AT[p] in x['title'].lower()] if p in EST_AT else []
 def estimates(p):
-    """Карточки расчётов отдельным блоком: видно, что это смета, а не выполненный ремонт."""
+    """Дополнительные карточки только для страницы услуги."""
     pre = '../' if '/' in p else ''; c = ''
-    for x in EST:
+    for x in est(p):
         u = f'{pre}obekty/{x["id"]}/'; ph = x['photos'][0]; n = sum(not r.startswith('#') for r in x.get('smetaFull', [])); price = f'<b data-f="price">{e(x["price"])}</b>'
         c += (f'<div class="fobj" data-fobj="{x["id"]}"><a class="fobj-im" href="{u}" tabindex="-1" aria-hidden="true"><img src="/{(ph.get("sm") or ph["src"]).lstrip("/")}" alt="{ea(ph.get("alt") or x["title"])}" loading="lazy"></a>'
-              f'<div class="fobj-t"><small>Предварительный расчёт · {e(x["type"])}</small><h3><a href="{u}" data-f="title">{e(x["title"].strip())}</a></h3><p class="fobj-p">{price} за работы. Материалы отдельно.</p>'
+              f'<div class="fobj-t"><small>{e(x["type"])}</small><h3><a href="{u}" data-f="title">{e(x["title"].strip())}</a></h3><p class="fobj-p">{price} за работы. Материалы отдельно.</p>'
               f'<div class="fobj-b"><a class="btn" href="{u}#smeta">Посмотреть смету' + (f': {n} позиц' + ('ия' if n % 10 == 1 and n % 100 != 11 else 'ии' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'ий') if n else '') + '</a></div></div></div>')
-    return '<section class="blk"><h2>' + ('Предварительный расчёт' if len(EST) == 1 else 'Предварительные расчёты') + '</h2><p class="sub">Это смета на будущие работы, а не выполненный объект. Точную сумму рассчитаем после замера.</p>' + c + '</section>'
+    return '<section class="blk"><h2>Сметы на ремонт квартир</h2>' + c + '</section>'
 def hero():
     """Первый экран главной: смета готовой квартиры и расчёт — до формы. Площадь и адрес — из карточки объекта, сумму здесь не повторяем."""
     return f'<p class="hero-links"><a href="/obekty/{BIG["id"]}/#smeta">Смета квартиры {ar(BIG)} м²</a><a class="hl-calc" href="#calc">Рассчитать свой ремонт</a></p>'
@@ -192,6 +193,8 @@ def objs(p, s):
         g = lambda k: (re.search(k + r'="([^"]*)"', m[1]) or [0, ''])[1]
         L = sorted((x for x in PROJ if not (BIG and p in BIG_AT and x is BIG) and not (p in FEATURE and x['id'] == FEATURE[p][2])), key=lambda x: rank(x, g('data-service'), g('data-first')))
         a = ''.join(f'<a href="{pre}obekty/{x["id"]}/">{e(", ".join([x["title"].strip()] + facts(x)))}</a>' for x in L)
+        if p == 'obekty.html' and 'data-sm="projects"' in m[1] and g('data-filter'):
+            a += ''.join(f'<a href="obekty/{x["id"]}/">{e(x["title"].strip())} · {e(x["price"])}</a>' for x in EST)
         at = re.sub(r' data-exclude="[^"]*"', '', m[1]) + (f' data-exclude="{BIG["id"]}"' if BIG and p in BIG_AT else '')
         h = ''
         if p in LIST_TITLE:
@@ -317,7 +320,9 @@ for p in PAGES:
     if p in FEATURE: s = block(p, s, 'obekt', 'before', '<div data-sm="portfolio"', feature(p))
     if BIG and p == 'index.html': s = block(p, s, 'smeta', 'before', '<form class="f qf" data-lead="Форма на первом экране">', hero())
     if BIG and p in BIG_AT: s = block(p, s, 'kvartira', *BIG_AT[p], big(p))
-    if EST and p in EST_AT: s = block(p, s, 'raschet', 'before', '<div data-sm="portfolio"' if '/' in p else '<section class="blk" data-hide-empty><h2>Видео с объектов</h2>', estimates(p))
+    if p == 'obekty.html' or (p in EST_AT and not est(p)):
+        s = re.sub(r'<!--seo:raschet-->.*?<!--/seo:raschet-->\n?', '', s, flags=re.S)
+    if est(p): s = block(p, s, 'raschet', 'before', '<div data-sm="portfolio"', estimates(p))
     # index.html и лишние ./ во внутренних ссылках
     s = re.sub(r'href="((?:\.\./)*)(?:\./)?index\.html(#[^"]*)?"', lambda m: f'href="{m[1] or "./"}{m[2] or ""}"', s)
     s = s.replace('href=".././#', 'href="../#')
