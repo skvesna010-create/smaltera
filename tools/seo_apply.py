@@ -134,7 +134,8 @@ def san(p, s):
 
 # ---------- ссылки на объекты прямо в HTML ----------
 d = rd('assets/data.js'); SM = json.loads(d[d.index('{'):d.rindex('}') + 1])
-PROJ = [x for x in SM['projects'] if not x.get('demo') and x.get('service') != 'dizajn-proekt' and x.get('photos')]
+EST = [x for x in SM['projects'] if x.get('estimate') and not x.get('demo') and x.get('photos') and x.get('price') and x.get('smeta')]   # предварительные расчёты: своя страница, но не «готовые объекты»
+PROJ = [x for x in SM['projects'] if not x.get('demo') and not x.get('estimate') and x.get('service') != 'dizajn-proekt' and x.get('photos')]
 ar = lambda x: str(x['area']).replace('.', ',')
 def kop(v):
     """Сумма в целых копейках: «263 363,60 ₽» → 26336360, 22645.1 → 2264510 (как kop() в assets/pages.js)."""
@@ -146,7 +147,7 @@ def facts(x, pr='работы '):
     return [t for t in (x.get('area') and ar(x) + ' м²', x.get('days') and days(x['days']), x.get('price') and pr + x['price']) if t]
 def days(n): return f'{n} ' + ('день' if n % 10 == 1 and n % 100 != 11 else 'дня' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'дней')
 def rank(x, sv='', fst=''): return 0 if x['id'] == fst else 1 if sv and x['service'] == sv else 2 if x['service'] != 'remont-vannoj' and (x.get('area') or 0) >= 20 else 3
-for x in PROJ:      # итог сметы обязан сходиться со стоимостью объекта; сами цифры не правим
+for x in PROJ + EST:      # итог сметы обязан сходиться со стоимостью объекта; сами цифры не правим
     t = sum(kop(r[1]) for r in x.get('smeta', [])); pr = kop(x.get('price'))
     if t and t != pr: warn.append(f"{x['id']}: строки сметы дают {t / 100}, в карточке {pr / 100}")
 # большая карточка: первая целая квартира со сметой. Все цифры — из data.js
@@ -163,6 +164,16 @@ def big(p):
          f'<p class="fobj-p"><b data-f="price">{e(x["price"])}</b> за работы. Материалы отдельно.</p>'
          f'<div class="fobj-b"><a class="{b1}" href="{u}#smeta" data-f="smeta">Посмотреть смету из {n} {"раздела" if n % 10 == 1 and n % 100 != 11 else "разделов"}</a><a class="{b2}" href="{"" if home else pre}#calc=my&amp;t=flat">Рассчитать мою квартиру</a></div></div></div>')
     return c if home else '<section class="blk"><h2>Пример: сколько стоил ремонт целой квартиры</h2><p class="sub">Посмотрите, сколько стоили работы и сколько времени занял ремонт. В смете видно, за что платил заказчик.</p>' + c + '</section>'
+EST_AT = ('obekty.html', 'uslugi/remont-v-novostrojke.html')
+def estimates(p):
+    """Карточки расчётов отдельным блоком: видно, что это смета, а не выполненный ремонт."""
+    pre = '../' if '/' in p else ''; c = ''
+    for x in EST:
+        u = f'{pre}obekty/{x["id"]}/'; ph = x['photos'][0]; n = sum(not r.startswith('#') for r in x.get('smetaFull', [])); price = f'<b data-f="price">{e(x["price"])}</b>'
+        c += (f'<div class="fobj" data-fobj="{x["id"]}"><a class="fobj-im" href="{u}" tabindex="-1" aria-hidden="true"><img src="/{(ph.get("sm") or ph["src"]).lstrip("/")}" alt="{ea(ph.get("alt") or x["title"])}" loading="lazy"></a>'
+              f'<div class="fobj-t"><small>Предварительный расчёт · {e(x["type"])}</small><h3><a href="{u}" data-f="title">{e(x["title"].strip())}</a></h3><p class="fobj-p">{price} за работы. Материалы отдельно.</p>'
+              f'<div class="fobj-b"><a class="btn" href="{u}#smeta">Посмотреть смету' + (f': {n} позиц' + ('ия' if n % 10 == 1 and n % 100 != 11 else 'ии' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'ий') if n else '') + '</a></div></div></div>')
+    return '<section class="blk"><h2>' + ('Предварительный расчёт' if len(EST) == 1 else 'Предварительные расчёты') + '</h2><p class="sub">Это смета на будущие работы, а не выполненный объект. Точную сумму рассчитаем после замера.</p>' + c + '</section>'
 def hero():
     """Первый экран главной: смета готовой квартиры и расчёт — до формы. Площадь и адрес — из карточки объекта, сумму здесь не повторяем."""
     return f'<p class="hero-links"><a href="/obekty/{BIG["id"]}/#smeta">Смета квартиры {ar(BIG)} м²</a><a class="hl-calc" href="#calc">Рассчитать свой ремонт</a></p>'
@@ -306,6 +317,7 @@ for p in PAGES:
     if p in FEATURE: s = block(p, s, 'obekt', 'before', '<div data-sm="portfolio"', feature(p))
     if BIG and p == 'index.html': s = block(p, s, 'smeta', 'before', '<form class="f qf" data-lead="Форма на первом экране">', hero())
     if BIG and p in BIG_AT: s = block(p, s, 'kvartira', *BIG_AT[p], big(p))
+    if EST and p in EST_AT: s = block(p, s, 'raschet', 'before', '<div data-sm="portfolio"' if '/' in p else '<section class="blk" data-hide-empty><h2>Видео с объектов</h2>', estimates(p))
     # index.html и лишние ./ во внутренних ссылках
     s = re.sub(r'href="((?:\.\./)*)(?:\./)?index\.html(#[^"]*)?"', lambda m: f'href="{m[1] or "./"}{m[2] or ""}"', s)
     s = s.replace('href=".././#', 'href="../#')

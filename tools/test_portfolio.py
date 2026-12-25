@@ -10,7 +10,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); B = f'http://127.0.0.1:{srv.server_port}'
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 raw = open('assets/data.js', encoding='utf-8').read(); head = raw[:raw.index('{')]; D = json.loads(raw[raw.index('{'):raw.rindex('}') + 1])
-pub = lambda d: [p for p in d['projects'] if not p.get('demo') and p['service'] != 'dizajn-proekt']
+pub = lambda d: [p for p in d['projects'] if not p.get('demo') and not p.get('estimate') and p['service'] != 'dizajn-proekt']
 ID = 'remont-vannoj-v-zhk-dom-na-yasnoj'; O = next(p for p in D['projects'] if p['id'] == ID)
 res = []; nb = lambda t: t.replace('\u00a0', ' ')
 def ok(name, cond, info=''): res.append(bool(cond)); print(('  ok   ' if cond else '  FAIL ') + name + ('' if cond else f'  → {info}'))
@@ -99,7 +99,7 @@ async def main():
         i = p.locator('.it', has_text='Дом на Ясной').first; await i.get_by_text('Изменить').click(); await p.locator('#dBody input').first.focus(); pr = fld('Стоимость работ'); await pr.focus(); await pr.blur(); await p.click('#dSave')
         await p.click('#publish'); await p.wait_for_selector('#ovOk:visible', timeout=30000); ok('публикация прошла', await p.inner_text('#ovT') == 'Опубликовано', await p.inner_text('#ovL')); T = {e['path']: e.get('content', '') for e in G['tree']['tree']}; N = json.loads(T['assets/data.js'][T['assets/data.js'].index('{'):T['assets/data.js'].rindex('}') + 1])['projects']
         ok('один коммит, два объекта, 4 файла фото', len(G['commits']) == 1 and len(N) == len(D['projects']) + 2 and G['blobs'] == 4, (len(G['commits']), len(N), G['blobs']))
-        ok('прежние объекты не изменились, копейки на месте', N[:len(D['projects'])] == D['projects'], [k for k in O if O[k] != N[len(D['projects']) - 1].get(k)])
+        ok('прежние объекты не изменились, копейки на месте', N[:len(D['projects'])] == D['projects'], [(a['id'], k, a.get(k), b.get(k)) for a, b in zip(D['projects'], N) for k in {**a, **b} if a.get(k) != b.get(k)])
         a = next(x for x in N if x['title'].startswith('Ремонт ванной без')); h = T[f'obekty/{a["id"]}/index.html']; ok('страница без цены и срока', not re.search(r'по запросу|undefined|NaN|0 дн', h) and 'Рассчитаем стоимость вашего ремонта' in h and h.count('obekty/' + a['id'] + '/') >= 2)
         ok('страницы и карта сайта', T['sitemap.xml'].count('/obekty/') >= len(N) and '100\u00a0500,50\u00a0₽' in next(v for k, v in T.items() if 'kuhnya-s-kop' in k)); ok('страница «Дом на Ясной» из админки совпадает со сборкой', f'obekty/{ID}/index.html' not in T); ok('без ошибок JS', not errs, errs)
         await br.close()

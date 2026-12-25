@@ -296,7 +296,7 @@ var dels = {};       // путь → true          — удалить из ре�
 var cache = {};      // путь → исходный текст из репозитория
 var view = 'home';
 /* версия админки: если на сайте уже новая — предлагаем обновиться, чтобы не работать в старой */
-var ADMIN_V = '2026-12-25-1';
+var ADMIN_V = '2026-12-25-2';
 function checkAdminVersion(){ fetch(location.pathname + '?t=' + Date.now(), { cache:'no-store' }).then(function(r){ return r.text(); }).then(function(t){ var m = t.match(/var ADMIN_V = '([^']+)'/); if (!m || m[1] === ADMIN_V || document.getElementById('newAdm')) return;
   var b = h('div', { id:'newAdm', class:'hint blue', style:'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:90;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.18)' }, [h('span', { text:'Вышла новая версия админки.' }), h('button', { class:'btn sm', text:'Обновить', onclick:function(){ if (isDirty() && !confirm('Есть неопубликованные изменения. Сначала опубликуйте их, иначе они пропадут. Обновить всё равно?')) return; location.replace(location.pathname + '?v=' + Date.now()); } })]);
   document.body.appendChild(b); }).catch(function(){}); }
@@ -495,10 +495,10 @@ var SCHEMA = {
       ['Основное', [['title','text','Название объекта','Двухкомнатная квартира в Академическом'], ['service','service','Вид ремонта'], ['district','text','Район','Академический'], ['area','number','Площадь, м²'], ['days','number','Срок, дней (если известен)'], ['price','price','Стоимость работ (если известна)','1 260 000 ₽'], ['year','number','Год (если известен)']]],
       ['Фотографии', [['photos','photos','Фото объекта (первое — обложка)']]],
       ['Описание', [['about','textarea','Что получилось: несколько фраз о ремонте'], ['task','textarea','С чем пришёл клиент (если известно)'], ['done','lines','Что сделали (каждый пункт с новой строки)'], ['materials','lines','Материалы (каждый с новой строки)']]],
-      ['Смета по объекту', [['smeta','smeta','Работы и суммы'], ['smetaNote','textarea','Пояснение к смете (необязательно)'], ['smetaPdf','pdf','Подробная смета в PDF — без имён, телефонов и номера квартиры'], ['smetaPdfRows','number','Сколько позиций в PDF']]],
+      ['Смета по объекту', [['smeta','smeta','Работы и суммы'], ['smetaNote','textarea','Пояснение к смете (необязательно)'], ['smetaFull','lines','Все позиции (необязательно): «# Раздел», затем строки «Работа | ед. | объём | ставка»'], ['notes','notes','Что учтено в расчёте'], ['smetaPdf','pdf','Подробная смета в PDF — без имён, телефонов и номера квартиры'], ['smetaPdfRows','number','Сколько позиций в PDF']]],
       ['Как шёл ремонт', [['stages','stages','Этапы и сроки']]],
       ['Для поиска (необязательно)', [['seoTitle','textarea','Заголовок страницы, до 70 знаков'], ['seoDesc','textarea','Описание страницы, до 160 знаков']]],
-      ['Служебное', [['id','text','Адрес страницы объекта (латиницей)','akademicheskij-56'], ['demo','check','Это пример — показывать метку «Пример»']]]
+      ['Служебное', [['id','text','Адрес страницы объекта (латиницей)','akademicheskij-56'], ['estimate','check','Это предварительный расчёт, а не выполненный объект'], ['demo','check','Это пример — показывать метку «Пример»']]]
     ] },
   reviews: { one:'отзыв', folder:'img/otzyvy', wm:true,
     title:function(r){ return (r.name || 'Без имени') + (r.place ? ', ' + r.place : ''); }, sub:function(r){ return (r.text || '').slice(0, 90) + '…'; }, thumb:function(r){ return r.photo || { ini:(r.name || '?').charAt(0) }; },
@@ -540,7 +540,7 @@ function vList(box, kind){
     var th = S.thumb(it), thEl = h('div', { class:'th' + (th && th.ini ? ' ini' : '') });
     if (th && th.ini) thEl.textContent = th.ini.toUpperCase(); else if (th) thEl.style.backgroundImage = 'url("' + phUrl(th) + '")';
     var miss = kind === 'projects' ? projMissing(it) : [];
-    var t = h('div', {}, [h('b', {}, [S.title(it), it.demo ? h('span', { class:'tag', text:'Пример' }) : null, kind === 'projects' && it.service === 'dizajn-proekt' ? h('span', { class:'tag new', text:'Дизайн-проект' }) : null]), h('small', { text:S.sub(it) }), miss.length ? h('small', { class:'miss', text:'Не заполнено: ' + miss.join(', ') }) : null, kind === 'projects' && projHidden(it).length ? h('small', { text:'На сайте не показываем: ' + projHidden(it).join(', ') }) : null]);
+    var t = h('div', {}, [h('b', {}, [S.title(it), it.demo ? h('span', { class:'tag', text:'Пример' }) : null, kind === 'projects' && it.service === 'dizajn-proekt' ? h('span', { class:'tag new', text:'Дизайн-проект' }) : null, it.estimate ? h('span', { class:'tag new', text:'Предварительный расчёт' }) : null]), h('small', { text:S.sub(it) }), miss.length ? h('small', { class:'miss', text:'Не заполнено: ' + miss.join(', ') }) : null, kind === 'projects' && !it.estimate && projHidden(it).length ? h('small', { text:'На сайте не показываем: ' + projHidden(it).join(', ') }) : null]);
     var acts = h('div', { class:'acts' }, [
       h('button', { class:'ic', title:'Выше', text:'↑', onclick:function(){ if (!i) return; L.splice(i - 1, 0, L.splice(i, 1)[0]); mark(); go(kind); } }),
       h('button', { class:'ic', title:'Ниже', text:'↓', onclick:function(){ if (i === L.length - 1) return; L.splice(i + 1, 0, L.splice(i, 1)[0]); mark(); go(kind); } }),
@@ -568,7 +568,7 @@ function edit(kind, idx, preset){
     var grid = null;
     g[1].forEach(function(f){
       var el = field(kind, obj, f);
-      var wide = /photos|photo|textarea|lines|smeta$|stages|video|vfile|pdf|check|project|source/.test(f[1]) || f[0] === 'title';
+      var wide = /photos|photo|textarea|lines|smeta$|stages|notes|video|vfile|pdf|check|project|source/.test(f[1]) || f[0] === 'title';
       if (wide){ grid = null; fs.appendChild(el); }
       else { if (!grid){ grid = h('div', { class:'grid3' }); fs.appendChild(grid); } grid.appendChild(el); }
     });
@@ -589,7 +589,7 @@ function closeDrawer(save, again){
       var dup = SM.projects.some(function(p, i){ return p.id === o.id && i !== cur.idx; }); if (dup) o.id += '-' + rnd().slice(0, 3);
       o.area = +o.area || 0; o.days = +o.days || 0; o.year = +o.year || '';
       var svc = SERVICES.filter(function(s){ return s[0] === o.service; })[0]; if (svc) o.type = svc[1];
-      o.smeta = (o.smeta || []).filter(function(r){ return r[0]; }); o.stages = (o.stages || []).filter(function(r){ return r[0]; });
+      o.smeta = (o.smeta || []).filter(function(r){ return r[0]; }); o.stages = (o.stages || []).filter(function(r){ return r[0]; }); if (o.notes){ o.notes = o.notes.filter(function(r){ return r[0]; }); if (!o.notes.length) delete o.notes; }
     }
     (o.photos || []).forEach(function(p, i){ if (!p.alt) p.alt = S.alt(o, i); });
     ['photo','poster'].forEach(function(k){ if (o[k] && !o[k].alt) o[k].alt = S.alt(o, 0); });
@@ -620,6 +620,7 @@ function field(kind, obj, f){
     case 'source': var so = h('select'); [['yandex','Яндекс Карты'],['2gis','2ГИС'],['','Другое / не указывать']].forEach(function(o){ so.appendChild(h('option', { value:o[0], text:o[1] })); }); so.value = obj[k] == null ? 'yandex' : (obj[k] === 'demo' ? '' : obj[k]); so.onchange = function(){ obj[k] = so.value; }; lab.appendChild(so); return lab;
     case 'project': var pr = h('select'); pr.appendChild(h('option', { value:'', text:'— не привязан —' })); SM.projects.forEach(function(p){ pr.appendChild(h('option', { value:p.id, text:p.title })); }); pr.value = obj[k] || ''; pr.onchange = function(){ obj[k] = pr.value; }; lab.appendChild(pr); return lab;
     case 'smeta': return rowsField(obj, k, ['Работы', 'Сумма, ₽'], true);
+    case 'notes': return h('div', { class:'f' }, [h('b', { text:label, style:'font-size:14px' }), rowsField(obj, k, ['Заголовок', 'Текст'], false)]);
     case 'stages': return rowsField(obj, k, ['Этап', 'Сколько длился'], false);
     case 'photos': return photosField(kind, obj, k, label, true);
     case 'photo': return photosField(kind, obj, k, label, false);
@@ -775,7 +776,7 @@ function projVideos(o){ var box = h('div', { class:'fs' }, [h('b', { text:'Ви�
   if (o.id) box.appendChild(h('button', { class:'btn sec sm', type:'button', style:'justify-self:start', text:'+ Добавить видео к объекту', onclick:function(){ if (!confirm('Сохранить объект и перейти к добавлению видео?')) return; closeDrawer(true); setTimeout(function(){ go('videos'); edit('videos', -1, { project:o.id, title:o.title }); }, 60); } }));
   return box; }
 function vHome(box){
-  var P = SM.projects || [], W = P.filter(function(p){ return p.service !== 'dizajn-proekt'; }), D = P.filter(function(p){ return p.service === 'dizajn-proekt'; }), C = SM.company || {}, R = SM.rating || {};
+  var P = SM.projects || [], W = P.filter(function(p){ return p.service !== 'dizajn-proekt' && !p.estimate; }), D = P.filter(function(p){ return p.service === 'dizajn-proekt'; }), C = SM.company || {}, R = SM.rating || {};
   var real = function(L){ return (L || []).filter(function(x){ return !x.demo; }); };
   box.appendChild(h('div', { class:'hm-k' }, [['Объекты', W.length], ['Дизайн-проекты', D.length], ['Отзывы', real(SM.reviews).length], ['Видео', real(SM.videos).length], ['Команда', real(SM.team).length]].map(function(x){ return h('div', {}, [h('b', { text:String(x[1]) }), h('small', { class:'muted', text:x[0] })]); })));
   var rows = [
@@ -1054,6 +1055,8 @@ function escA(x){ return String(x == null ? '' : x).replace(/&/g, '&amp;').repla
 /* суммы — в целых копейках, как в assets/pages.js: «263 363,60 ₽» → 26336360, число 22645.1 → 2264510 */
 function kopA(v){ if (typeof v === 'number') return Math.round(v * 100); var t = String(v == null ? '' : v).replace(/[^\d.,]/g, '').replace(/^[.,]+|[.,]+$/g, ''), m = t.match(/[.,](\d{1,2})$/), i = m ? t.slice(0, m.index) : t; return (parseInt(i.replace(/\D/g, ''), 10) || 0) * 100 + (m ? +(m[1] + '0').slice(0, 2) : 0); }
 function moneyA(k){ var c = k % 100; return String((k - c) / 100).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + (c ? ',' + ('0' + c).slice(-2) : '') + '\u00a0₽'; }
+/* подробная смета: строки «# Раздел» и «Работа | ед. | объём | ставка»; суммы — в целых копейках */
+function smetaRows(p){ var G = []; (p.smetaFull || []).forEach(function(l){ l = String(l).trim(); if (/^#/.test(l)) G.push({ t:l.replace(/^#\s*/, ''), k:0, r:[] }); else { var a = l.split('|').map(function(x){ return x.trim(); }), g = G[G.length - 1], q = parseFloat(String(a[2] || '').replace(/\s/g, '').replace(',', '.')) || 0; if (g && a[0] && a.length > 3){ var k = Math.round(q * kopA(a[3])); g.k += k; g.r.push({ n:a[0], q:a[2] + '\u00a0' + a[1], s:moneyA(kopA(a[3])), k:k }); } } }); return G; }
 /* Текст объекта прямо в HTML: задача, работы, смета, этапы. Поисковик видит его без скриптов; на экране его заменяет карточка из pages.js. */
 function objStaticHtml(p){
   function li(a){ return '<ul>' + a.map(function(x){ return '<li>' + escA(x) + '</li>'; }).join('') + '</ul>'; }
@@ -1061,17 +1064,20 @@ function objStaticHtml(p){
   function sec(h, b){ return '<section class="blk"><h2>' + h + '</h2>' + b + '</section>'; }
   var SV = { 'remont-pod-klyuch':'Ремонт под ключ', 'kapitalnyj-remont':'Капитальный ремонт', 'remont-v-novostrojke':'Ремонт в новостройке', 'dizajnerskij-remont':'Дизайнерский ремонт', 'kosmeticheskij-remont':'Косметический ремонт', 'remont-vannoj':'Ремонт ванной под ключ' };
   /* первый кадр, число фото и цена — в той же сетке, что у галереи из pages.js: скрипт подхватывает этот же img */
-  var ph = objCover(p), N = (p.photos || []).length, o = '<div class="ob2"><div class="ob2-gal">' + (N ? '<div class="ob2-tabs"><span>' + N + ' фото</span></div>' : '') +
+  var EST = !!p.estimate, ph = objCover(p), N = (p.photos || []).length, o = '<div class="ob2"><div class="ob2-gal">' + (N ? '<div class="ob2-tabs"><span>' + (EST ? 'Изображений: ' + N : N + ' фото') + '</span></div>' : '') +
     (ph ? '<div class="ob2-main' + ph.cls + '"' + ph.bg + '><img src="../../' + escA(ph.src) + '" alt="' + escA(ph.alt) + '"' + (ph.w && ph.h ? ' width="' + ph.w + '" height="' + ph.h + '"' : '') + ' fetchpriority="high"></div>' : '') +
     (N > 1 ? '<div class="ob2-th">' + p.photos.map(function(x){ x = typeof x === 'string' ? { src:x } : x; var f = function(u){ return '../../' + escA(String(u || '').replace(/^\//, '')); }; return '<a href="' + f(x.src) + '"><img src="' + f(x.sm || x.src) + '" alt="' + escA(String(x.alt || p.title || '').trim()) + '" loading="lazy"></a>'; }).join('') + '</div>' : '') +
-    '</div><aside class="ob2-card">' + (p.price ? '<small>' + (p.service === 'dizajn-proekt' ? 'Стоимость дизайн-проекта' : 'Стоимость работ на этом объекте') + '</small><div class="ob2-price' + (p.price.length > 12 ? ' long' : '') + '">' + escA(p.price) + '</div>' : '<b class="ob2-ask">' + (p.service === 'dizajn-proekt' ? 'Рассчитаем стоимость вашего проекта' : 'Рассчитаем стоимость вашего ремонта') + '</b>') + '</aside></div>';
-  if (p.about) o += sec('О ремонте', '<p>' + escA(p.about) + '</p>');
+    '</div><aside class="ob2-card">' + (p.price ? '<small>' + (p.service === 'dizajn-proekt' ? 'Стоимость дизайн-проекта' : EST ? 'Предварительная стоимость работ' : 'Стоимость работ на этом объекте') + '</small><div class="ob2-price' + (p.price.length > 12 ? ' long' : '') + '">' + escA(p.price) + '</div>' : '<b class="ob2-ask">' + (p.service === 'dizajn-proekt' ? 'Рассчитаем стоимость вашего проекта' : 'Рассчитаем стоимость вашего ремонта') + '</b>') + '</aside></div>';
+  if (p.about) o += sec(EST ? 'О квартире' : 'О ремонте', '<p>' + escA(p.about) + '</p>');
   if (p.task) o += sec('Задача', '<p>' + escA(p.task) + '</p>');
-  if ((p.done || []).length) o += sec('Что мы сделали', li(p.done));
+  if ((p.done || []).length) o += sec(EST ? 'Работы в расчёте' : 'Что мы сделали', li(p.done));
   if ((p.smeta || []).length){ var tot = p.smeta.reduce(function(a, r){ return a + kopA(r[1]); }, 0), pr = p.smetaPdfRows ? ': ' + p.smetaPdfRows + (p.smetaPdfRows % 10 === 1 && p.smetaPdfRows % 100 !== 11 ? ' позиция' : p.smetaPdfRows % 10 > 1 && p.smetaPdfRows % 10 < 5 && (p.smetaPdfRows % 100 < 12 || p.smetaPdfRows % 100 > 14) ? ' позиции' : ' позиций') : '';
-    o += sec('Смета по объекту', '<p class="sub">Стоимость работ. ' + escA(p.smetaNote || 'Материалы оплачивались отдельно.') + '</p>' + tb(['Работы', 'Сумма'], p.smeta.concat([['Итого за работы', tot / 100]]), function(v){ return moneyA(kopA(v)); }) + (p.smetaPdf ? '<p class="ob2-pdf"><a class="btn ghost" href="../../' + escA(String(p.smetaPdf).replace(/^\//, '')) + '" target="_blank" rel="noopener">Подробная смета' + pr + ' (PDF)</a></p>' : '')).replace('<section class="blk">', '<section class="blk" id="smeta">'); }
+    var G = smetaRows(p), full = '<div class="smf">' + G.map(function(g){ return '<details><summary><span class="smf-t">' + escA(g.t) + '</span><b>' + moneyA(g.k) + '</b></summary><ul>' + g.r.map(function(r){ return '<li><span>' + escA(r.n) + '<small>' + escA(r.q + ' × ' + r.s) + '</small></span><b>' + moneyA(r.k) + '</b></li>'; }).join('') + '</ul></details>'; }).join('') + '<p class="smf-tot">Итого за работы<b>' + moneyA(G.reduce(function(a, g){ return a + g.k; }, 0)) + '</b></p></div>';
+    o += sec(EST ? 'Предварительная смета' : 'Смета по объекту', '<p class="sub">Стоимость работ. ' + escA(p.smetaNote || 'Материалы оплачивались отдельно.') + '</p>' + (G.length ? full : tb(['Работы', 'Сумма'], p.smeta.concat([['Итого за работы', tot / 100]]), function(v){ return moneyA(kopA(v)); })) + (p.smetaPdf ? '<p class="ob2-pdf"><a class="btn ghost" href="../../' + escA(String(p.smetaPdf).replace(/^\//, '')) + '" target="_blank" rel="noopener">Подробная смета' + pr + ' (PDF)</a></p>' : '')).replace('<section class="blk">', '<section class="blk" id="smeta">'); }
+  if ((p.notes || []).length) o += sec('Что учтено в расчёте', '<div class="why notes">' + p.notes.map(function(r){ return '<div><b>' + escA(r[0]) + '</b><span>' + escA(r[1]) + '</span></div>'; }).join('') + '</div>');
   if ((p.stages || []).length) o += sec('Как шёл ремонт', tb(['Этап', 'Срок'], p.stages, String));
-  if ((p.materials || []).length) o += sec('Материалы', li(p.materials));
+  if ((p.materials || []).length) o += sec(EST ? 'Ориентир для закупки материалов' : 'Материалы', li(p.materials));
+  if ((p.links || []).length) o += sec('Услуги и цены', '<p class="dchips">' + p.links.map(function(r){ return '<a href="../../' + escA(r[1]) + '">' + escA(r[0]) + '</a>'; }).join('') + '</p>');
   if (SV[p.service]) o += '<p><a href="../../uslugi/' + p.service + '.html">' + SV[p.service] + ': состав работ и цены</a> · <a href="../../#calc=my&amp;t=' + (p.service === 'remont-vannoj' ? 'bath' : 'flat') + '">Рассчитать свой вариант</a></p>';
   return o;
 }
@@ -1080,7 +1086,7 @@ function objCover(p){ var x = (p.photos || [])[0]; if (!x) return null; if (type
   var r = x.w && x.h ? x.h / x.w : 1, f = r > 1.6 || r < .5;   /* высокий кадр и панораму показываем целиком — как fit() в pages.js */
   return { cls:(r > 1.6 ? ' tall' : '') + (f ? ' fit' : ''), bg:f ? ' style="--bg:url(/' + escA(String(x.sm || x.src).replace(/^\//, '')) + ')"' : '', src:String(x.src || '').replace(/^\//, ''), alt:String(x.alt || p.title || '').trim(), w:x.w, h:x.h }; }
 function objFacts(p){ var d = +p.days, m = d % 10, c = d % 100, w = m === 1 && c !== 11 ? 'день' : m >= 2 && m <= 4 && (c < 12 || c > 14) ? 'дня' : 'дней';
-  return [p.type, p.district, p.area && String(p.area).replace('.', ',') + ' м²', d && d + ' ' + w, p.year].filter(Boolean); }
+  return [p.estimate && 'Предварительный расчёт', p.type, p.district, p.area && String(p.area).replace('.', ',') + ' м²', d && d + ' ' + w, p.year].filter(Boolean); }
 function objPageHtml(tpl, p){
   var D = p.service === 'dizajn-proekt', url = 'https://domilia.ru/obekty/' + p.id + '/', ph = objCover(p), img = ph ? 'https://domilia.ru/' + ph.src : 'https://domilia.ru/og.jpg';
   var T0 = String(p.title).trim(), city = /екатеринбург/i.test(T0) ? '' : ' в Екатеринбурге', ar = p.area ? ', ' + String(p.area).replace('.', ',') + ' м²' : '';

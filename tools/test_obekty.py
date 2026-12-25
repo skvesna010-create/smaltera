@@ -14,7 +14,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=site)); B = f'http://127.0.0.1:{srv.server_port}'
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 t = open(site + '/assets/data.js', encoding='utf-8').read()
-P = [p for p in json.loads(t[t.index('{'):t.rindex('}') + 1])['projects'] if not p.get('demo') and p['service'] != 'dizajn-proekt']
+P = [p for p in json.loads(t[t.index('{'):t.rindex('}') + 1])['projects'] if not p.get('demo') and not p.get('estimate') and p['service'] != 'dizajn-proekt']
 FLAT = 'kapitalnyj-remont-v-zhk-klubnyj-dom-na-o'
 SVC = {'pod-klyuch': 'remont-pod-klyuch', 'kapitalnyj': 'kapitalnyj-remont', 'novostrojki': 'remont-v-novostrojke', 'vannye': 'remont-vannoj', 'dizajnerskij': 'dizajnerskij-remont', 'kosmeticheskij': 'kosmeticheskij-remont'}
 want = lambda c: sorted(p['id'] for p in P if not c or p['service'] == SVC[c] or c in p.get('cats', []) or (c == 'pod-klyuch' and p['id'] == FLAT))

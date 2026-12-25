@@ -438,7 +438,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   /* ---------- Объекты (из админки) ---------- */
   function psrc(p){ var u = typeof p === 'string' ? p : (p && (p.src || p.url)) || ''; return /^\d+$/.test(u) ? '/img/' + u + '.jpg' : u; }
   var PD = (SM.projects || []).filter(function(p){ return p.service === 'dizajn-proekt' && p.photos && p.photos.length; });
-  var P = (SM.projects || []).filter(function(p){ return !p.demo && p.service !== 'dizajn-proekt' && p.photos && p.photos.length; });
+  var P = (SM.projects || []).filter(function(p){ return !p.demo && !p.estimate && p.service !== 'dizajn-proekt' && p.photos && p.photos.length; });
   /* сначала целые квартиры, потом отдельные помещения; объект из большой карточки в сетке не повторяем */
   function whole(p){ return p.service !== 'remont-vannoj' && +p.area >= 20 ? 0 : 1; }
   P.sort(function(a, b){ return whole(a) - whole(b); });
