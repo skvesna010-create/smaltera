@@ -496,3 +496,7 @@ h1,h2,h3,h4,.ck,.ck *{font-family:var(--font)!important}
 .rev a.src-tag{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;color:var(--acc);text-decoration:none;border-color:currentColor}
 .rev a.src-tag:hover{text-decoration:underline}
 .rev .src .rv-obj{display:block;margin-top:6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+/* высокий снимок в карточке объекта — целиком, по краям тот же кадр, размытый */
+.ob .im.fit::before{content:"";position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(18px)}
+.ob .im.fit img{object-fit:contain}

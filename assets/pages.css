@@ -188,3 +188,19 @@ a.rv-src:hover,.rvh-c a.src-tag:hover{text-decoration:underline}
 .rv-foot{flex-wrap:wrap}.rv-top .rv-who{flex:1 1 0;min-width:0}
 .rv-obj,.rvh-c .src .rv-obj{display:block;flex:1 0 100%;margin-top:6px;font-size:14px;font-weight:600;color:#007A55;text-decoration:underline;text-underline-offset:3px}
 .rv-rate{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:18px}.rv-rate p{margin:0;font-size:16px;color:#5E666A}.rv-none{margin:0;color:#5E666A}
+/* портфолио: переключатель «Объекты / Фото по помещениям» */
+.pj-mode{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;margin:0 0 18px;background:#E9ECED;border-radius:6px;max-width:100%}
+.pj-mode button{min-height:44px;padding:0 18px;border:0;border-radius:4px;background:none;color:var(--ink);font:700 15px/1.2 var(--body);cursor:pointer}
+.pj-mode button.on{background:#fff;box-shadow:0 1px 4px rgba(20,22,24,.16)}
+.rm-chips{margin-bottom:22px}
+.rm-chips button{min-height:44px;background:#fff;border:1px solid var(--line);padding:0 14px;font:600 15px/1.2 var(--body);cursor:pointer;border-radius:4px;color:var(--ink)}
+.rm-chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.rm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.rm{display:grid;gap:6px;align-content:start;min-width:0}
+.rm-ph{position:relative;display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;border-radius:4px;overflow:hidden;background:#DDE1E2;cursor:zoom-in}
+.rm-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rm-n{position:absolute;left:10px;top:10px;background:rgba(22,24,26,.78);color:#fff;font:700 13px/1 var(--body);padding:7px 10px;border-radius:3px}
+.rm-obj{padding:6px 0;color:#007A55;font-weight:600;font-size:15px;line-height:1.35;text-underline-offset:3px}
+.lbx-a{color:#fff;font-weight:700;text-underline-offset:3px;padding:6px 0}.lbx-a[hidden]{display:none}
+@media (max-width:1000px){.rm-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.pj-mode{display:grid;grid-template-columns:auto 1fr}.pj-mode button{padding:0 10px;font-size:14px}.rm-grid{gap:14px 10px}.rm-obj{font-size:14px}.rm-n{left:6px;top:6px;font-size:12px;padding:6px 8px}}

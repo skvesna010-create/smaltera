@@ -19,6 +19,7 @@ FLAT = 'kapitalnyj-remont-v-zhk-klubnyj-dom-na-o'
 SVC = {'pod-klyuch': 'remont-pod-klyuch', 'kapitalnyj': 'kapitalnyj-remont', 'novostrojki': 'remont-v-novostrojke', 'vannye': 'remont-vannoj', 'dizajnerskij': 'dizajnerskij-remont', 'kosmeticheskij': 'kosmeticheskij-remont'}
 want = lambda c: sorted(p['id'] for p in P if not c or p['service'] == SVC[c] or c in p.get('cats', []) or (c == 'pod-klyuch' and p['id'] == FLAT))
 res = []
+def kop(v): v = re.sub(r'[^\d,]', '', str(v).replace('.', ',')); a, _, b = v.partition(','); return int(a or 0) * 100 + int((b + '00')[:2])   # целые копейки
 def ok(name, cond, info=''):
     res.append(bool(cond)); print(('  ok   ' if cond else '  FAIL ') + name + ('' if cond else f'  → {info}'))
 CARDS = "()=>({ids:[...document.querySelectorAll('.pj')].filter(e=>e.offsetParent).map(e=>decodeURIComponent(e.getAttribute('href').split('obekty/')[1].replace('/',''))).sort(),on:[...document.querySelectorAll('.pj-filter button.on')].map(b=>b.dataset.cat),chips:Object.fromEntries([...document.querySelectorAll('.pj-filter button')].map(b=>[b.dataset.cat,+b.textContent.split('·')[1]]))})"
@@ -54,7 +55,7 @@ async def main():
             await p.click(f'.pj[href*="{FLAT}"]'); await p.wait_for_load_state(); ok('карточка открывает свой объект', p.url.endswith(f'/obekty/{FLAT}/'), p.url); await p.go_back(); ok('возврат к списку', '/obekty.html' in p.url)
             ok('без ошибок JS и отправок', not c.errs and not c.posts, (c.errs, c.posts))
             for o in P:
-                u = f'{B}/obekty/{o["id"]}/'; ph = o['photos']; tot = sum(r[1] for r in o['smeta']); print(f'— {o["id"]}, {w} px')
+                u = f'{B}/obekty/{o["id"]}/'; ph = o['photos']; tot = sum(round(r[1] * 100) for r in o['smeta']); print(f'— {o["id"]}, {w} px')
                 raw = open(f'{site}/obekty/{o["id"]}/index.html', encoding='utf-8').read(); og = re.findall(r'property="og:image" content="([^"]*)"', raw)
                 ok('один og:image, обложка объекта', og == ['https://domilia.ru/' + ph[0]['src']] and raw.count('og:image:alt') == 1 and os.path.exists(site + '/' + ph[0]['src']), og)
                 c, p = await ctx(w); await p.goto(u); await p.wait_for_timeout(500)
@@ -74,13 +75,13 @@ async def main():
                 await p.click('.ob2-main img'); lb = "()=>{const i=document.querySelector('.lbx-st img');return [i.src,i.alt]}"; a = await p.evaluate(lb); await p.keyboard.press('ArrowRight'); b = await p.evaluate(lb)
                 ok('увеличение: src и alt', a[0].endswith(ph[0]['src']) and a[1] == ph[0]['alt'] and b[0].endswith(ph[1]['src']) and b[1] == ph[1]['alt'], (a, b)); await p.keyboard.press('Escape'); ok('увеличение закрывается', await p.locator('.lbx').count() == 0)
                 await p.goto('about:blank'); await p.goto(u + '#smeta'); await p.wait_for_timeout(900)
-                s = await p.evaluate("()=>{const e=document.querySelector('#smeta h2').getBoundingClientRect(),h=document.querySelector('#mn, header').getBoundingClientRect(),r=document.elementFromPoint(e.left+5,e.top+5);return {y:e.top,vis:!!r&&!!r.closest('#smeta'),rows:document.querySelectorAll('#smeta tr:not(.tot)').length-1,t:document.querySelector('#smeta .tot').innerText.replace(/\\D/g,'')}}")
-                ok('#smeta: заголовок виден, строки и итог', s['vis'] and 0 < s['y'] < 300 and s['rows'] == len(o['smeta']) and int(s['t']) == tot == int(re.sub(r'\D', '', o['price'])), s)
+                s = await p.evaluate("()=>{const e=document.querySelector('#smeta h2').getBoundingClientRect(),h=document.querySelector('#mn, header').getBoundingClientRect(),r=document.elementFromPoint(e.left+5,e.top+5);return {y:e.top,vis:!!r&&!!r.closest('#smeta'),rows:document.querySelectorAll('#smeta tr:not(.tot)').length-1,t:document.querySelector('#smeta .tot').innerText}}")
+                ok('#smeta: заголовок виден, строки и итог', s['vis'] and 0 < s['y'] < 300 and s['rows'] == len(o['smeta']) and kop(s['t']) == tot == kop(o['price']), s)
                 await p.click('#smeta a[href*="#calc=my"]'); await p.wait_for_load_state(); ok('переход к расчёту', '#calc=my' in p.url and await p.locator('#quiz').count() == 1, p.url); ok('без ошибок JS и отправок', not c.errs and not c.posts, (c.errs, c.posts)); await c.close()
                 for name, kw in (('без JS', dict(js=False)), ('data.js не загрузился', dict(data=False))):
                     c, p = await ctx(w, **kw); await p.goto(u); await p.wait_for_timeout(400); im = p.locator('.ob2-main img'); n = await im.count(); tx = (await p.inner_text('main')).replace('\xa0', ' ')
                     bx = await im.bounding_box() if n else None
-                    ok(f'{name}: фото, описание, цена, смета', n == 1 and bx and bx['width'] > 200 and bx['height'] > 100 and (await im.get_attribute('src')) == '../../' + ph[0]['src'] and o['task'][:40] in tx and o['price'].replace('\xa0', ' ') in tx and await p.locator('#smeta').count() == 1 and o['title'].strip() in tx, (n, bx, tx[:200])); await c.close()
+                    ok(f'{name}: фото, описание, цена, смета', n == 1 and bx and bx['width'] > 200 and bx['height'] > 100 and (await im.get_attribute('src')) == '../../' + ph[0]['src'] and (o['task'] or o['about'])[:40] in tx and o['price'].replace('\xa0', ' ') in tx and await p.locator('#smeta').count() == 1 and o['title'].strip() in tx, (n, bx, tx[:200])); await c.close()
     print(f'\n{sum(res)} из {len(res)}')
 try: asyncio.run(main())
 finally:
