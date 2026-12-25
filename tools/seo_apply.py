@@ -6,8 +6,8 @@
 import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, LIST_TITLE, MENU, menu_price, FLAT_TERM, FAQ_TERM, CARD_TERM, CARD_FLAT, ROW_TERM, FAQ_KEY, ROW_NAME, term, term_cell, term_text
-import office, rajony
+from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, FEATURE_PHOTOS, LIST_TITLE, MENU, menu_price, FLAT_TERM, FAQ_TERM, CARD_TERM, CARD_FLAT, ROW_TERM, FAQ_KEY, ROW_NAME, term, term_cell, term_text
+import office, otdelka, rajony
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
@@ -174,10 +174,15 @@ def estimates(p):
         c += (f'<div class="fobj" data-fobj="{x["id"]}"><a class="fobj-im" href="{u}" tabindex="-1" aria-hidden="true"><img src="/{(ph.get("sm") or ph["src"]).lstrip("/")}" alt="{ea(ph.get("alt") or x["title"])}" loading="lazy"></a>'
               f'<div class="fobj-t"><small>{e(x["type"])}</small><h3><a href="{u}" data-f="title">{e(x["title"].strip())}</a></h3><p class="fobj-p">{price} за работы. Материалы отдельно.</p>'
               f'<div class="fobj-b"><a class="btn" href="{u}#smeta">Посмотреть смету' + (f': {n} позиц' + ('ия' if n % 10 == 1 and n % 100 != 11 else 'ии' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'ий') if n else '') + '</a></div></div></div>')
-    return '<section class="blk"><h2>Сметы на ремонт квартир</h2>' + c + '</section>'
+    return '<section class="blk"><h2>Сметы на ремонт квартир</h2>' + c + '</section>' + otdelka.AFTER.get(p, '')
 def hero():
     """Первый экран главной: смета готовой квартиры и расчёт — до формы. Площадь и адрес — из карточки объекта, сумму здесь не повторяем."""
     return f'<p class="hero-links"><a href="/obekty/{BIG["id"]}/#smeta">Смета квартиры {ar(BIG)} м²</a><a class="hl-calc" href="#calc">Рассчитать свой ремонт</a></p>'
+def shots(p, x, u):
+    """Ещё несколько фото того же объекта под большой карточкой; подписи — ALT из data.js."""
+    L = [next((q for q in x['photos'] if k in q['src']), None) for k in FEATURE_PHOTOS.get(p, ())]
+    if None in L: warn.append(f'{p}: нет фото для блока объекта')
+    return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:-20px">' + ''.join(f'<a href="{u}"><img src="/{(q.get("sm") or q["src"]).lstrip("/")}" alt="{ea(q["alt"].strip())}" width="800" height="600" loading="lazy" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:4px"></a>' for q in L if q) + '</div>' if L else ''
 def feature(p):
     """Местный объект первым: фото и цифры из карточки, ссылка сразу на смету."""
     h2, _, oid, h3, text, btn, extra = FEATURE[p]; x = next(q for q in PROJ if q['id'] == oid); u = f'obekty/{oid}/'
@@ -185,7 +190,7 @@ def feature(p):
     ph = next((q for q in x['photos'] if COVER[0] in q['src'] or 'remont-sanuzla-pod-klyuch-vurci' in q['src']), x['photos'][0]); alt = COVER[1] if COVER[0] in ph['src'] else (ph.get('alt') or x['title']).strip()
     v = dict(area=ar(x), days=days(x['days']), price=x['price'], trap=next((f'{n:,}'.replace(',', ' ') + ' ₽' for t, n in x['smeta'] if 'трап' in t), ''))
     return (f'<section class="blk"><h2>{h2}</h2><div class="fobj" style="margin-top:24px"><a class="fobj-im" href="{u}" tabindex="-1" aria-hidden="true"><img src="/{ph["src"].lstrip("/")}" alt="{ea(alt)}" loading="lazy"></a>'
-            f'<div class="fobj-t"><h3><a href="{u}">{h3.format(**v)}</a></h3><p>{text.format(**v)}</p><div class="fobj-b"><a class="btn" href="{u}#smeta">{btn.format(**v)}</a></div>' + (f'<p>{extra}</p>' if extra else '') + '</div></div></section>')
+            f'<div class="fobj-t"><h3><a href="{u}">{h3.format(**v)}</a></h3><p>{text.format(**v)}</p><div class="fobj-b"><a class="btn" href="{u}#smeta">{btn.format(**v)}</a></div>' + (f'<p>{extra}</p>' if extra else '') + '</div></div>' + shots(p, x, u) + '</section>')
 def objs(p, s):
     pre = '../' if '/' in p else ''
     def f(m):
@@ -298,6 +303,7 @@ def district(p, s):
     put(r'(<p class="sub">).*?(</p>)', rajony.SUB, 'подпись к таблице')
     for q, t in r['faq'].items(): put(rf'(<summary>{re.escape(ea(q))}</summary><p>).*?(</p>)', t, f'вопрос «{q}»')
     for q, t in r['tips'].items(): put(rf'(<div><b>{re.escape(q)}</b><span>).*?(</span></div>)', t, f'пункт «{q}»')
+    if p in FEATURE: s = re.sub(r'<!--seo:obekt-->.*?<!--/seo:obekt-->\n?', '', s, flags=re.S)     # карточка объекта встанет обратно ниже, после примера
     if 'block' in r: s = block(p, s, 'primer', 'before', '</section>\n<div data-sm="portfolio"', r['block'])
     return meta(s, None, r['desc'], None)
 
@@ -311,8 +317,11 @@ for p in PAGES:
     # длинные заголовки поисковик обрежет — убираем хвост про цены
     m = re.search(r'<title>(.*?)</title>', s, re.S)
     if m and len(html.unescape(m[1])) > 70 and ' — цены на работы | ' in m[1]: s = meta(s, html.unescape(m[1]).replace(' — цены на работы | ', ' | '))
-    for name, where, anchor, body in BLOCKS.get(p, []): s = block(p, s, name, where, anchor, body)
+    for name, where, anchor, body in BLOCKS.get(p, []) + otdelka.BEFORE.get(p, []): s = block(p, s, name, where, anchor, body)
     if p in FLAT_TERM: s = terms(p, s)
+    if p in otdelka.FAQ:
+        q, t = otdelka.FAQ[p]; s, n = re.subn(rf'(<summary>{re.escape(ea(q))}</summary><p>).*?(</p>)', lambda m: m[1] + rajony.nb(t) + m[2], s, flags=re.S)
+        if n != 1: warn.append(f'{p}: вопрос «{q}» — найдено {n}')
     if p in rajony.PAGE: s = district(p, s)
     if p in CARD_TERM or p in ('index.html', 'ceny.html'): s = price_terms(p, s)
     if p == 'kontakty.html': s = block(p, s, 'ofis', 'before', '<div class="box"><small>Где работаем</small>', office.CARD)
