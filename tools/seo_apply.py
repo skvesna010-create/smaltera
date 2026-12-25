@@ -164,7 +164,7 @@ def big(p):
          f'<p class="fobj-p"><b data-f="price">{e(x["price"])}</b> за работы. Материалы отдельно.</p>'
          f'<div class="fobj-b"><a class="{b1}" href="{u}#smeta" data-f="smeta">Посмотреть смету из {n} {"раздела" if n % 10 == 1 and n % 100 != 11 else "разделов"}</a><a class="{b2}" href="{"" if home else pre}#calc=my&amp;t=flat">Рассчитать мою квартиру</a></div></div></div>')
     return c if home else '<section class="blk"><h2>Пример: сколько стоил ремонт целой квартиры</h2><p class="sub">Посмотрите, сколько стоили работы и сколько времени занял ремонт. В смете видно, за что платил заказчик.</p>' + c + '</section>'
-EST_AT = {'uslugi/remont-v-novostrojke.html': '', 'remont-dvuhkomnatnoj-kvartiry.html': 'двухкомнатн', 'remont-studii.html': 'студи'}   # страница → какие квартиры показать (часть названия; пусто — все)
+EST_AT = {'uslugi/remont-v-novostrojke.html': '', 'remont-dvuhkomnatnoj-kvartiry.html': 'двухкомнатн', 'remont-trehkomnatnoj-kvartiry.html': 'трёхкомнатн', 'remont-studii.html': 'студи'}   # страница → какие квартиры показать (часть названия; пусто — все)
 def est(p): return [x for x in EST if EST_AT[p] in x['title'].lower()] if p in EST_AT else []
 def estimates(p):
     """Дополнительные карточки только для страницы услуги."""
