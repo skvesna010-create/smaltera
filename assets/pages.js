@@ -404,7 +404,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
       if (tt.length > 70) tt = t + (ar ? ', ' + ar : '') + ' | Домилия';
       if (tt.length > 70) tt = t.slice(0, 58).replace(/\s+\S*$/, '').replace(/\s+(под|на|в|во|с|со|и|по|для|из|от|до|у|к)$/i, '') + ' | Домилия';
       document.title = p.seoTitle || tt; })();   /* поисковики обрезают заголовки длиннее ~70 знаков */
-    h1.textContent = p.title;
+    h1.textContent = String(p.title || '').replace(/(\d) м²/g, '$1\u00a0м²');   /* площадь не рвём по строкам */
     lead.textContent = '';
     var EST = !!p.estimate, sub = el('div', 'ob2-sub'); [p.type, p.district, p.area && String(p.area).replace('.', ',') + ' м²', p.days && plural(p.days, 'день', 'дня', 'дней'), p.year].forEach(function(t){ if (t) sub.appendChild(el('span', null, String(t))); }); lead.appendChild(sub);
     var cr = document.querySelector('.crumbs .cur'); if (cr) cr.textContent = p.title;
