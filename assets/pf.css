@@ -198,3 +198,20 @@
 .ob2-th a{flex:0 0 104px;width:104px;aspect-ratio:4/3;border:2px solid transparent;border-radius:4px;overflow:hidden;background:#DDE1E2;opacity:.75}
 @media (max-width:1000px){.ob2-nums{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr 1fr}.ob2-nums div:last-child:nth-child(odd){grid-column:1/-1}}
 @media (max-width:640px){.ob2-main.tall{aspect-ratio:4/5}.ob2-th a{flex-basis:80px;width:80px}.ob2-pdf .btn{width:100%;text-align:center}}
+/* подробная смета: разделы раскрываются, внутри объём и ставка */
+.smf{background:#fff;border:1px solid #E2E5E6;border-radius:4px;overflow:hidden}
+.smf details{border-bottom:1px solid #E2E5E6}
+.smf summary{display:flex;align-items:center;gap:16px;padding:16px 20px;cursor:pointer;list-style:none}
+.smf summary::-webkit-details-marker{display:none}
+.smf summary::before{content:"";flex:none;width:9px;height:9px;border-right:2px solid #007A55;border-bottom:2px solid #007A55;transform:rotate(-45deg);transition:transform .2s}
+.smf details[open]>summary::before{transform:rotate(45deg)}
+.smf summary:hover{background:#F7F9F9}
+.smf summary:focus-visible{outline:2px solid #007A55;outline-offset:-2px}
+.smf-t{flex:1;min-width:0;font-weight:700}
+.smf b{flex:none;white-space:nowrap;font-weight:700}
+.smf ul{list-style:none;margin:0;padding:0 20px 12px 45px}
+.smf li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid #EEF0F0;font-size:15.5px}
+.smf li span{min-width:0}.smf li small{display:block;color:#5A6064;font-size:14px;margin-top:2px}.smf li b{font-weight:600}
+.smf-tot{display:flex;justify-content:space-between;gap:16px;margin:0;padding:18px 20px;background:#F0FAF6;font-weight:800;font-size:18px}
+.why.notes{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+@media (max-width:620px){.smf summary{padding:14px;gap:12px;font-size:15px}.smf ul{padding:0 14px 8px}.smf-tot{padding:16px 14px;font-size:16px}}

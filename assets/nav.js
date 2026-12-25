@@ -120,7 +120,7 @@ try { (function(){ var q = new URLSearchParams(location.search), u = JSON.parse(
 /* «Объекты» в меню: разделы с количеством и два последних объекта с фото — из админки */
 (function(){
   function build(){ var box = document.getElementById('mnObj'), SM = window.SM || {}; if (!box || box.dataset.live) return;
-    var P = (SM.projects || []).filter(function(p){ return p && !p.demo; }); if (!P.length) return;
+    var P = (SM.projects || []).filter(function(p){ return p && !p.demo && !p.estimate; }); if (!P.length) return;
     var root = (document.querySelector('script[src*="assets/nav."]') || {}).src || ''; root = root.replace(/assets\/nav(\.min)?\.js.*$/, '');
     function esc(x){ return String(x == null ? '' : x).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
     function U(p){ return !p ? '' : /^(https?:|\/|data:)/.test(p) ? p : root + p; }
