@@ -136,13 +136,21 @@ def san(p, s):
 d = rd('assets/data.js'); SM = json.loads(d[d.index('{'):d.rindex('}') + 1])
 PROJ = [x for x in SM['projects'] if not x.get('demo') and x.get('service') != 'dizajn-proekt' and x.get('photos')]
 ar = lambda x: str(x['area']).replace('.', ',')
+def kop(v):
+    """Сумма в целых копейках: «263 363,60 ₽» → 26336360, 22645.1 → 2264510 (как kop() в assets/pages.js)."""
+    if isinstance(v, (int, float)): return round(v * 100)
+    t = re.sub(r'[^\d.,]', '', str(v or '')).strip('.,'); m = re.search(r'[.,](\d{1,2})$', t)
+    return int(re.sub(r'\D', '', t[:m.start()] if m else t) or 0) * 100 + (int(m[1].ljust(2, '0')) if m else 0)
+def facts(x, pr='работы '):
+    """Площадь, срок и цена объекта; чего нет в данных, то пропускаем."""
+    return [t for t in (x.get('area') and ar(x) + ' м²', x.get('days') and days(x['days']), x.get('price') and pr + x['price']) if t]
 def days(n): return f'{n} ' + ('день' if n % 10 == 1 and n % 100 != 11 else 'дня' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'дней')
-def rank(x, sv='', fst=''): return 0 if x['id'] == fst else 1 if sv and x['service'] == sv else 2 if x['service'] != 'remont-vannoj' and x['area'] >= 20 else 3
+def rank(x, sv='', fst=''): return 0 if x['id'] == fst else 1 if sv and x['service'] == sv else 2 if x['service'] != 'remont-vannoj' and (x.get('area') or 0) >= 20 else 3
 for x in PROJ:      # итог сметы обязан сходиться со стоимостью объекта; сами цифры не правим
-    t = sum(r[1] for r in x.get('smeta', [])); pr = int(re.sub(r'\D', '', x.get('price', '')) or 0)
-    if t and t != pr: warn.append(f"{x['id']}: строки сметы дают {t}, в карточке {pr}")
+    t = sum(kop(r[1]) for r in x.get('smeta', [])); pr = kop(x.get('price'))
+    if t and t != pr: warn.append(f"{x['id']}: строки сметы дают {t / 100}, в карточке {pr / 100}")
 # большая карточка: первая целая квартира со сметой. Все цифры — из data.js
-BIG = next((x for x in PROJ if rank(x) == 2 and x.get('smeta')), None)
+BIG = next((x for x in PROJ if rank(x) == 2 and x.get('smeta') and x.get('price') and x.get('days') and x.get('year')), None)
 BIG_AT = {'index.html': ('before', '<div class="obj-grid" id="objGrid">'), 'uslugi/remont-pod-klyuch.html': ('before', '<div data-sm="portfolio"')}
 # на большой карточке — общий вид комнаты, а не ванная; фото того же объекта, порядок фото в админке не меняем
 COVER = ('klyu-zlj44', 'Кухня-гостиная после ремонта в ЖК «Клубный дом на Октябрьской», Екатеринбург')
@@ -172,16 +180,19 @@ def objs(p, s):
         if 'data-only="design"' in m[1]: return m[0]
         g = lambda k: (re.search(k + r'="([^"]*)"', m[1]) or [0, ''])[1]
         L = sorted((x for x in PROJ if not (BIG and p in BIG_AT and x is BIG) and not (p in FEATURE and x['id'] == FEATURE[p][2])), key=lambda x: rank(x, g('data-service'), g('data-first')))
-        a = ''.join(f'<a href="{pre}obekty/{x["id"]}/">{e(x["title"].strip())}, {ar(x)} м², {days(x["days"])}, работы {e(x["price"])}</a>' for x in L)
+        a = ''.join(f'<a href="{pre}obekty/{x["id"]}/">{e(", ".join([x["title"].strip()] + facts(x)))}</a>' for x in L)
         at = re.sub(r' data-exclude="[^"]*"', '', m[1]) + (f' data-exclude="{BIG["id"]}"' if BIG and p in BIG_AT else '')
         h = ''
         if p in LIST_TITLE:
             at = re.sub(r' data-(?:title|text)="[^"]*"', '', at) + f' data-title="{ea(LIST_TITLE[p])}" data-text="Фото, сроки и стоимость работ. Нажмите на объект, чтобы посмотреть смету."' + (f' data-exclude="{FEATURE[p][2]}"' if p in FEATURE else ''); h = f'<h2>{LIST_TITLE[p]}</h2>'
         return f'<div{at}>{h}<p class="dchips">{a}</p></div>'
     return re.sub(r'<div([^>]*data-sm="(?:portfolio|projects)"[^>]*)>(?:<h2>[^<]*</h2>)?(?:<p class="dchips">.*?</p>)?</div>', f, s, flags=re.S)
+def im_fit(ph):
+    """Высокий снимок — целиком, фон из него же (см. .ob .im.fit в home.css)."""
+    return f' fit" style="--bg:url(/{(ph.get("sm") or ph["src"]).lstrip("/")})' if ph.get('w') and ph['h'] / ph['w'] > 1.6 else ''
 def home_objs(s):
-    c = ''.join(f'<a class="ob" href="/obekty/{x["id"]}/"><span class="im"><img src="/{(x["photos"][0].get("sm") or x["photos"][0]["src"]).lstrip("/")}" alt="{ea(x["photos"][0].get("alt") or x["title"])}" loading="lazy"><i class="ob-n">{len(x["photos"])} фото</i></span>'
-                f'<small>{e(x["type"])} · {e(x["district"])}</small><h3>{e(x["title"].strip())}</h3><span class="row"><span>{ar(x)} м² · {days(x["days"])}</span><b>{e(x["price"])}</b></span></a>' for x in sorted((x for x in PROJ if x is not BIG), key=rank)[:6])
+    c = ''.join(f'<a class="ob" href="/obekty/{x["id"]}/"><span class="im{im_fit(x["photos"][0])}"><img src="/{(x["photos"][0].get("sm") or x["photos"][0]["src"]).lstrip("/")}" alt="{ea(x["photos"][0].get("alt") or x["title"])}" loading="lazy"><i class="ob-n">{len(x["photos"])} фото</i></span>'
+                f'<small>{e(" · ".join(t for t in (x["type"], x.get("district")) if t))}</small><h3>{e(x["title"].strip())}</h3><span class="row"><span>{" · ".join(facts({**x, "price": ""}))}</span><b>{e(x.get("price") or "")}</b></span></a>' for x in sorted((x for x in PROJ if x is not BIG), key=rank)[:6])
     return re.sub(r'<div class="obj-grid" id="objGrid">.*?</div>', lambda m: f'<div class="obj-grid" id="objGrid">{c}</div>', s, count=1, flags=re.S)
 
 # ---------- микроразметка ----------

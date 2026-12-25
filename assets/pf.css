@@ -184,3 +184,17 @@
   .ob2-res b{white-space:normal;font-size:26px}
   .ob2-res .btn{white-space:normal;justify-self:stretch;text-align:center}
 }
+
+/* высокий снимок или панорама — целиком, по краям тот же кадр, размытый */
+.fit{position:relative}
+.fit::before{content:"";position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(18px)}
+.fit>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain!important}
+.pf-card.fit>.pf-top,.pf-card.fit>.pf-info{z-index:2}
+.ob2-main.tall{aspect-ratio:5/4}
+.ob2-nums{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.ob2-price.long{font-size:30px}
+.ob2-ask{font-family:Montserrat,Arial,sans-serif;font-size:21px;line-height:1.25}
+.ob2-pdf{margin:18px 0 0}
+.ob2-th a{flex:0 0 104px;width:104px;aspect-ratio:4/3;border:2px solid transparent;border-radius:4px;overflow:hidden;background:#DDE1E2;opacity:.75}
+@media (max-width:1000px){.ob2-nums{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr 1fr}.ob2-nums div:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:640px){.ob2-main.tall{aspect-ratio:4/5}.ob2-th a{flex-basis:80px;width:80px}.ob2-pdf .btn{width:100%;text-align:center}}

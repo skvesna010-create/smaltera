@@ -447,9 +447,9 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   if (!P.length){ if (big) grid.hidden = true; else $('#objects').hidden = true; }
   else {
     grid.innerHTML = P.slice(0, 6).map(function(p){
-      var ph = p.photos[0], meta = [p.type, p.district].filter(Boolean).join(' · '), sub = [p.area ? String(p.area).replace('.', ',') + ' м²' : '', p.days ? p.days + ' дней' : ''].filter(Boolean).join(' · ');
+      var ph = p.photos[0], meta = [p.type, p.district].filter(Boolean).join(' · '), sub = [p.area ? String(p.area).replace('.', ',') + ' м²' : '', p.days ? p.days + (p.days % 10 === 1 && p.days % 100 !== 11 ? ' день' : p.days % 10 > 1 && p.days % 10 < 5 && (p.days % 100 < 12 || p.days % 100 > 14) ? ' дня' : ' дней') : ''].filter(Boolean).join(' · ');
       return '<a class="ob" href="/obekty/' + encodeURIComponent(p.id) + '/">'
-        + '<span class="im"><img src="' + esc(psrc(ph)) + '" alt="' + esc((ph && ph.alt) || p.title) + '" loading="lazy"><i class="ob-n">' + p.photos.length + ' фото</i></span>'
+        + '<span class="im' + (ph && ph.w && ph.h / ph.w > 1.6 ? ' fit" style="--bg:url(' + esc(psrc(ph.sm || ph)).replace(/^(?!\/|https?:)/, '/') + ')' : '') + '"><img src="' + esc(psrc(ph)) + '" alt="' + esc((ph && ph.alt) || p.title) + '" loading="lazy"><i class="ob-n">' + p.photos.length + ' фото</i></span>'
         + '<small>' + esc(meta) + '</small><h3>' + esc(p.title) + '</h3>'
         + '<span class="row"><span>' + esc(sub) + '</span><b>' + esc(p.price || '') + '</b></span></a>';
     }).join('');
