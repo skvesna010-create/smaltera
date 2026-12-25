@@ -10,7 +10,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); B = f'http://127.0.0.1:{srv.server_port}'
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 raw = open('assets/data.js', encoding='utf-8').read(); head = raw[:raw.index('{')]; D = json.loads(raw[raw.index('{'):raw.rindex('}') + 1])
-pub = lambda d: [p for p in d['projects'] if not p.get('demo') and not p.get('estimate') and p['service'] != 'dizajn-proekt']
+pub = lambda d: [p for p in d['projects'] if not p.get('demo') and p['service'] != 'dizajn-proekt']
 ID = 'remont-vannoj-v-zhk-dom-na-yasnoj'; O = next(p for p in D['projects'] if p['id'] == ID)
 res = []; nb = lambda t: t.replace('\u00a0', ' ')
 def ok(name, cond, info=''): res.append(bool(cond)); print(('  ok   ' if cond else '  FAIL ') + name + ('' if cond else f'  → {info}'))
@@ -30,7 +30,7 @@ async def main():
             return c, p
         async def shot(p, n, **k):
             if OUT: os.makedirs(OUT, exist_ok=True); await p.screenshot(path=f'{OUT}/{n}.png', **k)
-        P = pub(D); PH = [x for p in P for x in p['photos']]
+        grid = pub(D); P = [p for p in grid if not p.get('estimate')]; PH = [x for p in P for x in p['photos']]
         for w in (360, 390, 430, 1440):
             print(f'— объект, {w} px'); c, p = await ctx(w); await p.goto(f'{B}/obekty/{ID}/'); await p.wait_for_timeout(500); t = nb(await p.inner_text('main'))
             ok('заголовок страницы', await p.title() == O['seoTitle'], await p.title())
@@ -43,8 +43,8 @@ async def main():
             ok('страница не шире экрана', await p.evaluate(FIT) <= 0); ok('без ошибок JS и отправок', not c.errs and not c.posts, c.errs)
             await shot(p, f'obekt-{w}'); await p.locator('#smeta').scroll_into_view_if_needed(); await shot(p, f'smeta-{w}'); await c.close()
             print(f'— фото по помещениям, {w} px'); c, p = await ctx(w); await p.goto(f'{B}/obekty.html'); await p.wait_for_timeout(300)
-            m = await p.locator('.pj-mode button').all_inner_texts(); ok('счётчики вида', m == [f'Объекты · {len(P)}', f'Фото по помещениям · {len(PH)}'], m)
-            ok('по умолчанию — список объектов', await p.locator('.pj:visible').count() == len(P) and await p.locator('.rm:visible').count() == 0); await shot(p, f'spisok-{w}', full_page=True)
+            m = await p.locator('.pj-mode button').all_inner_texts(); ok('счётчики вида', m == [f'Объекты · {len(grid)}', f'Фото по помещениям · {len(PH)}'], m)
+            ok('по умолчанию — список объектов', await p.locator('.pj:visible').count() == min(12, len(grid)) and await p.locator('.rm:visible').count() == 0); await shot(p, f'spisok-{w}', full_page=True)
             await p.locator('.pj-mode button').nth(1).click(); chips = {x.rsplit(' · ', 1)[0]: int(x.rsplit(' · ', 1)[1]) for x in await p.locator('.rm-chips button').all_inner_texts()}
             ok('помещения считаются по данным', chips.pop('Все помещения') == len(PH) and chips == {r: sum(x['room'] == r for x in PH) for r in {x['room'] for x in PH}}, chips)
             ok('список скрыт, 12 фото', await p.locator('.pj:visible').count() == 0 and await p.locator('.rm').count() == 12); await shot(p, f'pomescheniya-{w}')
@@ -55,10 +55,11 @@ async def main():
             x = [(q['src'], q['alt'], o['id']) for o in P for q in o['photos'] if q['room'] == 'Санузел'][1]; ok('увеличение: фото, номер, ссылка на объект', lb[0].endswith(x[0]) and lb[1] == x[1].strip() or lb[1] == x[1], lb); ok('ссылка ведёт на исходный объект', lb[2] == f'2 / {chips["Санузел"]}' and lb[3] == f'{B}/obekty/{x[2]}/', lb); await shot(p, f'uvelichenie-{w}')
             await p.keyboard.press('Escape'); await p.reload(); await p.wait_for_timeout(200); ok('перезагрузка сохраняет помещение', await p.locator('.rm-chips button.on').get_attribute('data-room') == 'Санузел')
             ok('страница не шире экрана', await p.evaluate(FIT) <= 0); await p.locator('.rm-obj').last.click(); await p.wait_for_load_state(); ok('подпись открывает объект', '/obekty/' in p.url and not c.errs, (p.url, c.errs)); await c.close()
-        print('— 13 работ, пример и дизайн-проект'); d = copy.deepcopy(D)
-        for k in range(13 - len(P)): q = copy.deepcopy(P[0]); q['id'] = f'test-{k}'; d['projects'].append(q)
+        print('— 13 карточек, пример и дизайн-проект'); d = copy.deepcopy(D)
+        d['projects'] = copy.deepcopy(grid[:12])
+        for k in range(13 - len(d['projects'])): q = copy.deepcopy(P[0]); q['id'] = f'test-{k}'; d['projects'].append(q)
         q = copy.deepcopy(P[0]); q['id'] = 'demo'; q['demo'] = True; d['projects'].append(q); q = copy.deepcopy(P[0]); q['id'] = 'design'; q['service'] = 'dizajn-proekt'; d['projects'].append(q)
-        q = d['projects'][len(D['projects'])]; q['photos'][0]['room'] = 'Санузел кв. 45'; q['photos'][1].pop('room')
+        q = d['projects'][12]; q['photos'][0]['room'] = 'Санузел кв. 45'; q['photos'][1].pop('room')
         for w in (390, 1440):
             c, p = await ctx(w, d); await p.goto(f'{B}/obekty.html'); await p.wait_for_timeout(300)
             ok(f'{w}: 12 из 13, кнопка «ещё 1»', await p.locator('.pj:visible').count() == 12 and await p.inner_text('.pj-more:visible') == 'Показать ещё 1 из 1', await p.locator('.pj:visible').count()); await p.click('.pj-more:visible')

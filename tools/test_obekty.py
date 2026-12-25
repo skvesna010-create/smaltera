@@ -14,10 +14,11 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=site)); B = f'http://127.0.0.1:{srv.server_port}'
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 t = open(site + '/assets/data.js', encoding='utf-8').read()
-P = [p for p in json.loads(t[t.index('{'):t.rindex('}') + 1])['projects'] if not p.get('demo') and not p.get('estimate') and p['service'] != 'dizajn-proekt']
+GRID = [p for p in json.loads(t[t.index('{'):t.rindex('}') + 1])['projects'] if not p.get('demo') and p['service'] != 'dizajn-proekt']
+P = [p for p in GRID if not p.get('estimate')]
 FLAT = 'kapitalnyj-remont-v-zhk-klubnyj-dom-na-o'
 SVC = {'pod-klyuch': 'remont-pod-klyuch', 'kapitalnyj': 'kapitalnyj-remont', 'novostrojki': 'remont-v-novostrojke', 'vannye': 'remont-vannoj', 'dizajnerskij': 'dizajnerskij-remont', 'kosmeticheskij': 'kosmeticheskij-remont'}
-want = lambda c: sorted(p['id'] for p in P if not c or p['service'] == SVC[c] or c in p.get('cats', []) or (c == 'pod-klyuch' and p['id'] == FLAT))
+want = lambda c: sorted(p['id'] for p in GRID if not c or p['service'] == SVC[c] or c in p.get('cats', []) or (c == 'pod-klyuch' and p['id'] == FLAT))
 res = []
 def kop(v): v = re.sub(r'[^\d,]', '', str(v).replace('.', ',')); a, _, b = v.partition(','); return int(a or 0) * 100 + int((b + '00')[:2])   # целые копейки
 def ok(name, cond, info=''):
@@ -37,7 +38,9 @@ async def main():
             if js: await p.add_init_script("try{localStorage.setItem('sm-ck','1')}catch(e){};window.__cls=0;try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)window.__cls+=e.value})).observe({type:'layout-shift',buffered:true})}catch(e){}")
             return c, p
         async def cat(p, name, c):
-            await p.wait_for_timeout(150); s = await p.evaluate(CARDS); ok(name, s['ids'] == want(c) and s['on'] == [c] and len(set(s['ids'])) == len(s['ids']), s); return s
+            await p.wait_for_timeout(150)
+            while await p.locator('.pj-more:visible').count(): await p.locator('.pj-more:visible').click()
+            s = await p.evaluate(CARDS); ok(name, s['ids'] == want(c) and s['on'] == [c] and len(set(s['ids'])) == len(s['ids']), s); return s
         for w in (360, 1440):
             print(f'— фильтры, {w} px'); c, p = await ctx(w)
             for h in ('', 'vannye', 'novostrojki', 'pod-klyuch', 'chuzhoj-yakor'):
