@@ -138,6 +138,8 @@ save('remont-evrotreshki.html', main_(head(tpl, EVRO['title'], EVRO['desc'], url
 # ---------- санузел и туалет ----------
 stpl = sample('uslugi/remont-vannoj.html')
 hero_img = re.search(r'<div class="sv-img">.*?</div>', stpl, re.S).group(0)
+# ячейка таблицы цен: текст или пара (значение, подпись мелким шрифтом под ним)
+cell = lambda x: nb(e(x)) if isinstance(x, str) else f'{nb(e(x[0]))}<br><small>{e(x[1])}</small>'
 for S in (SANUZEL, TUALET, *SERV):
     url = f'{SITE}uslugi/{S["slug"]}.html'
     if 'rows' in S:
@@ -147,7 +149,7 @@ for S in (SANUZEL, TUALET, *SERV):
                  '<a href="../ceny.html">Все цены</a> · <a href="remont-vannoj.html">Ремонт ванной</a> · <a href="remont-tualeta.html">Ремонт туалета</a></p></section>')
     else:
         thead = S.get('thead', ('Что делаем', 'Работы', 'Срок'))
-        rows = ''.join('<tr><td><b>' + e(r[0]) + '</b></td>' + ''.join(f'<td>{nb(e(x))}</td>' for x in r[1:]) + '</tr>' for r in S['table'])
+        rows = ''.join('<tr><td><b>' + e(r[0]) + '</b></td>' + ''.join(f'<td>{cell(x)}</td>' for x in r[1:]) + '</tr>' for r in S['table'])
         links = ' · '.join(f'<a href="{u}">{t}</a>' for u, t in [('remont-vannoj.html', 'Ремонт ванной'), ('remont-sanuzla.html', 'Ремонт санузла'), ('remont-tualeta.html', 'Ремонт туалета'), ('remont-pod-klyuch.html', 'Ремонт под ключ')] if u != S['slug'] + '.html')
         price = (f'<section class="blk"><h2>{e(S.get("price_h2", "Сколько стоит ремонт туалета под ключ"))}</h2><p class="sub">{e(S.get("price_sub", "Стоимость работ. Материалы считаются отдельно: купите сами по нашему списку или поручите закупку нам."))}</p>'
                  '<div class="tw"><table class="ptbl"><tr>' + ''.join(f'<th>{e(x)}</th>' for x in thead) + f'</tr>{rows}</table></div>'
@@ -163,7 +165,7 @@ for S in (SANUZEL, TUALET, *SERV):
             '    <div class="row"><a class="btn" href="../#quiz">Рассчитать стоимость</a><button type="button" class="btn ghost" data-lead="Бесплатный замер">Вызвать замерщика</button></div>\n  </div>\n'
             f'  {img}\n</section>\n'
             + price + ('\n<div data-sm="portfolio" data-service="remont-vannoj"' + (' data-first="remont-sanuzla-pod-klyuch"' if S is SANUZEL else '') + '></div>\n' if S in (SANUZEL, TUALET) else '\n<div data-sm="portfolio"></div>\n') + cta('../') + '\n'
-            f'<section class="blk"><h2>Что входит в работы</h2><p class="sub">Перечень уточняем на замере. В смете будет каждая позиция с ценой.</p><div class="incl">{incl}</div></section>\n'
+            f'<section class="blk"><h2>Что входит в работы</h2><p class="sub">{e(S.get("incl_sub", "Перечень уточняем на замере. В смете будет каждая позиция с ценой."))}</p><div class="incl">{incl}</div></section>\n'
             + why_html('Что продумываем заранее', S['tips']) + '\n' + GUAR.format(p='../') + '\n'
             + faq_html('Частые вопросы', S['faq']))
     ld = [{"@type": "Service", "name": S['h1'], "areaServed": {"@type": "City", "name": "Екатеринбург"}, "provider": PROVIDER},
