@@ -12,7 +12,7 @@ SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
 rd = lambda p: open(p, encoding='utf-8').read()
-PAGES = [p for p in sorted(glob.glob('*.html') + glob.glob('uslugi/*.html') + glob.glob('blog/*.html')) if p != 'obekt.html']   # шаблон объектов трогаем только общими заменами
+PAGES = [p for p in sorted(glob.glob('*.html') + glob.glob('uslugi/*.html') + glob.glob('blog/*.html')) if p != 'obekt.html' and not p.startswith('zen_')]   # шаблон объектов трогаем только общими заменами; zen_*.html — файлы подтверждения Дзена, их не меняем
 warn = []
 
 def rep(p, s, old, new, done=None):
