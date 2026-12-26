@@ -7,12 +7,12 @@ import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, FEATURE_PHOTOS, LIST_TITLE, MENU, menu_price, FLAT_TERM, FAQ_TERM, CARD_TERM, CARD_FLAT, ROW_TERM, FAQ_KEY, ROW_NAME, term, term_cell, term_text
-import office, otdelka, prays, rajony, uslugi43
+import office, otdelka, prays, proverka, rajony, uslugi43, vosem
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
 rd = lambda p: open(p, encoding='utf-8').read()
-PAGES = [p for p in sorted(glob.glob('*.html') + glob.glob('uslugi/*.html') + glob.glob('blog/*.html')) if p != 'obekt.html' and not p.startswith('zen_')]   # шаблон объектов трогаем только общими заменами; zen_*.html — файлы подтверждения Дзена, их не меняем
+PAGES = [p for p in sorted(glob.glob('*.html') + glob.glob('uslugi/*.html') + glob.glob('blog/*.html')) if p != 'obekt.html' and not p.startswith('zen_') and p != proverka.FILE]   # шаблон объектов трогаем только общими заменами; zen_*.html — файлы подтверждения Дзена, их не меняем
 warn = []
 
 def rep(p, s, old, new, done=None):
@@ -134,6 +134,7 @@ def san(p, s):
 
 # ---------- ссылки на объекты прямо в HTML ----------
 d = rd('assets/data.js'); SM = json.loads(d[d.index('{'):d.rindex('}') + 1])
+vosem.merge(uslugi43.BLOCKS, BLOCKS)       # выбор, примеры и вход в проверку сметы на основных страницах
 BLOCKS['ceny.html'] = BLOCKS.get('ceny.html', []) + prays.build(SM['projects'])      # прайс по видам работ: tools/prays.json
 EST = [x for x in SM['projects'] if x.get('estimate') and not x.get('demo') and x.get('photos') and x.get('price') and x.get('smeta')]   # предварительные расчёты: своя страница, но не «готовые объекты»
 PROJ = [x for x in SM['projects'] if not x.get('demo') and not x.get('estimate') and x.get('service') != 'dizajn-proekt' and x.get('photos')]
@@ -341,11 +342,14 @@ for p in PAGES:
         q = ea(PRESET[p]); s = re.sub(r'href="((?:\.\.?/)*)#quiz"', lambda m: f'href="{m[1]}#{q}"', s)
     if p in uslugi43.HERO: s = uslugi43.faq(p, uslugi43.hero(p, s, warn), warn)
     if p == 'ceny.html': s = prays.assets(s)
+    s = vosem.patch(s, p, warn)
     if p == uslugi43.USL: s = uslugi43.services(p, s, warn)
     s = cells(p, s); s = objs(p, s)
     if p == 'index.html': s = home_objs(s)
     if p not in ('404.html', 'spasibo.html', 'soglasie.html', 'privacy.html'): s = ld(p, s)
     if s != o: open(p, 'w', encoding='utf-8').write(s); changed.append(p)
+was = rd(proverka.FILE) if os.path.exists(proverka.FILE) else ''; proverka.build(warn)       # страница целиком собирается из tools/proverka.json
+if rd(proverka.FILE) != was: changed.append(proverka.FILE)
 s = o = rd('obekt.html')
 for old, new in REPL['*']: s = s.replace(old, new)
 s = menu('obekt.html', foot('obekt.html', s))

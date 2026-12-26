@@ -110,7 +110,7 @@ p{max-width:62ch}
 .hero-pic .tag small{display:block;color:var(--muted);font-size:13px}
 .hero-pic .tag b{font-size:17px}
 .hero-pic .tag em{font-style:normal;font-weight:800;color:var(--price);font-size:21px;white-space:nowrap}
-@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero-pic{aspect-ratio:4/3;order:-1}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero-pic{aspect-ratio:4/3}}   /* на телефоне сначала текст и форма, фото ниже */
 @media (max-width:520px){.qrow{flex-direction:column}.qrow input{flex:none;height:52px}.qrow .btn{width:100%}.facts b{font-size:24px}}
 
 /* формы */
@@ -500,3 +500,5 @@ h1,h2,h3,h4,.ck,.ck *{font-family:var(--font)!important}
 /* высокий снимок в карточке объекта — целиком, по краям тот же кадр, размытый */
 .ob .im.fit::before{content:"";position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(18px)}
 .ob .im.fit img{object-fit:contain}
+
+.pr-l{margin-top:26px}.pr-l p{margin:0 0 10px}.pr-l .dchips{display:flex;flex-wrap:wrap;gap:8px}.pr-l .dchips a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:15px}.pr-l .dchips a:hover{border-color:var(--acc)}

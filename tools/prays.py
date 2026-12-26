@@ -63,11 +63,11 @@ def build(projects):
         ra, rb = ([R[k]['rate'] for k in c[s][0].split('+')] for s in 'ab'); x, y = kop(c['qty'], sum(ra)), kop(c['qty'], sum(rb)); u = R[c['a'][0].split('+')[0]]['unit']
         side = lambda k, r, v: f'<div><span>{e(c[k][1])}</span><b data-{k}="{sum(r)}">{rub(v)}</b><small>{" + ".join(rub(i * 100) for i in r)} {UNIT[u]}</small></div>'
         note = re.sub(r'\{([\w-]+)\}', lambda m: rub(R[m[1]]['rate'] * 100), c['note'])
-        return (f'<div class="pr-k" data-id="{c["id"]}" data-u="{u}"><h4>{e(c["name"])}</h4><p class="pr-q">{e(c["field"])}: <span>{c["qty"]}</span> {u}</p>'
+        return (f'<div class="pr-k rr-block ym-hide-content" data-id="{c["id"]}" data-u="{u}"><h4>{e(c["name"])}</h4><p class="pr-q">{e(c["field"])}: <span>{c["qty"]}</span> {u}</p>'
                 f'<div class="pr-v">{side("a", ra, x)}{side("b", rb, y)}</div><p class="pr-d" aria-live="polite">Разница — {rub(abs(x - y))}</p><p class="pr-o">{e(note)}</p></div>')
     main = ('<section class="blk pr" id="prays">'
             f'<h2>Цены по видам работ</h2><p class="sub">{n} расценок из наших построчных смет. Цены за работы без материалов. Это ориентир: объём и условия уточняем на бесплатном замере.</p>'
-            '<div class="pr-f" id="prF" hidden><label class="pr-i">Найти работу<input type="search" id="prQ" autocomplete="off" enterkeyhint="search" placeholder="Например, ёлочка или запил 45"></label>'
+            '<div class="pr-f rr-block ym-hide-content" id="prF" hidden><label class="pr-i">Найти работу<input type="search" id="prQ" autocomplete="off" enterkeyhint="search" placeholder="Например, ёлочка или запил 45"></label>'
             '<label>Раздел<select id="prS" autocomplete="off"><option value="">Все разделы</option>' + ''.join(f'<option value="{s["id"]}">{e(s["name"])}</option>' for s in SECS) + '</select></label>'
             '<button type="button" id="prX">Сбросить</button><p id="prN" role="status"></p></div>'
             '<div class="pr-0" id="pr0" hidden><p><b>Такой работы в прайсе нет.</b> Попробуйте короче: «плитка», «душ», «розетка». Или спросите цену у нас.</p><button type="button" class="btn" data-lead="Цена на работу, которой нет в прайсе">Узнать цену</button></div>'

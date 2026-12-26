@@ -31,7 +31,7 @@
   function show(){
     var q = Q.value.trim(), sec = S.value, on = !!(q || sec), found = find(q, sec);
     if (on && !opened) opened = secs.map(function(d){ return d.open; });      /* запоминаем, что было раскрыто до поиска */
-    rows.forEach(function(r){ r.tr.hidden = found.indexOf(r) < 0; var c = r.tr.nextElementSibling; if (c && c.className === 'pr-z') c.hidden = r.tr.hidden; });
+    rows.forEach(function(r){ r.tr.hidden = found.indexOf(r) < 0; var c = r.tr.nextElementSibling; if (c && /^pr-z/.test(c.className)) c.hidden = r.tr.hidden; });
     secs.forEach(function(d, i){ var n = found.filter(function(r){ return r.d === d; }).length; d.hidden = !n; d.querySelector('summary span').textContent = n; if (on) d.open = !!n; else if (opened) d.open = opened[i]; });
     if (!on) opened = null;
     X.hidden = !on; Z.hidden = !!found.length; N.textContent = on ? found.length ? 'Найдено: ' + plural(found.length) : 'Ничего не найдено' : '';
@@ -61,8 +61,8 @@
     var name = tr.querySelector('th').firstChild.textContent, b = make('button', 'pr-b', 'Посчитать'); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Посчитать: ' + name);
     tr.lastElementChild.appendChild(b);
     b.addEventListener('click', function(){
-      var z = tr.nextElementSibling; if (z && z.className === 'pr-z'){ z.remove(); b.textContent = 'Посчитать'; b.setAttribute('aria-expanded', 'false'); return; }
-      z = make('tr', 'pr-z'); var td = make('td'), f = field('Объём, ' + ({ 'точка':'точек', 'изделие':'изделий', 'помещение':'помещений', 'компл.':'комплектов' }[u] || u), u, 'q-' + tr.id), out = make('p', 'pr-r'), i = f[1];
+      var z = tr.nextElementSibling; if (z && /^pr-z/.test(z.className)){ z.remove(); b.textContent = 'Посчитать'; b.setAttribute('aria-expanded', 'false'); return; }
+      z = make('tr', 'pr-z rr-block ym-hide-content'); var td = make('td'), f = field('Объём, ' + ({ 'точка':'точек', 'изделие':'изделий', 'помещение':'помещений', 'компл.':'комплектов' }[u] || u), u, 'q-' + tr.id), out = make('p', 'pr-r'), i = f[1];
       td.colSpan = 4; out.id = 'r-' + tr.id; out.setAttribute('role', 'status'); i.setAttribute('aria-describedby', out.id); td.appendChild(f[0]); td.appendChild(out); z.appendChild(td); tr.parentNode.insertBefore(z, tr.nextSibling);
       b.textContent = 'Закрыть'; b.setAttribute('aria-expanded', 'true');
       var upd = function(){ var q = qty(i.value, u); i.setAttribute('aria-invalid', q.err ? 'true' : 'false'); out.className = 'pr-r' + (q.err ? ' bad' : ''); out.textContent = '';

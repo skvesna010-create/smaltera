@@ -1,15 +1,22 @@
-/* защита конверсий от ботов: живые действия, время заполнения, ловушка; цели phone и lead — один раз за визит */
+/* >>> заявки: общий код форм. Исходник — assets/zayavka.js; в home.js, nav.js и pages.js его вставляет tools/minify.py, руками там не менять */
+/* живые действия и ловушка для ботов; цели phone и lead — один раз за визит */
 window.dmG = window.dmG || (function(){ var H = { t0:Date.now(), n:0 };
   ['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.isTrusted) H.n++; }, { passive:true, capture:true }); });
   document.addEventListener('focusin', function(e){ var f = e.target && e.target.form; if (f && !f.dataset.t0) f.dataset.t0 = String(Date.now()); }, true);
-  function bot(f){ if (f && f.dataset.t0) H.ft = +f.dataset.t0; if (navigator.webdriver) return 'webdriver'; if (H.n < 2) return 'noact';
-    if (f){ var hp = f.querySelector('input[name=_honey], input[name=website]'); if (hp && hp.value) return 'honey'; var t = +(f.dataset.t0 || 0); if (!t || Date.now() - t < 2500) return 'fast'; } return ''; }
+  /* Блокируем только автоматический браузер. Быстрое заполнение не признак бота: номер подставляет сам браузер. Остальные признаки уходят на сервер, решает он и проверка «Я не робот». */
+  function bot(){ return navigator.webdriver ? 'webdriver' : ''; }
+  function flags(f){ var L = [], hp = f && f.querySelector('input[name=_honey], input[name=website], input[name=company_site]'), t = +(f && f.dataset.t0 || 0); if (t) H.ft = t;
+    if (hp && hp.value) L.push('honey'); if (H.n < 2) L.push('noact'); if (!t || Date.now() - t < 2500) L.push('fast'); return L; }
   function once(k){ try { if (sessionStorage.getItem('dm_g_' + k)) return false; sessionStorage.setItem('dm_g_' + k, '1'); } catch(e){} return true; }
   function ok(e){ return !!(e && e.isTrusted) && !navigator.webdriver && H.n >= 1; }
   function thanks(){ try { sessionStorage.setItem('dm_lead_ok', String(Date.now())); } catch(e){} }
+  /* «8 912…», «912…» и «+7 912…» после автозаполнения — один вид; пустая строка — номер неполный */
+  function phone(v){ var d = String(v || '').replace(/\D/g, ''); if (d.length === 10) d = '7' + d; if (d.length === 11 && d[0] === '8') d = '7' + d.slice(1); return /^7\d{10}$/.test(d) ? '+7 (' + d.slice(1, 4) + ') ' + d.slice(4, 7) + '-' + d.slice(7, 9) + '-' + d.slice(9) : ''; }
   /* подпись заявки для сервера (api/src/leadsig.js): FNV-1a от телефона и времени начала заполнения */
-  function sign(phone){ var t = H.ft || H.t0, str = String(phone || '').replace(/\D/g, '') + '|' + t + '|dm26', h = 0x811c9dc5; for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return { _t:String(t), _n:String(H.n), _k:h.toString(36), _cap:String(window.__dmTk || '') }; }
-  return { bot:bot, once:once, ok:ok, thanks:thanks, sign:sign }; })();
+  function sign(phone){ var t = H.ft || H.t0, str = String(phone || '').replace(/\D/g, '') + '|' + t + '|dm26', h = 0x811c9dc5; for (var i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return { _t:String(t), _d:String(Date.now() - t), _n:String(H.n), _k:h.toString(36), _cap:String(window.__dmTk || '') }; }
+  /* номер отправки: повтор той же формы с тем же телефоном не создаёт вторую заявку */
+  function id(f, ph){ var k = String(ph).replace(/\D/g, ''), d = f ? f.dataset : {}; if (!d.lid || d.lidp !== k){ d.lid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); d.lidp = k; } return d.lid; }
+  return { bot:bot, flags:flags, once:once, ok:ok, thanks:thanks, phone:phone, sign:sign, id:id }; })();
 window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha, st = 0, q = [];
   /* Яндекс SmartCaptcha, видимая: при отправке формы — окно «Я не робот». token(): null — капча не настроена, '' — окно закрыто, 'x' — скрипт не загрузился, иначе токен */
   function load(){ if (!key || st) return; st = 1;
@@ -29,13 +36,44 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
     return new Promise(function(res){ var go = function(){ if (st === 2) ask(res); else res('x'); }; if (st === 2 || st === 3) go(); else { q.push(go); setTimeout(function(){ if (st !== 2 && st !== 3){ var i = q.indexOf(go); if (i >= 0){ q.splice(i, 1); res('x'); } } }, 8000); } }); }
   return { token:token }; })();
 /* заявки сразу в CRM Домилия Про: адрес в assets/data.js → crm (меняется в админке) */
-window.smCRM = function(url, d){ if (!url) return Promise.resolve(false); var skip = { _subject:1, _template:1, _captcha:1, _honey:1, 'Имя':1, 'Телефон':1 }, com = [], b = { name:(d['Имя'] && d['Имя'] !== '—') ? d['Имя'] : '', phone:d['Телефон'] || '', page:location.href };
-    Object.keys(d).forEach(function(k){ if (skip[k]) return; if (/^utm_|^yclid$/.test(k)) { b[k] = d[k]; return; } if (d[k] !== '' && d[k] != null) com.push(k + ': ' + d[k]); });
-    try { var q = new URLSearchParams(location.search), u = JSON.parse(sessionStorage.getItem('dm_utm') || '{}'); ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','yclid'].forEach(function(k){ if (q.get(k)) u[k] = q.get(k); }); sessionStorage.setItem('dm_utm', JSON.stringify(u)); Object.keys(u).forEach(function(k){ if (!b[k]) b[k] = u[k]; }); } catch(e){}
-    b.comment = com.join('\n'); try { if (window.dmT && dmT.vid) b.dmvid = dmT.vid; } catch(e){} if (window.dmG && dmG.sign){ var sg = dmG.sign(b.phone); Object.keys(sg).forEach(function(k){ b[k] = sg[k]; }); } var fd = new URLSearchParams(); Object.keys(b).forEach(function(k){ if (b[k] != null && b[k] !== '') fd.append(k, b[k]); });
-    /* простая отправка формы: без лишних проверок браузера, не зависит от настроек CORS */
-    var req = fetch(url, { method:'POST', mode:'no-cors', body:fd, keepalive:true }).then(function(){ return true; }).catch(function(){ return false; });
-    return Promise.race([req, new Promise(function(res){ setTimeout(function(){ res(false); }, 5000); })]); };
+/* Отправка в CRM. Успех — только ответ сервера { ok:true, saved:true } после записи заявки в базу.
+   Результат: { ok, review, err }: review — сохранена, но похожа на спам, конверсией не считаем; err — offline, timeout, net или код ответа. */
+window.dmPost = window.dmPost || function(url, fields){
+  if (!url) return Promise.resolve({ ok:false, err:'нет адреса' });
+  if (navigator.onLine === false) return Promise.resolve({ ok:false, err:'offline' });
+  var fd = new URLSearchParams(); Object.keys(fields).forEach(function(k){ if (fields[k] != null && fields[k] !== '') fd.append(k, fields[k]); });
+  function go(left){
+    var ac = window.AbortController ? new AbortController() : null, tm, late = new Promise(function(r){ tm = setTimeout(function(){ r({ ok:false, err:'timeout' }); if (ac) ac.abort(); }, 12000); });
+    var req = fetch(url, { method:'POST', body:fd, keepalive:true, headers:{ 'Accept':'application/json' }, signal:ac ? ac.signal : undefined }).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){
+      return r.ok && j && j.ok === true && j.saved !== false ? { ok:true, review:!!j.review } : { ok:false, err:r.status, msg:j && j.error }; }); }).catch(function(){ return { ok:false, err:navigator.onLine === false ? 'offline' : 'net' }; });
+    return Promise.race([req, late]).then(function(r){ clearTimeout(tm);
+      /* сбой связи или сервера — одна тихая попытка; номер заявки прежний, второй записи не будет */
+      return !r.ok && left && (r.err === 'net' || r.err === 'timeout' || r.err >= 500) ? new Promise(function(f){ setTimeout(f, 1200); }).then(function(){ return go(left - 1); }) : r; });
+  }
+  return go(1); };
+/* Заявка с сайта: «Я не робот» → CRM и письмо одновременно. o: { form, src, name, phone, extra }.
+   state: ok, cancel (окно закрыли), fail. lead — можно ли засчитать конверсию. */
+window.dmLead = window.dmLead || function(o){
+  var SM = window.SM || {}, F = dmG.flags(o.form), honey = F.indexOf('honey') >= 0, page = location.href.replace(/#calc=.*$/, ''), utm = {};
+  try { utm = JSON.parse(sessionStorage.getItem('dm_utm') || '{}') || {}; var q = new URLSearchParams(location.search); ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'yclid'].forEach(function(k){ if (q.get(k)) utm[k] = q.get(k); }); sessionStorage.setItem('dm_utm', JSON.stringify(utm)); } catch(e){}
+  if (navigator.onLine === false) return Promise.resolve({ state:'fail', err:'offline' });
+  return dmCap.token().then(function(tk){
+    if (tk === '') return { state:'cancel' };
+    window.__dmTk = tk || '';
+    var ex = o.extra || {}, b = { name:o.name || '', phone:o.phone, page:page, comment:['Источник: ' + o.src].concat(Object.keys(ex).filter(function(k){ return ex[k] !== '' && ex[k] != null; }).map(function(k){ return k + ': ' + ex[k]; })).join('\n'), _id:dmG.id(o.form, o.phone), _f:F.join(',') };
+    try { if (window.dmT && dmT.vid) b.dmvid = dmT.vid; } catch(e){}
+    var sg = dmG.sign(o.phone); Object.keys(sg).forEach(function(k){ b[k] = sg[k]; }); Object.keys(utm).forEach(function(k){ b[k] = utm[k]; });
+    /* письмо — запасной канал: уходит всегда, кроме явного бота. Засчитываем его, только если почтовый сервис ответил success */
+    var body = { _subject:'Заявка с сайта Домилия: ' + o.src, _template:'table', _captcha:'false', 'Источник':o.src, 'Имя':o.name || '—', 'Телефон':o.phone, 'Страница':page }; [ex, utm].forEach(function(x){ Object.keys(x).forEach(function(k){ body[k] = x[k]; }); });
+    var mail = !SM.leadEmail || honey ? Promise.resolve(false) : Promise.race([fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SM.leadEmail), { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body:JSON.stringify(body), keepalive:true }).then(function(r){ return r.json(); }).then(function(j){ return String(j.success) === 'true'; }).catch(function(){ return false; }), new Promise(function(r){ setTimeout(function(){ r(false); }, 15000); })]);
+    var viaMail = { state:'ok', via:'mail', lead:tk !== 'x' }, crm = window.dmPost(SM.crm, b).then(function(c){ return c.ok ? { state:'ok', via:'crm', lead:!c.review } : mail.then(function(m){ return m ? viaMail : { state:'fail', err:c.err }; }); });
+    /* сервер долго молчит, а письмо уже принято — не держим человека, CRM досылается в фоне */
+    return Promise.race([crm, new Promise(function(r){ setTimeout(function(){ mail.then(function(m){ if (m) r(viaMail); }); }, 8000); })]);
+  }).catch(function(){ return { state:'fail', err:'net' }; }); };
+/* текст ошибки: введённые данные остаются в форме, повтор возможен */
+window.dmFail = window.dmFail || function(r, tel){ return (r && r.err === 'offline' ? 'Нет связи, заявка не отправлена. Проверьте интернет и нажмите ещё раз' : r && r.err === 429 ? 'Слишком много попыток подряд, заявка не отправлена' : 'Не получилось отправить заявку. Нажмите ещё раз') + ' или позвоните: ' + tel; };
+/* <<< заявки */
+/* заявки сразу в CRM Домилия Про: адрес в assets/data.js → crm (меняется в админке) */
 try { (function(){ var q = new URLSearchParams(location.search), u = JSON.parse(sessionStorage.getItem('dm_utm') || '{}'), ch = false; ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','yclid'].forEach(function(k){ if (q.get(k)) { u[k] = q.get(k); ch = true; } }); if (ch) sessionStorage.setItem('dm_utm', JSON.stringify(u)); })(); } catch(e){}
 (function(){
   /* запасное фото, если картинка не загрузилась */
@@ -68,13 +106,15 @@ try { (function(){ var q = new URLSearchParams(location.search), u = JSON.parse(
   document.querySelectorAll('[data-co]').forEach(function(e){ var v = co[e.dataset.co]; if (v){ e.textContent = v; e.classList.remove('ph-fill'); } });
   /* Яндекс Метрика на всех страницах */
   if (SM.ym && !window.ym){ (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym'); ym(SM.ym,'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:true}); }
-  window.smGoal = function(n){ try { if (SM.ym && window.ym) ym(SM.ym, 'reachGoal', n); } catch(e){} };
+  /* p — место действия (например, 'ceny'), без введённых данных */
+  window.smGoal = function(n, p){ try { if (SM.ym && window.ym){ if (p) ym(SM.ym, 'reachGoal', n, { mesto:p }); else ym(SM.ym, 'reachGoal', n); } } catch(e){} };
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var h = a.getAttribute('href');
     if (/^tel:/.test(h)) { if (dmG.ok(e) && dmG.once('phone')) smGoal('phone'); }
     else if (/max\.ru|vk\.com|vk\.me|vkvideo/.test(h)) smGoal('messenger');
     else if (/checklist\.pdf/.test(h)) smGoal('checklist');
+    else if (/obekty\/[^#]*#smeta/.test(h) && !a.closest('.pr-x') && dmG.once('smeta_open')) smGoal('smeta_open', (here.split('/').pop() || 'glavnaya').replace('.html', ''));
   });
   /* уведомление о cookie */
   var seen = false; try { seen = localStorage.getItem('sm-ck') === '1'; } catch(e){}

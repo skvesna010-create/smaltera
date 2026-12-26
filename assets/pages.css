@@ -208,3 +208,10 @@ a.rv-src:hover,.rvh-c a.src-tag:hover{text-decoration:underline}
 .lbx-a{color:#fff;font-weight:700;text-underline-offset:3px;padding:6px 0}.lbx-a[hidden]{display:none}
 @media (max-width:1000px){.rm-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:620px){.pj-mode{display:grid;grid-template-columns:auto 1fr}.pj-mode button{padding:0 10px;font-size:14px}.rm-grid{gap:14px 10px}.rm-obj{font-size:14px}.rm-n{left:6px;top:6px;font-size:12px;padding:6px 8px}}
+
+/* пример рядом с расчётом, вход в проверку сметы */
+.pm{display:grid;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;line-height:1.45}
+.pm [hidden]{display:none!important}.pm p{margin:0}.pm a{color:#007A55;font-weight:600}.pm-e span{color:#5A6064}.pm-e small{display:block;margin-top:3px;color:#5A6064;font-size:14px}.pm-c a{display:inline-block;padding:6px 0}
+.rc .pm{margin:0 0 16px}
+.ckl p{max-width:760px}.ckl .row{margin-top:16px}
+.sm-l b small{font-weight:400;color:#5A6064;font-size:14px}
