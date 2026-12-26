@@ -5,7 +5,7 @@ import os, re, glob, subprocess, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 ESB = '/opt/npm-tools/node_modules/.bin/esbuild'
 SRC = ['assets/header.css', 'assets/home.css', 'assets/nav.css', 'assets/pages.css', 'assets/pf.css', 'assets/site.css',
-       'blog/blog.css', 'uslugi/uslugi.css', 'assets/home.js', 'assets/nav.js', 'assets/pages.js', 'assets/raschet.js']
+       'blog/blog.css', 'uslugi/uslugi.css', 'assets/prays.css', 'assets/home.js', 'assets/nav.js', 'assets/pages.js', 'assets/raschet.js', 'assets/prays.js']
 ver = {}
 for f in SRC:
     out = re.sub(r'\.(css|js)$', r'.min.\1', f)

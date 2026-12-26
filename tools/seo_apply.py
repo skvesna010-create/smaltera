@@ -7,7 +7,7 @@ import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, FEATURE_PHOTOS, LIST_TITLE, MENU, menu_price, FLAT_TERM, FAQ_TERM, CARD_TERM, CARD_FLAT, ROW_TERM, FAQ_KEY, ROW_NAME, term, term_cell, term_text
-import office, otdelka, rajony, uslugi43
+import office, otdelka, prays, rajony, uslugi43
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
@@ -134,6 +134,7 @@ def san(p, s):
 
 # ---------- ссылки на объекты прямо в HTML ----------
 d = rd('assets/data.js'); SM = json.loads(d[d.index('{'):d.rindex('}') + 1])
+BLOCKS['ceny.html'] = BLOCKS.get('ceny.html', []) + prays.build(SM['projects'])      # прайс по видам работ: tools/prays.json
 EST = [x for x in SM['projects'] if x.get('estimate') and not x.get('demo') and x.get('photos') and x.get('price') and x.get('smeta')]   # предварительные расчёты: своя страница, но не «готовые объекты»
 PROJ = [x for x in SM['projects'] if not x.get('demo') and not x.get('estimate') and x.get('service') != 'dizajn-proekt' and x.get('photos')]
 ar = lambda x: str(x['area']).replace('.', ',')
@@ -339,6 +340,7 @@ for p in PAGES:
     if p in PRESET:
         q = ea(PRESET[p]); s = re.sub(r'href="((?:\.\.?/)*)#quiz"', lambda m: f'href="{m[1]}#{q}"', s)
     if p in uslugi43.HERO: s = uslugi43.faq(p, uslugi43.hero(p, s, warn), warn)
+    if p == 'ceny.html': s = prays.assets(s)
     if p == uslugi43.USL: s = uslugi43.services(p, s, warn)
     s = cells(p, s); s = objs(p, s)
     if p == 'index.html': s = home_objs(s)

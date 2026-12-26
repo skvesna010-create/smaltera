@@ -320,7 +320,7 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   function plural(n, a, b, c){ var m = n % 10, h = n % 100; return n + ' ' + (m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c); }
 
   /* подробная смета: строки «# Раздел» и «Работа | ед. | объём | ставка»; суммы — в целых копейках */
-  function smetaRows(p){ var G = []; (p.smetaFull || []).forEach(function(l){ l = String(l).trim(); if (/^#/.test(l)) G.push({ t:l.replace(/^#\s*/, ''), k:0, r:[] }); else { var a = l.split('|').map(function(x){ return x.trim(); }), g = G[G.length - 1], q = parseFloat(String(a[2] || '').replace(/\s/g, '').replace(',', '.')) || 0; if (g && a[0] && a.length > 3){ var k = Math.round(q * kop(a[3])); g.k += k; g.r.push({ n:a[0], q:a[2] + '\u00a0' + a[1], s:money(kop(a[3])), k:k }); } } }); return G; }
+  function smetaRows(p){ var G = [], N = 0; (p.smetaFull || []).forEach(function(l){ l = String(l).trim(); if (/^#/.test(l)) G.push({ t:l.replace(/^#\s*/, ''), k:0, r:[] }); else { var a = l.split('|').map(function(x){ return x.trim(); }), g = G[G.length - 1], q = parseFloat(String(a[2] || '').replace(/\s/g, '').replace(',', '.')) || 0; if (g && a[0] && a.length > 3){ var k = Math.round(q * kop(a[3])); g.k += k; g.r.push({ n:a[0], q:a[2] + '\u00a0' + a[1], s:money(kop(a[3])), k:k, i:++N }); } } }); return G; }
 
   /* ---------- лента портфолио (на всех страницах) ---------- */
   function renderPortfolio(box){
@@ -471,8 +471,8 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
       var G = smetaRows(p);
       if (G.length){ var gb = el('div', 'smf'), gm = Math.max.apply(null, G.map(function(g){ return g.k; })) || 1; tot = 0;
         G.forEach(function(g){ tot += g.k; var d = el('details'), sm = el('summary'), sl = el('span', 'smf-t', g.t), br = el('span', 'ob2-bar'), bi = el('i'); bi.style.width = g.k / gm * 100 + '%'; br.appendChild(bi); sl.appendChild(br); sm.appendChild(sl); sm.appendChild(el('b', null, money(g.k))); d.appendChild(sm); var ul = el('ul');
-          g.r.forEach(function(r){ var li = el('li'), n = el('span', null, r.n); n.appendChild(el('small', null, r.q + ' × ' + r.s)); li.appendChild(n); li.appendChild(el('b', null, money(r.k))); ul.appendChild(li); }); d.appendChild(ul); gb.appendChild(d); });
-        var ft = el('p', 'smf-tot', 'Итого за работы'); ft.appendChild(el('b', null, money(tot))); gb.appendChild(ft); s2.appendChild(gb); }
+          g.r.forEach(function(r){ var li = el('li'), n = el('span', null, r.n); li.id = 'smeta-' + r.i; n.appendChild(el('small', null, r.q + ' × ' + r.s)); li.appendChild(n); li.appendChild(el('b', null, money(r.k))); ul.appendChild(li); }); d.appendChild(ul); gb.appendChild(d); });
+        var ft = el('p', 'smf-tot', 'Итого за работы'); ft.appendChild(el('b', null, money(tot))); gb.appendChild(ft); s2.appendChild(gb); if (EST){ var fp = el('p', 'fine'); fp.innerHTML = 'Цены за единицу собраны в <a href="' + U('ceny.html') + '#prays">прайсе по видам работ</a>.'; s2.appendChild(fp); } }
       else { tw.appendChild(t); s2.appendChild(tw); }
       if (p.smetaPdf){ var pp = el('p', 'ob2-pdf'), pa = el('a', 'btn ghost', 'Подробная смета' + (p.smetaPdfRows ? ': ' + plural(p.smetaPdfRows, 'позиция', 'позиции', 'позиций') : '') + ' (PDF)'); pa.href = U(p.smetaPdf); pa.target = '_blank'; pa.rel = 'noopener'; pp.appendChild(pa); s2.appendChild(pp); }
       var f = el('p', 'fine'); f.innerHTML = 'Хотите такую же подробную смету на свою квартиру? <a href="#" data-lead="Смета на мою квартиру">Закажите бесплатный замер</a>'; s2.appendChild(f);
@@ -546,6 +546,18 @@ window.dmCap = window.dmCap || (function(){ var key = (window.SM || {}).captcha,
   document.querySelectorAll('[data-sm]').forEach(function(b){ var f = R[b.dataset.sm]; if (!f || (!window.SM && b.firstElementChild)) return;   /* data.js не загрузился — готовый HTML не трогаем */
     if (f !== renderProject) b.textContent = ''; f(b); });   /* внутри блоков в HTML лежат простые ссылки для поиска — их заменяют карточки */
   /* смету рисует скрипт, поэтому к якорю #smeta докручиваем после отрисовки */
+  /* ссылка из прайса на строку сметы: раскрываем раздел, подсвечиваем строку, рядом — возврат в прайс */
+  function toRow(){
+    var m = /^#smeta-\d+$/.test(location.hash), li = m && document.getElementById(location.hash.slice(1)), old = document.querySelector('.smf li.on'), d = li && li.closest('details');
+    if (old){ old.classList.remove('on'); var ob = old.querySelector('.smf-b'); if (ob) ob.remove(); }
+    if (!d) return;
+    d.open = true; li.classList.add('on');
+    var b = el('a', 'smf-b', '← Вернуться к прайсу'); b.href = U('ceny.html') + '#prays'; li.firstChild.appendChild(b);
+      b.addEventListener('click', function(e){ if (/\/ceny\.html/.test(document.referrer) && history.length > 1 && !e.ctrlKey && !e.metaKey && !e.shiftKey){ e.preventDefault(); history.back(); } });
+    li.scrollIntoView({ block:'center', behavior:'instant' });
+  }
+  if (/^#smeta-/.test(location.hash)){ toRow(); window.addEventListener('load', function(){ var li = document.querySelector('.smf li.on'); if (li) li.scrollIntoView({ block:'center', behavior:'instant' }); }); }
+  window.addEventListener('hashchange', toRow);
   if (location.hash === '#smeta'){ var toS = function(){ var e = document.getElementById('smeta'); if (e) e.scrollIntoView({ block:'start', behavior:'instant' }); }; toS(); window.addEventListener('load', toS); }
   var n = document.querySelector('[data-sm-notice]');
   if (n) n.remove();
