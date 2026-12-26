@@ -7,7 +7,7 @@ import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, FEATURE_PHOTOS, LIST_TITLE, MENU, menu_price, FLAT_TERM, FAQ_TERM, CARD_TERM, CARD_FLAT, ROW_TERM, FAQ_KEY, ROW_NAME, term, term_cell, term_text
-import office, otdelka, rajony
+import office, otdelka, rajony, uslugi43
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
@@ -164,8 +164,8 @@ def big(p):
          f'<p class="fobj-p"><b data-f="price">{e(x["price"])}</b> за работы. Материалы отдельно.</p>'
          f'<div class="fobj-b"><a class="{b1}" href="{u}#smeta" data-f="smeta">Посмотреть смету из {n} {"раздела" if n % 10 == 1 and n % 100 != 11 else "разделов"}</a><a class="{b2}" href="{"" if home else pre}#calc=my&amp;t=flat">Рассчитать мою квартиру</a></div></div></div>')
     return c if home else '<section class="blk"><h2>Пример: сколько стоил ремонт целой квартиры</h2><p class="sub">Посмотрите, сколько стоили работы и сколько времени занял ремонт. В смете видно, за что платил заказчик.</p>' + c + '</section>'
-EST_AT = {'uslugi/remont-v-novostrojke.html': '', 'remont-dvuhkomnatnoj-kvartiry.html': 'двухкомнатн', 'remont-trehkomnatnoj-kvartiry.html': 'трёхкомнатн', 'remont-studii.html': 'студи'}   # страница → какие квартиры показать (часть названия; пусто — все)
-def est(p): return [x for x in EST if EST_AT[p] in x['title'].lower()] if p in EST_AT else []
+EST_AT = {'uslugi/remont-v-novostrojke.html': '', 'remont-dvuhkomnatnoj-kvartiry.html': 'двухкомнатн', 'remont-trehkomnatnoj-kvartiry.html': 'трёхкомнатн', 'remont-studii.html': 'студи', 'remont-odnokomnatnoj-kvartiry.html': '42 м²'}   # страница → какие квартиры показать (часть названия; пусто — все)
+def est(p): return [x for x in EST if EST_AT[p] in x['title'].lower().replace('\u00a0', ' ')] if p in EST_AT else []
 def estimates(p):
     """Дополнительные карточки только для страницы услуги."""
     pre = '../' if '/' in p else ''; c = ''
@@ -174,7 +174,7 @@ def estimates(p):
         c += (f'<div class="fobj" data-fobj="{x["id"]}"><a class="fobj-im" href="{u}" tabindex="-1" aria-hidden="true"><img src="/{(ph.get("sm") or ph["src"]).lstrip("/")}" alt="{ea(ph.get("alt") or x["title"])}" loading="lazy"></a>'
               f'<div class="fobj-t"><small>{e(x["type"])}</small><h3><a href="{u}" data-f="title">{e(x["title"].strip())}</a></h3><p class="fobj-p">{price} за работы. Материалы отдельно.</p>'
               f'<div class="fobj-b"><a class="btn" href="{u}#smeta">Посмотреть смету' + (f': {n} позиц' + ('ия' if n % 10 == 1 and n % 100 != 11 else 'ии' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'ий') if n else '') + '</a></div></div></div>')
-    return '<section class="blk"><h2>Сметы на ремонт квартир</h2>' + c + '</section>' + otdelka.AFTER.get(p, '')
+    return '<section class="blk"><h2>Сметы на ремонт квартир</h2>' + c + '</section>' + (otdelka.AFTER | {uslugi43.ODN: uslugi43.AFTER_ODN}).get(p, '')
 def hero():
     """Первый экран главной: смета готовой квартиры и расчёт — до формы. Площадь и адрес — из карточки объекта, сумму здесь не повторяем."""
     return f'<p class="hero-links"><a href="/obekty/{BIG["id"]}/#smeta">Смета квартиры {ar(BIG)} м²</a><a class="hl-calc" href="#calc">Рассчитать свой ремонт</a></p>'
@@ -260,10 +260,11 @@ def ld(p, s):
         G = [x for x in G if x.get('@type') != 'BreadcrumbList']
         G.append({'@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': u} for i, (n, u) in enumerate(items)]})
     # FAQ — только видимые вопросы
-    fq = re.findall(r'<details[^>]*><summary>(.*?)</summary><p>(.*?)</p></details>', s[s.index('<main'):s.index('</main>')], re.S)
+    fq = re.findall(r'<details[^>]*><summary>((?:(?!</summary>).)*)</summary><p>(.*?)</p></details>', s[s.index('<main'):s.index('</main>')], re.S)
     if fq:
         G = [x for x in G if x.get('@type') != 'FAQPage']
         G.append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': strip(q), 'acceptedAnswer': {'@type': 'Answer', 'text': strip(a)}} for q, a in fq]})
+    if p == 'uslugi/index.html': G = [x for x in G if x.get('@type') != 'ItemList']     # порядок в разметке — как у карточек на странице
     if p in ('uslugi/index.html', 'blog/index.html') and not any(x.get('@type') == 'ItemList' for x in G):
         seen = []
         for h in re.findall(r'<a class="card" href="([^"#]+\.html)"', s):
@@ -312,12 +313,12 @@ for p in PAGES:
     s = o = rd(p)
     if 'http-equiv="refresh"' in s: continue
     for old, new in REPL.get('*', []): s = s.replace(old, new)
-    for r in REPL.get(p, []): s = rep(p, s, *r)
+    for r in REPL.get(p, []) + uslugi43.REPLS.get(p, []): s = rep(p, s, *r)
     if p in META: s = meta(s, *META[p])
     # длинные заголовки поисковик обрежет — убираем хвост про цены
     m = re.search(r'<title>(.*?)</title>', s, re.S)
     if m and len(html.unescape(m[1])) > 70 and ' — цены на работы | ' in m[1]: s = meta(s, html.unescape(m[1]).replace(' — цены на работы | ', ' | '))
-    for name, where, anchor, body in BLOCKS.get(p, []) + otdelka.BEFORE.get(p, []): s = block(p, s, name, where, anchor, body)
+    for name, where, anchor, body in uslugi43.BLOCKS.get(p, []) + BLOCKS.get(p, []) + otdelka.BEFORE.get(p, []): s = block(p, s, name, where, anchor, body)
     if p in FLAT_TERM: s = terms(p, s)
     if p in otdelka.FAQ:
         q, t = otdelka.FAQ[p]; s, n = re.subn(rf'(<summary>{re.escape(ea(q))}</summary><p>).*?(</p>)', lambda m: m[1] + rajony.nb(t) + m[2], s, flags=re.S)
@@ -337,6 +338,8 @@ for p in PAGES:
     s = s.replace('href=".././#', 'href="../#')
     if p in PRESET:
         q = ea(PRESET[p]); s = re.sub(r'href="((?:\.\.?/)*)#quiz"', lambda m: f'href="{m[1]}#{q}"', s)
+    if p in uslugi43.HERO: s = uslugi43.faq(p, uslugi43.hero(p, s, warn), warn)
+    if p == uslugi43.USL: s = uslugi43.services(p, s, warn)
     s = cells(p, s); s = objs(p, s)
     if p == 'index.html': s = home_objs(s)
     if p not in ('404.html', 'spasibo.html', 'soglasie.html', 'privacy.html'): s = ld(p, s)
