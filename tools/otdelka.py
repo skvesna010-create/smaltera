@@ -6,7 +6,7 @@ from fractions import Fraction as F
 from seo_pages import _rd, cv, work, bath, mat, ot, rub, term_cell, sec, tbl, two, ul, fine
 
 _d = _rd('assets/data.js'); _P = {x['id']: x for x in json.loads(_d[_d.index('{'):_d.rindex('}') + 1])['projects']}
-S28, K42, T78 = 'remont-studii-28-m2-v-novostrojke', 'remont-kvartiry-42-m2-v-novostrojke', 'remont-trehkomnatnoj-kvartiry-78-m2-v-novostrojke'
+S28, K42, D58, T78 = 'remont-studii-28-m2-v-novostrojke', 'remont-kvartiry-42-m2-v-novostrojke', 'remont-dvuhkomnatnoj-kvartiry-58-m2-v-novostrojke', 'remont-trehkomnatnoj-kvartiry-78-m2-v-novostrojke'
 num = lambda t: F(t.replace(' ', '').replace(',', '.'))
 def pos(i, name):
     """(объём, расценка) позиции сметы; name — начало названия, совпадение обязано быть одно."""
