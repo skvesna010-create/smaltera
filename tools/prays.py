@@ -26,6 +26,8 @@ def check(d, projects):
         rate = r.get('rate')
         if r.get('ask'):
             if rate is not None: bad.append(f'{k}: ставка у позиции «уточняется»')
+            rate = r.get('seen')        # ставка из примеров, названная в пояснении: сверяем её со сметами, но в расчёт не даём
+            if rate and rub(rate * 100) not in r.get('note', ''): bad.append(f'{k}: в пояснении нет ставки {rate}')
         elif type(rate) is not int or rate <= 0: bad.append(f'{k}: цена «{rate}» — не целое число рублей')
         if not ex: bad.append(f'{k}: нет примера в смете')
         for pid, name in ex:
@@ -34,8 +36,8 @@ def check(d, projects):
             elif rate is not None and int(row[3].replace(' ', '')) != rate: bad.append(f'{k}: в прайсе {rate}, в смете {pid} — {row[3]}')
             elif norm(row[1]) != norm(r.get('unit', '')): bad.append(f'{k}: единица в смете — {row[1]}')
     for c in d['compare']:
-        x = [next((r for r in d['rows'] if r['key'] == c[s][0]), {}) for s in 'ab']
-        if not all(r.get('rate') for r in x) or x[0]['unit'] != x[1]['unit']: bad.append(f'сравнение {c["id"]}: позиции не найдены или единицы разные')
+        x = [next((r for r in d['rows'] if r['key'] == k), {}) for s in 'ab' for k in c[s][0].split('+')]
+        if not all(r.get('rate') for r in x) or len({r['unit'] for r in x}) != 1: bad.append(f'сравнение {c["id"]}: позиции не найдены или единицы разные')
     return bad
 def norm(u): return {'точ': 'точка', 'изд': 'изделие', 'пом': 'помещение'}.get(u.strip().rstrip('.'), u.strip().rstrip('.'))
 def lines(p): return [[y.strip() for y in x.split('|')] for x in p.get('smetaFull', []) if not x.startswith('#')]
@@ -49,7 +51,7 @@ def build(projects):
         return f'<a href="obekty/{pid}/#smeta-{i}" aria-label="{ea("Пример в смете " + a + " м²: " + r["name"])}">Пример в смете {a} м²</a>'
     def row(r):
         note = f'<small>{e(r["note"])}</small>' if r.get('note') else ''
-        d = f' data-r="{r["rate"]}" data-u="{r["unit"]}"' if 'rate' in r else ''
+        d = (f' data-r="{r["rate"]}" data-u="{r["unit"]}"' if 'rate' in r else '') + (f' data-no="{ea(r["not"])}"' if 'not' in r else '')
         price = f'<td class="pr-c">{rub(r["rate"] * 100)}</td><td class="pr-u">{UNIT[r["unit"]]}</td>' if 'rate' in r else '<td class="pr-c pr-ask" colspan="2">По составу работ</td>'
         return f'<tr id="pr-{r["key"]}"{d} data-w="{ea(r["words"])}"><th scope="row">{e(r["name"])}{note}</th>{price}<td class="pr-x">{link(r)}</td></tr>'
     def sect(s, first):
@@ -58,11 +60,11 @@ def build(projects):
                 '<table class="pr-t"><thead><tr><th scope="col">Работа</th><th scope="col">Цена работ</th><th scope="col">Единица</th><th scope="col">Состав и объём</th></tr></thead><tbody>'
                 + ''.join(map(row, rows)) + '</tbody></table></details>')
     def cmp(c):
-        a, b = R[c['a'][0]], R[c['b'][0]]; x, y = kop(c['qty'], a['rate']), kop(c['qty'], b['rate']); u = a['unit']
-        side = lambda k, r, v: f'<div><span>{e(c[k][1])}</span><b data-{k}="{r["rate"]}">{rub(v)}</b><small>{rub(r["rate"] * 100)} {UNIT[u]}</small></div>'
+        ra, rb = ([R[k]['rate'] for k in c[s][0].split('+')] for s in 'ab'); x, y = kop(c['qty'], sum(ra)), kop(c['qty'], sum(rb)); u = R[c['a'][0].split('+')[0]]['unit']
+        side = lambda k, r, v: f'<div><span>{e(c[k][1])}</span><b data-{k}="{sum(r)}">{rub(v)}</b><small>{" + ".join(rub(i * 100) for i in r)} {UNIT[u]}</small></div>'
         note = re.sub(r'\{([\w-]+)\}', lambda m: rub(R[m[1]]['rate'] * 100), c['note'])
         return (f'<div class="pr-k" data-id="{c["id"]}" data-u="{u}"><h4>{e(c["name"])}</h4><p class="pr-q">{e(c["field"])}: <span>{c["qty"]}</span> {u}</p>'
-                f'<div class="pr-v">{side("a", a, x)}{side("b", b, y)}</div><p class="pr-d" aria-live="polite">Разница — {rub(abs(x - y))}</p><p class="pr-o">{e(note)}</p></div>')
+                f'<div class="pr-v">{side("a", ra, x)}{side("b", rb, y)}</div><p class="pr-d" aria-live="polite">Разница — {rub(abs(x - y))}</p><p class="pr-o">{e(note)}</p></div>')
     main = ('<section class="blk pr" id="prays">'
             f'<h2>Цены по видам работ</h2><p class="sub">{n} расценок из наших построчных смет. Цены за работы без материалов. Это ориентир: объём и условия уточняем на бесплатном замере.</p>'
             '<div class="pr-f" id="prF" hidden><label class="pr-i">Найти работу<input type="search" id="prQ" autocomplete="off" enterkeyhint="search" placeholder="Например, ёлочка или запил 45"></label>'

@@ -11,14 +11,20 @@
   function size(m, a, b){ a = +a; b = +b; if (a >= 100 && b >= 100 && (a > 120 || b > 120) && a % 10 === 0 && b % 10 === 0){ a /= 10; b /= 10; } return Math.min(a, b) + 'x' + Math.max(a, b); }
   function norm(t){ return String(t).toLowerCase().replace(/ё/g, 'е').replace(/[\u00a0\u2060\s]+/g, ' ').replace(/(\d+)\s*(?:см|мм)?\s*(?:[x×х*]|на)\s*(\d+)/g, size).replace(/[^0-9a-zа-я]+/g, ' ').trim(); }
   var STOP = { 'без':1, 'на':1, 'под':1, 'за':1, 'для':1, 'и':1, 'в':1, 'с':1, 'к':1, 'из':1, 'от':1, 'по':1, 'см':1, 'мм':1, 'цена':1, 'стоимость':1, 'сколько':1, 'стоит':1, 'работы':1 };
-  function stem(w){ return /\d/.test(w) ? w : w.length > 7 ? w.slice(0, -3) : w.length > 5 ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w; }
-  var rows = all('tr[data-w]').map(function(tr){ var th = tr.querySelector('th'), d = tr.closest('details'); return { tr:tr, d:d, s:d.id.slice(6), w:norm(th.textContent.replace(/([а-я.])([А-Я])/g, '$1 $2') + ' ' + tr.dataset.w + ' ' + d.querySelector('h3').textContent).split(' ') }; });
+  /* основа слова: «обоев» и «обои», «кухни» и «кухня», «розеток» и «розетка» */
+  var END = /(?:иями|ями|ами|ого|его|ому|ему|ыми|ими|иях|иям|ией|ев|ов|ей|ой|ый|ий|ая|яя|ое|ее|ые|ие|ых|их|ую|юю|ам|ям|ах|ях|ом|ем|ии|ия|ы|и|а|я|о|е|у|ю|ь|й)$/;
+  function stem(w){ if (/\d/.test(w) || w.length < 4) return w; var s = w.replace(END, ''); if (s === w) s = w.replace(/[ое]к$/, ''); return s.length > 2 ? s : w; }
+  /* слова-действия: если с ними ничего не нашлось, ищем по самой работе */
+  var ACT = /^(монтаж|установ|уклад|поклей|оклей|замен|сдела|ремонт|цен|работ)/;
+  var rows = all('tr[data-w]').map(function(tr){ var th = tr.querySelector('th'), d = tr.closest('details'); return { tr:tr, d:d, s:d.id.slice(6), no:tr.dataset.no ? norm(tr.dataset.no) : '', w:norm(th.textContent.replace(/([а-я.])([А-Я])/g, '$1 $2') + ' ' + tr.dataset.w + ' ' + d.querySelector('h3').textContent).split(' ') }; });
   function hit(r, w, strict){ var s = stem(w), n = w.length; return r.w.some(function(x){ return x.indexOf(s) === 0 && (!strict || n > 3 || x.length - n < 2) && (!/\d/.test(w) || x === w || !strict); }); }
   function find(q, sec){
     var ws = norm(q).split(' ').filter(Boolean), use = ws.filter(function(w){ return !STOP[w]; }); if (!use.length) use = ws;
-    var pool = rows.filter(function(r){ return !sec || r.s === sec; }), go = function(strict){ return pool.filter(function(r){ return use.every(function(w){ return hit(r, w, strict); }); }); };
+    var nq = norm(q), pool = rows.filter(function(r){ return (!sec || r.s === sec) && !(r.no && nq.indexOf(r.no.slice(0, -1)) >= 0); }), go = function(strict){ return pool.filter(function(r){ return use.every(function(w){ return hit(r, w, strict); }); }); };
     if (!use.length) return pool;
-    var a = go(1); return a.length ? a : go(0);
+    var a = go(1); if (!a.length) a = go(0);
+    if (!a.length){ var u2 = use.filter(function(w){ return !ACT.test(w); }); if (u2.length && u2.length < use.length){ use = u2; a = go(1); if (!a.length) a = go(0); } }
+    return a;
   }
   function plural(n){ var a = n % 10, b = n % 100; return n + ' ' + (a === 1 && b !== 11 ? 'работа' : a > 1 && a < 5 && (b < 12 || b > 14) ? 'работы' : 'работ'); }
   var opened = null, wait;

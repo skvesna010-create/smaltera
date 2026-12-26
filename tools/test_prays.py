@@ -17,7 +17,7 @@ ok('источник без ошибок: 111 позиций, 10 раздело�
 for n, f in (('дубль ключа', lambda d: d['rows'][1].update(key=d['rows'][0]['key'])), ('пустая единица', lambda d: d['rows'][0].update(unit='')), ('нечисловая цена', lambda d: d['rows'][0].update(rate='4 200')),
              ('цена не как в смете', lambda d: d['rows'][0].update(rate=4300)), ('битая ссылка на пример', lambda d: d['rows'][0]['examples'][0].__setitem__(1, 'Нет такой строки')), ('единица не как в смете', lambda d: d['rows'][0].update(unit='шт.'))):
     d = copy.deepcopy(D); f(d); ok('сборка ловит: ' + n, prays.check(d, P))
-ok('блок, стили и скрипт подключены по одному разу', all(page.count(x) == 1 for x in ('id="prays"', '<!--seo:prays-->', '<!--seo:praysj-->', 'assets/prays.min.css', 'assets/prays.min.js', 'id="smety"', 'id="pcCalc"')))
+ok("на странице цен нет «от 600 ₽/м²»", "от 600" not in nb(page)); ok('блок, стили и скрипт подключены по одному разу', all(page.count(x) == 1 for x in ('id="prays"', '<!--seo:prays-->', '<!--seo:praysj-->', 'assets/prays.min.css', 'assets/prays.min.js', 'id="smety"', 'id="pcCalc"')))
 ok('в HTML все позиции, внутренних кодов нет', blk.count('<tr id="pr-') == 111 and not re.search(r'\b[A-Z]{2,4}\d?-\d{3}\b', blk))
 ok('id на странице не повторяются', len(re.findall(r'\sid="([^"]+)"', page)) == len(set(re.findall(r'\sid="([^"]+)"', page))))
 bad = []
@@ -26,9 +26,9 @@ for k, pid, n, txt in re.findall(r'<tr id="pr-([\w-]+)".*?href="obekty/([\w-]+)/
     if not m or nb(m[1]) != nb(r['examples'][0][1]) or ('rate' in r and not nb(m[2]).endswith('× ' + prays.rub(r['rate'] * 100))): bad.append((k, m and m.groups()))
 ok('каждая ссылка ведёт к своей строке сметы с той же ставкой', not bad and blk.count('#smeta-') == 111, bad[:3])
 
-FIND = {'елочка': ['laminat-elochka'], 'ЁЛОЧКА': ['laminat-elochka'], 'запил 45': ['zapil-45'], 'заусовка': ['zapil-45'], 'стык без порожка': ['styk-bez-porozhka'], 'душевой подиум': ['podium'], '60х120': ['stena-60x120', 'pol-60x120'], '600×1200': ['stena-60x120', 'pol-60x120'],
-        '60 на 120': ['stena-60x120', 'pol-60x120'], '1200x600': ['stena-60x120', 'pol-60x120'], '60х60': ['stena-60x60', 'pol-60x60'], 'плитка на стену 60x60': ['stena-60x60'], 'натяжной потолок': ['potolok-polotno'], 'шпатлевка': ['podgotovka-q3'], 'инсталляция': ['installyaciya'], 'розетка': ['rozetka'], 'укладка ламината': ['laminat-pryamo', 'laminat-elochka']}
-NO = {'60х60': ['stena-60x120'], '60х120': ['stena-60x60'], 'елочка': ['laminat-pryamo'], 'плитка на стену 60x60': ['pol-60x60']}
+FIND = {'елочка': ['laminat-elochka'], 'ЁЛОЧКА': ['laminat-elochka'], 'запил 45': ['zapil-45'], 'заусовка': ['zapil-45'], 'стык без порожка': ['styk-bez-porozhka', 'styk-germetik'], 'душевой подиум': ['podium'], '60х120': ['stena-60x120', 'pol-60x120'], '600×1200': ['stena-60x120', 'pol-60x120'],
+        '60 на 120': ['stena-60x120', 'pol-60x120'], '1200x600': ['stena-60x120', 'pol-60x120'], '60х60': ['stena-60x60', 'pol-60x60'], 'плитка на стену 60x60': ['stena-60x60'], 'натяжной потолок': ['potolok-polotno'], 'шпатлевка': ['podgotovka-q3'], 'инсталляция': ['installyaciya'], 'поклейка обоев': ['oboi'], 'обои': ['oboi', 'grunt-oboi'], 'смеситель для кухни': ['smesitel-rakoviny'], 'монтаж натяжного потолка': ['potolok-polotno'], 'розеток': ['rozetka'], 'ремонт откосов': ['otkos-okno'], 'фартук': ['fartuk-pogonnyj', 'fartuk-krupnyj'], 'т-профиль': ['styk-profil'], 'розетка': ['rozetka'], 'укладка ламината': ['laminat-pryamo', 'laminat-elochka']}
+NO = {'стык без порожка': ['styk-profil'], 'смеситель для кухни': ['smesitel-vanny'], '60х60': ['stena-60x120'], '60х120': ['stena-60x60'], 'елочка': ['laminat-pryamo'], 'плитка на стену 60x60': ['pol-60x60']}
 async def main():
     async with async_playwright() as pw:
         br = await pw.chromium.launch(executable_path=shutil.which('google-chrome') or None, args=['--no-sandbox'])
@@ -67,9 +67,11 @@ async def main():
             await p.select_option('#prS', 'elektrika'); await p.click('#pr-rozetka .pr-b'); i = p.locator('#q-pr-rozetka'); o = p.locator('#r-pr-rozetka'); r = next(x['rate'] for x in D['rows'] if x['key'] == 'rozetka')
             await i.fill('2,5'); a = nb(await o.inner_text()); await i.fill('7'); ok(n + 'штуки — только целые', 'целое число' in a and nb(prays.rub(r * 700)) in nb(await o.inner_text()), a)
             await p.click('#prX')
-            await p.select_option('#prS', 'potolki'); ok(n + 'полотно потолка: без цены и расчёта, со ссылкой', not await p.locator('#pr-potolok-polotno .pr-b').count() and await p.locator('#pr-potolok-polotno a').count() == 1 and '900' not in await p.locator('#pr-potolok-polotno').inner_text()); await p.click('#prX')
-            for k, a, y, d in (('laminat', '18 000 ₽', '36 000 ₽', '18 000 ₽'), ('stena', '50 400 ₽', '55 200 ₽', '4 800 ₽')):
+            await p.select_option('#prS', 'potolki'); ok(n + 'полотно потолка: без цены и расчёта, со ссылкой', not await p.locator('#pr-potolok-polotno .pr-b').count() and await p.locator('#pr-potolok-polotno a').count() == 1 and 'По составу работ' in await p.locator('#pr-potolok-polotno').inner_text() and 'по 900 ₽' in nb(await p.locator('#pr-potolok-polotno').inner_text())); await p.click('#prX')
+            for k, a, y, d in (('laminat', '18 000 ₽', '36 000 ₽', '18 000 ₽'), ('stena', '50 400 ₽', '55 200 ₽', '4 800 ₽'), ('styk', '3 100 ₽', '1 300 ₽', '1 800 ₽')):
                 x = p.locator(f'.pr-k[data-id={k}]'); t = nb(await x.inner_text()); ok(n + f'сравнение «{k}» по умолчанию', a in t and y in t and 'Разница — ' + d in t, t)
+            for v, w1 in (('1', ('1 550 ₽', '650 ₽', '900 ₽')), ('1,6', ('2 480 ₽', '1 040 ₽', '1 440 ₽')), ('0,333', ('516,15 ₽', '216,45 ₽', '299,70 ₽'))):
+                await p.fill('#c-styk', v); t = nb(await p.locator('.pr-k[data-id=styk]').inner_text()); ok(n + f'стык, {v} пог. м', all(x in t for x in w1), t)
             x = p.locator('#c-laminat'); k = p.locator('.pr-k[data-id=laminat]'); await x.fill('10,5'); t = nb(await k.inner_text()); await x.fill(''); e = nb(await k.inner_text()); await x.fill('1..2'); z = nb(await k.inner_text()); await x.fill('20'); ok(n + 'сравнение: дробь, пусто, ошибка, снова число', '9 450 ₽' in t and '18 900 ₽' in t and '—' in e and '₽ за' in e and 'Введите число' in z and '36 000 ₽' in nb(await k.inner_text()), (t, e, z))
             if OUT: await k.scroll_into_view_if_needed(); await p.screenshot(path=f'{OUT}/sravnenie-{W}.png')
             await p.fill('#prQ', 'ламинат'); await p.wait_for_timeout(1400); await p.fill('#prQ', 'плитка'); await p.wait_for_timeout(1400); g = await p.evaluate('__g'); ok(n + 'события по одному разу и без значений', sorted(g) == ['price_calc', 'price_compare', 'price_search'], g)
