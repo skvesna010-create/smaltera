@@ -484,6 +484,8 @@ h1,h2,h3,h4,.ck,.ck *{font-family:var(--font)!important}
 .cmp-p b{color:var(--price);font-size:18px;white-space:nowrap}
 .cmp-b{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .cmp-b .btn{flex:1 1 200px;justify-content:center;text-align:center}
+.cmp-b .btn-main{flex-basis:100%}
+.cmp-b .btn,.c-act .btn{height:auto;min-height:54px;padding:12px 14px;line-height:1.2;white-space:normal;text-align:center}   /* длинная подпись переносится внутри кнопки */
 @media(max-width:860px){.cmp{grid-template-columns:1fr}}
 /* санузел к тарифу, где он считается отдельно */
 .c-san{display:grid;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--rb);background:var(--bg)}
