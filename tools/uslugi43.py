@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Страницы основных услуг: объект на первом экране, расчёт по площади, пояснение цен, выбор смет в прайсе.
 Объекты и строки смет — из data.js, ставки — из калькулятора (cv), цены туалета и двух помещений — из TYPES в assets/home.js."""
-import re
+import os, re
 from seo_pages import _J, cv, work, bath, rub, ot, sec, tbl, two, ul, fine, term_text, META
 from otdelka import _P, m, F, S28, K42, D58, T78, u
 O67, OV, OS, OY = 'kapitalnyj-remont-v-zhk-klubnyj-dom-na-o', 'remont-vannoj-komnaty-na-botanike', 'remont-sanuzla-pod-klyuch', 'remont-vannoj-v-zhk-dom-na-yasnoj'
@@ -114,7 +114,7 @@ for i in _nm:
 SMETY = sec('Подробные сметы для квартир 28, 42, 58 и 78 м²', 'Это расчётные примеры для новостроек с предчистовой отделкой, а не завершённые ремонты. Суммы указаны за работы без материалов.',
   '<div class="calc c4">' + ''.join(f'<div><small>{n}, {ar(i)} м²</small><b style="font-size:22px">{pr(i)}</b><span>{npos(i)}</span><a href="{u(i)}">Открыть смету</a></div>' for i, n in _nm.items()) + '</div>'
   + f'<p style="margin-top:18px"><b>Выполненный ремонт:</b> квартира {ar(O67)} м², {dn(O67)}, {pr(O67)} за работы. <a href="obekty/{O67}/#smeta">Смета этой квартиры</a></p>'
-  + '<p style="margin-top:10px"><b>Как проверить смету.</b> Сверьте исходное состояние квартиры, объём каждой работы и расценку: их произведение даёт сумму строки. Отдельно оплачиваются материалы, их доставка и подъём, мебель и техника. <a href="#sravnenie-smet">Как сравнить две сметы</a></p>') + '\n'
+  + '<p style="margin-top:10px"><b>Как проверить смету.</b> Сверьте исходное состояние квартиры, объём каждой работы и расценку: их произведение даёт сумму строки. Отдельно оплачиваются материалы, их доставка и подъём, мебель и техника. <a href="#sravnenie-smet">Как сравнить две сметы</a></p><p style="margin-top:10px">Цены по типу квартиры: <a href="remont-studii.html">студия</a> · <a href="remont-odnokomnatnoj-kvartiry.html">ремонт однокомнатной квартиры</a> · <a href="remont-dvuhkomnatnoj-kvartiry.html">двухкомнатная</a> · <a href="remont-trehkomnatnoj-kvartiry.html">трёхкомнатная</a>. <a href="uslugi/">Все услуги</a></p>').replace('<section class="blk">', '<section class="blk" id="smety">', 1) + '\n'
 
 # ---------- однокомнатная: смета 42 м² рядом со сравнением для 38 м² ----------
 AFTER_ODN = sec('Чем смета 42 м² отличается от примера 38 м²', 'Это разные квартиры и разные способы расчёта. Обе суммы указаны за работы без материалов.', TXT(tbl(['', 'Ориентир под ключ, 38 м²', 'Подробная смета, 42 м²'],
@@ -146,6 +146,7 @@ def services(p, s, warn):
     sm = next(x for x in _P[OS]['photos'] if '6ivot' in x['src'])['sm'].lstrip('/')
     c['remont-sanuzla'] = re.sub(r'src="[^"]*"', f'src="/{sm}"', c['remont-sanuzla'], count=1)
     new = ''.join(f'<section class="more" id="{i}" style="border:0;padding-top:0;scroll-margin-top:100px"><h2>{h}</h2><p style="margin:8px 0 20px">{t}</p><div class="cards">' + ''.join(c[x] for x in L) + '</div></section>\n' for i, h, t, L in GROUPS)
+    new = re.sub(r'src="/img/stranicy/([\w]+(?:-(?!sm)[\w]+)*)\.webp"', lambda x: f'src="/img/stranicy/{x[1]}-sm.webp"' if os.path.exists(f'img/stranicy/{x[1]}-sm.webp') else x[0], new)      # уменьшенные копии фото
     a, b = s.index('<section class="more"'), s.index('<div data-sm="portfolio"')
     return s[:a] + new + s[b:]
 

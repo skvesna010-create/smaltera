@@ -5,7 +5,7 @@
   var b = document.getElementById('rc'); if (!b) return;
   var $ = function(s){ return b.querySelector(s); }, D = b.dataset, K = 'dm_calc', C = (window.SM || {}).calc || {}, first = 0, live = 0, own = 0;
   function cv(k, d){ return C[k] != null && C[k] !== '' ? +C[k] : +d; }
-  var flat = D.rc === 'turnkey', cls = flat ? 'flat' : 'room', max = flat ? 2000 : 50, rate = flat ? cv('cap', D.rate) : cv('bathM2', D.rate), min = flat ? cv('min_turnkey', D.min) : cv('bathCap', D.min), two = +D.two;
+  var flat = D.rc !== 'bath', cls = flat ? 'flat' : 'room', max = flat ? 2000 : 50, rate = flat ? cv(D.rc === 'turnkey' ? 'cap' : D.rc, D.rate) : cv('bathM2', D.rate), min = flat ? cv('min_' + D.rc, D.min) : cv('bathCap', D.min), two = +D.two;
   var inp = $('[data-a]'), err = $('[data-e]'), out = $('[data-r]'), nm = $('[data-n]'), note = $('[data-m]'), full = $('[data-f]'), lead = $('[data-lead]'), kinds = [].slice.call(b.querySelectorAll('[name="rc-k"]')), GEN = lead.getAttribute('data-lead');
   function fm(n){ return Math.round(n).toLocaleString('ru-RU') + ' ₽'; }
   function m2(a){ return String(a).replace('.', ',') + ' м²'; }
