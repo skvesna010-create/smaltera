@@ -29,7 +29,7 @@
     if (/^tel:/.test(h)) g('lp_call'); else if (/max\.ru|wa\.me|whatsapp|t\.me|telegram/i.test(h)) g('lp_messenger'); }, true);
   document.addEventListener('focusin', function(e){ var t = e.target; if (t && t.form && (t.type === 'tel' || /phone/.test(t.name || ''))) g('lp_form_focus'); }, true);
   document.addEventListener('submit', function(e){ var f = e.target; if (f && f.matches && f.matches('form[data-lead], form')) { add('g', 'lp_form_submit'); soon(); } }, true);
-  if (/spasibo/.test(location.pathname)) g('lp_thanks');
+  try { if (/spasibo/.test(location.pathname) && sessionStorage.getItem('dm_ty') === '1') g('lp_thanks'); } catch(e){}   /* один раз и только после подтверждённой заявки */
   /* цели Метрики дублируем в свой счётчик: калькулятор и т.п. */
   var GM = { calc:'lp_calc', calc_download:'lp_calc_download', callback_open:'lp_callback_open', lp_quiz_done:'lp_quiz_done' }, wrapped = false, tries = 0;
   (function hook(){ if (wrapped || tries++ > 40) return; if (typeof window.ym === 'function'){ var o = window.ym; window.ym = function(){ try { if (arguments[1] === 'reachGoal' && GM[arguments[2]]) g(GM[arguments[2]]); } catch(e){} return o.apply(this, arguments); }; for (var k in o) try { window.ym[k] = o[k]; } catch(e){} wrapped = true; return; } setTimeout(hook, 500); })();
