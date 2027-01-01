@@ -25,7 +25,7 @@ WK = {'bath': 'от 3 недель', 'toilet': 'от 2 недель', 'tbath': '
 TOI, BOTH = menu_price('remont-tualeta'), 'от 229 000 ₽'
 def bathtbl(loc): return ('<div class="tw"><table class="ptbl"><tr><th>Помещение</th><th>Работы</th><th>Срок</th></tr>' + ''.join(f'<tr><td><a href="./#calc={c}{q}">{n}</a></td><td>{p}</td><td>{WK[c]}</td></tr>' for n, c, q, p in (
     ('Ванная или санузел до 3,7 м²', 'bath', '&amp;a=3.6', ot(bath(3.6) if bath(3.6) == cv('bathCap') else cv('bathCap'))), ('Санузел 4 м²', 'bath', '&amp;a=4', ot(bath(4))), ('Ванная 5 м²', 'bath', '&amp;a=5', ot(bath(5))),
-    ('Отдельный туалет', 'toilet', '', TOI), ('Ванная и туалет вместе', 'tbath', '', BOTH))) + '</table></div>')
+    ('Отдельный туалет', 'toilet', '&amp;a=1.5', TOI), ('Ванная и туалет вместе', 'tbath', '', BOTH))) + '</table></div>')
 def terms(ks): return '<div class="tw"><table class="ptbl mx"><tr><th>Квартира</th>' + ''.join(f'<th>{T[k][0]}</th>' for k in ks) + '</tr>' + ''.join(f'<tr><td><b>{n}, {a} м²</b></td>' + ''.join(f'<td>{term_cell(k, l, a)}</td>' for k in ks) + '</tr>' for l, n, a in [('st', 'Студия', 28)] + SIZES) + '</table></div>'
 def box(h, t): return f'<div class="box"><h3>{h}</h3>{t}</div>'
 def budget(t, a): w, m = T[t][2](a), mat('matStd', a); return f'работы {ot(w)}, материалы уровня «стандарт» — ориентировочно {ot(m)}, вместе {ot(w + m)}'
