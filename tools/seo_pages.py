@@ -45,7 +45,7 @@ PRESET = {
  'blog/remont-v-hrushchevke.html': 'calc=vtor&h=old', 'blog/kapitalnyj-ili-kosmeticheskij-remont.html': 'calc=vtor&h=old',
  'blog/remont-v-novostroyke-s-chego-nachat.html': 'calc=newb', 'blog/chernovaya-predchistovaya-white-box.html': 'calc=wbox',
 }
-for _d in ('akademicheskij', 'chkalovskij', 'kirovskij', 'leninskij', 'oktyabrskij', 'ordzhonikidzevskij', 'po-rajonam', 'verh-isetskij', 'zheleznodorozhnyj'):
+for _d in ('akademicheskij', 'chkalovskij', 'kirovskij', 'leninskij', 'oktyabrskij', 'ordzhonikidzevskij', 'po-rajonam', 'verh-isetskij', 'zheleznodorozhnyj', 'verhnyaya-pyshma', 'berezovskij'):
     PRESET[f'remont-kvartir-{_d}.html'] = 'calc=flat'
 LAYOUT_PAGES = {'remont-studii.html': 'st', 'remont-odnokomnatnoj-kvartiry.html': '1k', 'remont-dvuhkomnatnoj-kvartiry.html': '2k', 'remont-trehkomnatnoj-kvartiry.html': '3k', 'remont-evrotreshki.html': 'e3'}
 
