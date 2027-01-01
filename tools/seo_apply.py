@@ -7,7 +7,7 @@ import glob, html, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from seo_pages import META, REPL, BLOCKS, PRESET, LAYOUT_PAGES, OFFERS, MODIFIED, FEATURE, FEATURE_PHOTOS, LIST_TITLE, MENU, menu_price, FLAT_TERM, FAQ_TERM, CARD_TERM, CARD_FLAT, ROW_TERM, FAQ_KEY, ROW_NAME, term, term_cell, term_text
-import office, otdelka, prays, proverka, rajony, uslugi43, vosem
+import goroda, office, otdelka, prays, proverka, rajony, uslugi43, vosem
 SITE = 'https://domilia.ru/'
 ea = lambda t: html.escape(t, quote=True)
 e = lambda t: html.escape(t, quote=False)
@@ -310,6 +310,7 @@ def district(p, s):
     if 'block' in r: s = block(p, s, 'primer', 'before', '</section>\n<div data-sm="portfolio"', r['block'])
     return meta(s, None, r['desc'], None)
 
+goroda.build()     # страницы городов собираются заново из шаблона района и текущих ставок
 changed = []
 for p in PAGES:
     s = o = rd(p)
